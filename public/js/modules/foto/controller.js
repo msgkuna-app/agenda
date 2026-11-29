@@ -12,6 +12,7 @@ import { renderDaftarKegiatan } from "../kegiatan/view.js";
 import {
   perbaruiPilihanHariLampiran,
   ambilTanggalLampiranTerpilih,
+  normalkanTanggalLampiran,
   labelTanggalLampiran
 } from "../../lampiran-hari.js";
 import {
@@ -33,7 +34,6 @@ let sudahDipasang = false;
 let sedangUnggah = false;
 let modalTerbuka = false;
 let kegiatanIdSaatIni = "";
-let tanggalSaatIni = "";
 let fokusSebelumModal = null;
 
 function setPesanGalatModal(pesan) {
@@ -71,9 +71,10 @@ export function bukaModalUnggahFoto(kegiatanId, tanggalAwal = "") {
   const judulEl = document.getElementById("foto-upload-kegiatan-judul");
   if (judulEl) judulEl.textContent = kegiatan.judul || "(Tanpa judul)";
 
-  // Pilihan hari hanya muncul untuk kegiatan berturutan. Bila tersembunyi,
-  // tanggalSaatIni tetap kosong sehingga data lampiran sama seperti sebelumnya
-  // (lampiran tanpa tanggal dianggap milik hari pertama kegiatan).
+  // Pilihan hari hanya muncul untuk kegiatan berturutan. Nilainya dibaca saat
+  // submit, bukan sekarang: pembacaan sebelum modal tampil akan ditolak karena
+  // select masih berada di dalam elemen [hidden], sehingga foto jatuh ke hari
+  // pertama. Dokumen memakai pola yang sama (baca saat submit).
   perbaruiPilihanHariLampiran({
     idSelect: "foto-upload-hari",
     idWrap: "foto-upload-hari-wrap",
@@ -81,7 +82,6 @@ export function bukaModalUnggahFoto(kegiatanId, tanggalAwal = "") {
     daftarKegiatan: getDaftarKegiatan(),
     tanggalTerpilih: tanggalAwal
   });
-  tanggalSaatIni = ambilTanggalLampiranTerpilih("foto-upload-hari");
 
   bersihkanFormUnggahFoto();
   setPesanGalatModal("");
@@ -100,7 +100,6 @@ function tutupModalUnggahFoto(kembalikanFokus = true) {
   modalTerbuka = false;
   modal.hidden = true;
   kegiatanIdSaatIni = "";
-  tanggalSaatIni = "";
   bersihkanFormUnggahFoto();
   setPesanGalatModal("");
   if (kembalikanFokus && fokusSebelumModal && document.contains(fokusSebelumModal)) {
@@ -115,6 +114,12 @@ async function unggahBerkasTerpilih(kegiatanId, berkas, tanggalLampiran = "") {
     setPesanGalatModal("Pilih satu atau lebih berkas foto terlebih dahulu.");
     return;
   }
+
+  // Samakan dengan dokumen: tanggal pilihan dinormalkan terhadap rentang
+  // kegiatan. Nilai di luar rentang menjadi "", yang berarti hari pertama.
+  const kegiatanTujuan = getDaftarKegiatan().find((k) => k.id === kegiatanId) || null;
+  const tanggalTersimpan = normalkanTanggalLampiran(tanggalLampiran, kegiatanTujuan);
+
   const nonFoto = daftar.filter((f) => !String(f.type || "").startsWith("image/"));
   if (nonFoto.length) {
     setPesanGalatModal(`Berkas berikut bukan gambar: ${nonFoto.map((f) => f.name).join(", ")}.`);
@@ -148,7 +153,7 @@ async function unggahBerkasTerpilih(kegiatanId, berkas, tanggalLampiran = "") {
       const hasil = await unggahan.promise;
       await simpanMetadataFoto({
         kegiatanId,
-        tanggal: tanggalLampiran,
+        tanggal: tanggalTersimpan,
         driveFileId: hasil.id,
         namaFile: hasil.name || file.name,
         tautan: hasil.webViewLink || "",
@@ -167,7 +172,7 @@ async function unggahBerkasTerpilih(kegiatanId, berkas, tanggalLampiran = "") {
   setelSedangUnggahFoto(false);
 
   if (berhasil) {
-    const labelHari = labelTanggalLampiran(tanggalLampiran);
+    const labelHari = labelTanggalLampiran(tanggalTersimpan);
     const infoHari = labelHari ? ` pada ${labelHari}` : "";
     tampilkanToast(`${berhasil} foto berhasil diunggah${infoHari}${gagal ? `, ${gagal} gagal` : ""}.`, gagal ? "info" : "sukses");
     if (!gagal) tutupModalUnggahFoto();
@@ -253,7 +258,6 @@ export function initFoto() {
 
   // --- Modal unggah ---
   const inputBerkas = document.getElementById("foto-upload-file");
-  const selectHari = document.getElementById("foto-upload-hari");
   const form = document.getElementById("foto-upload-form");
   form?.addEventListener("submit", (evt) => {
     evt.preventDefault();
@@ -262,12 +266,13 @@ export function initFoto() {
       setPesanGalatModal("Kegiatan tujuan tidak valid. Tutup modal lalu coba lagi dari kartu kegiatan.");
       return;
     }
-    unggahBerkasTerpilih(kegiatanIdSaatIni, inputBerkas?.files, tanggalSaatIni);
-  });
-
-  // Pengguna boleh memilih hari lain sebelum menekan Unggah ke Drive.
-  selectHari?.addEventListener("change", () => {
-    tanggalSaatIni = ambilTanggalLampiranTerpilih("foto-upload-hari");
+    // Dibaca saat submit agar pilihan hari yang sudah tampil ikut terbaca
+    // (lihat catatan pada bukaModalUnggahFoto).
+    unggahBerkasTerpilih(
+      kegiatanIdSaatIni,
+      inputBerkas?.files,
+      ambilTanggalLampiranTerpilih("foto-upload-hari")
+    );
   });
 
   inputBerkas?.addEventListener("change", () => {
