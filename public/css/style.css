@@ -1520,6 +1520,10 @@ html[data-drawer="open"] .app-sidebar {
 .kegiatan-card.is-completed .kegiatan-card-title {
   color: var(--color-text-muted);
 }
+.kegiatan-card.is-cancelled .kegiatan-card-title {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
 .kegiatan-card-top {
   display: flex;
   align-items: center;
@@ -1556,6 +1560,24 @@ html[data-drawer="open"] .app-sidebar {
 .kegiatan-meta-item svg {
   color: var(--color-text-muted);
   flex-shrink: 0;
+}
+/* Lokasi yang dapat diklik untuk membuka Google Maps (v1.8.77). */
+.kegiatan-meta-lokasi {
+  color: inherit;
+  text-decoration: none;
+}
+.kegiatan-meta-lokasi:hover,
+.kegiatan-meta-lokasi:focus-visible {
+  color: var(--color-accent-text);
+  text-decoration: underline;
+}
+.detail-lokasi-link {
+  color: var(--color-accent-text);
+  text-decoration: none;
+}
+.detail-lokasi-link:hover,
+.detail-lokasi-link:focus-visible {
+  text-decoration: underline;
 }
 .kegiatan-card-note {
   margin: 0;
@@ -1612,6 +1634,12 @@ html[data-drawer="open"] .app-sidebar {
   background: var(--color-success-bg);
   border-color: var(--color-success-border);
   color: var(--color-success-text);
+}
+.status-dibatalkan {
+  background: var(--color-danger-bg);
+  border-color: var(--color-danger-border);
+  color: var(--color-danger-text);
+  text-decoration: line-through;
 }
 
 .cat-badge {
@@ -2044,6 +2072,10 @@ html[data-drawer="open"] .app-sidebar {
 }
 .dash-activity-item.is-completed .dash-activity-title-btn {
   color: var(--color-text-muted);
+}
+.dash-activity-item.is-cancelled .dash-activity-title-btn {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
 }
 .dash-activity-meta {
   display: flex;
@@ -2495,6 +2527,11 @@ html[data-drawer="open"] .app-sidebar {
   .cal-event-chip.is-completed .cal-event-chip-text {
     color: var(--color-text-muted);
     text-decoration: line-through;
+  }
+  .cal-event-chip.is-cancelled .cal-event-chip-text {
+    color: var(--color-text-muted);
+    text-decoration: line-through;
+    opacity: 0.75;
   }
   .cal-event-chip-text {
     overflow: hidden;
@@ -4783,6 +4820,12 @@ html[data-drawer="open"] .sw-update-banner {
 .tl-event-block.is-completed .tl-event-title {
   text-decoration: line-through;
 }
+.tl-event-block.is-cancelled {
+  opacity: 0.6;
+}
+.tl-event-block.is-cancelled .tl-event-title {
+  text-decoration: line-through;
+}
 .tl-event-block.is-current {
   box-shadow: 0 0 0 2px var(--color-accent);
 }
@@ -5738,7 +5781,8 @@ html[data-drawer="open"] .sw-update-banner {
   color: var(--color-text-muted);
 }
 
-.tombol-hapus-dokumen-kegiatan {
+.tombol-hapus-dokumen-kegiatan,
+.tombol-pratinjau-dokumen-kegiatan {
   flex: 0 0 auto;
   width: 28px;
   height: 28px;
@@ -5756,6 +5800,34 @@ html[data-drawer="open"] .sw-update-banner {
 .tombol-hapus-dokumen-kegiatan:focus-visible {
   color: var(--color-danger);
   border-color: var(--color-danger);
+}
+
+.tombol-pratinjau-dokumen-kegiatan:hover,
+.tombol-pratinjau-dokumen-kegiatan:focus-visible {
+  color: var(--color-accent-text);
+  border-color: var(--color-accent);
+}
+
+/* Pratinjau dokumen Google Drive di dalam aplikasi (v1.8.77) */
+.modal-dialog-preview {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 2 * var(--space-4));
+}
+
+.dokumen-preview-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0 var(--space-4);
+}
+
+.dokumen-preview-frame {
+  display: block;
+  width: 100%;
+  height: min(72dvh, 900px);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
 }
 
 .foto-grup {

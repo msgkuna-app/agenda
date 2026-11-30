@@ -53,7 +53,7 @@ service cloud.firestore {
       ])
       && d.judul is string && d.judul.size() >= 1 && d.judul.size() <= 160
       && d.tanggal is string && d.tanggal.size() == 10
-      && d.status is string && (d.status in ['Rencana', 'Berjalan', 'Selesai'])
+      && d.status is string && (d.status in ['Rencana', 'Berjalan', 'Selesai', 'Dibatalkan'])
       && strOps(d, 'tanggalSelesai', 10)
       && strOps(d, 'catatan', 5000)
       && strOps(d, 'waktuMulai', 10)
@@ -73,7 +73,7 @@ service cloud.firestore {
       ])
       && (!u.hasAny(['judul']) || (d.judul is string && d.judul.size() >= 1 && d.judul.size() <= 160))
       && (!u.hasAny(['tanggal']) || (d.tanggal is string && d.tanggal.size() == 10))
-      && (!u.hasAny(['status']) || (d.status is string && (d.status in ['Rencana', 'Berjalan', 'Selesai'])))
+      && (!u.hasAny(['status']) || (d.status is string && (d.status in ['Rencana', 'Berjalan', 'Selesai', 'Dibatalkan'])))
       && strUbah(d, u, 'tanggalSelesai', 10)
       && strUbah(d, u, 'catatan', 5000)
       && strUbah(d, u, 'waktuMulai', 10)

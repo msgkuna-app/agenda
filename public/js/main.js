@@ -9,6 +9,7 @@ import {
   INTERVAL_PERIKSA_STATUS_KEGIATAN_MS,
 } from "./config/constants.js";
 import { daftarkanServiceWorker, perbaruiVisibilitasSpandukSw } from "./pwa.js";
+import { mulaiKeluarOtomatis, hentikanKeluarOtomatis } from "./keluar-otomatis.js";
 import { isFirebaseConfigured } from "./services/firestoreService.js";
 import {
   AUTHORIZED_EMAIL,
@@ -386,6 +387,28 @@ function tutupDialogKeluar(kembalikanFokus = true) {
   focusBeforeModal = null;
 }
 
+/**
+ * Menutup sesi karena tidak ada aktivitas (v1.8.77). Dipanggil modul
+ * keluar-otomatis.js setelah 30 menit diam. Langkahnya sama dengan tombol
+ * keluar manual: hentikan langganan, hentikan pemantau token, lalu signOut.
+ */
+async function keluarKarenaTidakAktif() {
+  try {
+    tutupDialogKeluar(false);
+    hentikanSemuaLanggananData();
+    hentikanPemantauTokenDrive();
+    await logoutUser();
+  } catch (_err) {
+    // Bila signOut gagal (mis. jaringan putus), layar login tetap ditampilkan
+    // oleh pemantau autentikasi Firebase.
+  }
+  tampilkanToast(
+    "Sesi berakhir karena tidak ada aktivitas selama 30 menit. Silakan masuk kembali.",
+    "info",
+    6000
+  );
+}
+
 function pasangEventListenerAntarmuka() {
   const btnLogin = document.getElementById("google-login-btn");
   if (btnLogin) {
@@ -459,6 +482,7 @@ function pasangEventListenerAntarmuka() {
       btnKonfirmasiLogout.disabled = true;
       try {
         tutupDialogKeluar(false);
+        hentikanKeluarOtomatis();
         hentikanSemuaLanggananData();
         hentikanPemantauTokenDrive();
         await logoutUser();
@@ -627,6 +651,7 @@ function mulaiAplikasi() {
       hentikanSemuaLanggananData();
 
       if (!user) {
+        hentikanKeluarOtomatis();
         hentikanPemantauTokenDrive();
         perbaruiInfoAkunSidebar(null);
         const pesanPenolakan = consumeLastAuthError();
@@ -643,6 +668,7 @@ function mulaiAplikasi() {
       perbaruiTanggalHeader();
       tampilkanLayarUtama("app");
       mulaiPemantauTokenDrive();
+      mulaiKeluarOtomatis({ onKedaluwarsa: keluarKarenaTidakAktif });
 
       // Pemutusan siklus kegiatan ⇄ catatan (Tahap 3e): catatan.js tidak lagi
       // mengimpor kegiatan.js; sumber data kegiatan disuntikkan dari sini

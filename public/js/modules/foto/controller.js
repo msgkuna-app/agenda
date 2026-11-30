@@ -29,6 +29,8 @@ import {
   setelSedangUnggahFoto,
 } from "./view.js";
 import { formatPesanGalatFirestore } from "../../services/firestoreService.js";
+import { kompresFoto } from "./kompresi.js";
+import { formatUkuranBerkas } from "../dokumen/format.js";
 
 let sudahDipasang = false;
 let sedangUnggah = false;
@@ -147,19 +149,31 @@ async function unggahBerkasTerpilih(kegiatanId, berkas, tanggalLampiran = "") {
 
   let berhasil = 0;
   let gagal = 0;
+  let ukuranAsalTotal = 0;
+  let ukuranHasilTotal = 0;
   for (const file of daftar) {
     try {
-      const unggahan = unggahBerkasKeDrive({ file, folderId, namaSimpanDrive: file.name });
+      // Foto kamera ponsel biasanya jauh lebih besar dari yang dibutuhkan.
+      // Kompresi dijalankan sebelum unggah; bila tidak menguntungkan, berkas
+      // asli dipakai apa adanya (lihat kompresi.js).
+      const kompresi = await kompresFoto(file);
+      const berkasUnggah = kompresi.file;
+      if (kompresi.dikompresi) {
+        ukuranAsalTotal += kompresi.ukuranAsal;
+        ukuranHasilTotal += kompresi.ukuranHasil;
+      }
+
+      const unggahan = unggahBerkasKeDrive({ file: berkasUnggah, folderId, namaSimpanDrive: berkasUnggah.name });
       const hasil = await unggahan.promise;
       await simpanMetadataFoto({
         kegiatanId,
         tanggal: tanggalTersimpan,
         driveFileId: hasil.id,
-        namaFile: hasil.name || file.name,
+        namaFile: hasil.name || berkasUnggah.name,
         tautan: hasil.webViewLink || "",
         thumbnailLink: hasil.thumbnailLink || "",
-        mimeType: hasil.mimeType || file.type || "",
-        ukuran: Number(hasil.size) || file.size || 0,
+        mimeType: hasil.mimeType || berkasUnggah.type || "",
+        ukuran: Number(hasil.size) || berkasUnggah.size || 0,
       });
       berhasil += 1;
     } catch (err) {
@@ -174,7 +188,14 @@ async function unggahBerkasTerpilih(kegiatanId, berkas, tanggalLampiran = "") {
   if (berhasil) {
     const labelHari = labelTanggalLampiran(tanggalTersimpan);
     const infoHari = labelHari ? ` pada ${labelHari}` : "";
-    tampilkanToast(`${berhasil} foto berhasil diunggah${infoHari}${gagal ? `, ${gagal} gagal` : ""}.`, gagal ? "info" : "sukses");
+    const infoKompresi =
+      ukuranAsalTotal > ukuranHasilTotal
+        ? ` Ukuran diperkecil dari ${formatUkuranBerkas(ukuranAsalTotal)} menjadi ${formatUkuranBerkas(ukuranHasilTotal)}.`
+        : "";
+    tampilkanToast(
+      `${berhasil} foto berhasil diunggah${infoHari}${gagal ? `, ${gagal} gagal` : ""}.${infoKompresi}`,
+      gagal ? "info" : "sukses"
+    );
     if (!gagal) tutupModalUnggahFoto();
   } else if (!gagal) {
     setPesanGalatModal("Tidak ada berkas yang diunggah.");
@@ -284,6 +305,37 @@ export function initFoto() {
         : "Pilih satu atau lebih foto dari perangkat Anda.";
     }
     renderPratinjauUnggah(inputBerkas?.files);
+  });
+
+  // --- Kamera langsung (v1.8.77) ---
+  // Input terpisah dengan capture="environment" agar di ponsel kamera belakang
+  // terbuka langsung, sementara input di atas tetap dapat memilih dari galeri.
+  const inputKamera = document.getElementById("foto-capture-file");
+  const tombolKamera = document.getElementById("foto-capture-btn");
+  tombolKamera?.addEventListener("click", () => {
+    if (sedangUnggah) return;
+    if (!kegiatanIdSaatIni) {
+      setPesanGalatModal("Kegiatan tujuan tidak valid. Tutup modal lalu coba lagi dari kartu kegiatan.");
+      return;
+    }
+    if (inputKamera instanceof HTMLInputElement) inputKamera.click();
+  });
+
+  inputKamera?.addEventListener("change", () => {
+    if (!(inputKamera instanceof HTMLInputElement)) return;
+    const berkas = inputKamera.files && inputKamera.files[0];
+    // Nilai dikosongkan agar foto berikutnya dengan nama sama tetap terdeteksi.
+    inputKamera.value = "";
+    if (!berkas || sedangUnggah) return;
+    if (!kegiatanIdSaatIni) {
+      setPesanGalatModal("Kegiatan tujuan tidak valid. Tutup modal lalu coba lagi dari kartu kegiatan.");
+      return;
+    }
+    unggahBerkasTerpilih(
+      kegiatanIdSaatIni,
+      [berkas],
+      ambilTanggalLampiranTerpilih("foto-upload-hari")
+    );
   });
 
   document.getElementById("foto-upload-close-btn")?.addEventListener("click", () => tutupModalUnggahFoto());

@@ -11,6 +11,8 @@
  * - Status hanya bergerak MAJU (Rencana < Berjalan < Selesai). Status "Selesai"
  *   yang dipilih manual tidak pernah diturunkan, dan "Berjalan" yang dipilih
  *   lebih awal tidak dikembalikan menjadi "Rencana".
+ * - Status "Dibatalkan" (v1.8.77) adalah keputusan akhir pengguna: tidak pernah
+ *   dinaikkan ke "Berjalan"/"Selesai" dan tidak pernah diubah sama sekali.
  * - Jam kosong dibaca sebagai 00:00 untuk awal dan 23:59 untuk akhir.
  * - Hanya kegiatan yang SUDAH DIMUAT yang diperiksa; berkas ini tidak melakukan
  *   pembacaan Firestore tambahan.
@@ -105,6 +107,10 @@ export function statusSesuaiJadwal(item, sekarang = new Date()) {
  */
 function tentukanPerubahanStatus(item, sekarang) {
   const statusSekarang = item.status;
+  // "Dibatalkan" tidak ada di URUTAN_STATUS; penjagaan eksplisit di bawah
+  // membuat maksudnya jelas dan menjaga bila urutan status diubah kelak.
+  if (statusSekarang === "Dibatalkan") return null;
+
   const statusTarget = statusSesuaiJadwal(item, sekarang);
   if (!statusTarget) return null;
 

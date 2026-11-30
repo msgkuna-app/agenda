@@ -95,7 +95,9 @@ export function renderPratinjauUnggah(berkas) {
 export function bersihkanFormUnggahFoto() {
   const input = document.getElementById("foto-upload-file");
   const info = document.getElementById("foto-upload-file-info");
+  const inputKamera = document.getElementById("foto-capture-file");
   if (input instanceof HTMLInputElement) input.value = "";
+  if (inputKamera instanceof HTMLInputElement) inputKamera.value = "";
   if (info) info.textContent = "Pilih satu atau lebih foto dari perangkat Anda.";
   const pratinjau = document.getElementById("foto-upload-pratinjau");
   if (pratinjau) pratinjau.innerHTML = "";

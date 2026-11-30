@@ -33,6 +33,7 @@ function itemDokumenHtml(item, kegiatan) {
         <a class="kegiatan-dokumen-nama" href="${escapeHtml(tautanAman)}" target="_blank" rel="noopener noreferrer" title="Buka ${escapeHtml(nama)} di Google Drive">${escapeHtml(nama)}</a>
         <span class="kegiatan-dokumen-meta">${escapeHtml(jenis.label)} · ${escapeHtml(ukuran)}${lencana ? ` · ${lencana}` : ""}</span>
       </div>
+      <button type="button" class="tombol-pratinjau-dokumen-kegiatan" data-id-dokumen="${escapeHtml(item.id)}" title="Pratinjau dokumen" aria-label="Pratinjau ${escapeHtml(nama)}">${svgIkon('<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>', 16)}</button>
       <button type="button" class="tombol-hapus-dokumen-kegiatan" data-id-dokumen="${escapeHtml(item.id)}" title="Pindahkan ke Tempat Sampah" aria-label="Pindahkan dokumen ${escapeHtml(nama)} ke Tempat Sampah">${svgIkon(IKON_HAPUS, 16)}</button>
     </li>`;
 }

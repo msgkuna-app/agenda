@@ -4,7 +4,7 @@
 > Firestore / Google Cloud Console, serta langkah-langkah bila kepemilikan aplikasi
 > dialihkan ke pemilik (akun Google) lain.
 >
-> Diperbarui: 2026-11-30 — versi aplikasi **v1.8.76**
+> Diperbarui: 2026-12-01 — versi aplikasi **v1.8.77**
 
 ---
 
@@ -23,6 +23,7 @@
 | Autentikasi | Firebase Authentication (Google) + Google Identity Services (token Drive) |
 | Izin | Hanya **satu akun Google** yang boleh masuk; email & UID diperiksa dua lapis |
 | Offline | Service worker (`public/sw.js`), precache daftar `APP_SHELL` |
+| Sesi | keluar otomatis setelah **30 menit** tanpa aktivitas (peringatan 2 menit sebelumnya); modal yang terbuka menunda keluar (sejak v1.8.77) |
 
 Catatan: aplikasi **tidak memakai** Firebase Storage, Cloud Functions, Analytics, maupun
 Google Calendar API. Kalender pada menu *Jadwal* dirender sendiri dari data kegiatan.
@@ -69,7 +70,7 @@ C:\agenda-arsip\
         kegiatan\           inti | kueri | langganan | otomatis | state | format | view | controller | index
         catatan\            state | format | view | controller | index
         dokumen\            state | format | folder | unggah-kegiatan | view | kegiatan-view | controller | index
-        foto\               state | view | controller | index (menempel pada kartu kegiatan)
+        foto\               state | kompresi | view | controller | index (menempel pada kartu kegiatan)
         laporan\            inti | sumber | penyusun | penyusun-rekap | penyusun-jenis | opsi-kategori | riwayat | state | format | view | controller | index
         kategori\           format | state | view | controller | index
         sampah\             format | normalisasi | state | view | controller | index
@@ -78,6 +79,7 @@ C:\agenda-arsip\
       pencarian-global.js   pencarian lintas koleksi (Ctrl+K, "/")
       sidebar.js            menu, drawer mobile, indikator koneksi header
       pwa.js                registrasi & pembaruan service worker
+      keluar-otomatis.js    pengawas diam pengguna; keluar setelah 30 menit tanpa aktivitas (v1.8.77)
       hari-libur.js         data hari libur nasional/cuti bersama
       templat-dokumen.js    templat catatan Google Docs
       filter-panel.js       panel filter bersama
@@ -112,9 +114,9 @@ Aturan yang wajib dipatuhi saat mengubah kode:
 | ID section | Label | Isi |
 |---|---|---|
 | `dashboard` | Dashboard | ringkasan hari ini, jadwal mendatang, pintasan |
-| `kegiatan` | Kegiatan | daftar kegiatan, foto & dokumen terkait, filter status/kategori; sejak v1.8.69 kegiatan berturutan tampil sebagai satu kartu per hari, dengan lampiran dan notulensi mengikuti hari kartu itu; sejak v1.8.70 kartunya dikelompokkan per tanggal seperti Daftar Agenda di halaman Jadwal; sejak v1.8.72 ada tombol **Duplikat** untuk membuat kegiatan baru berisi salinan isian; sejak v1.8.73 unggah foto dari kartu hari ke-N tercatat pada hari itu (sebelumnya selalu jatuh ke hari pertama); sejak v1.8.75 status kegiatan **berubah sendiri mengikuti jadwal** — Rencana → Berjalan saat tanggal + jam mulai tercapai, Berjalan → Selesai saat tanggal selesai + jam selesai terlewati (Rencana yang jadwalnya sudah lewat langsung menjadi Selesai), dan aplikasi menampilkan **satu pesan** untuk semua perubahan pada pemeriksaan itu; status hanya bergerak maju sehingga "Selesai" yang dipilih manual tidak diturunkan; sejak v1.8.76 panel filter punya pemilih **Arsip Tahun** (10 tahun terakhir) untuk membuka kegiatan tahun-tahun lampau — dimuat sekali baca, tampil di bawah bilah "Arsip tahun N" dengan tombol Kembali ke tampilan aktif, dan tombol "Muat lebih banyak" disembunyikan selama mode arsip |
-| `jadwal` | Jadwal | kalender bulanan + agenda; sejak v1.8.65 juga menampilkan foto kegiatan dan menyaring lampiran sesuai hari yang dibuka; sejak v1.8.66 kartunya memuat informasi & tombol yang sama dengan halaman Kegiatan (catatan terkait, Rincian, Buat notulensi, Ubah, Hapus); sejak v1.8.67 notulensi yang dibuat dari kartu bertanggal hari kartu itu; sejak v1.8.68 Daftar Agenda 30 hari menampilkan kegiatan berturutan pada **setiap** harinya, bukan hanya hari pertama; sejak v1.8.72 juga ada tombol **Duplikat** |
-| `dokumen` | Dokumen | arsip dokumen Google Drive + kategori/folder |
+| `kegiatan` | Kegiatan | daftar kegiatan, foto & dokumen terkait, filter status/kategori; sejak v1.8.69 kegiatan berturutan tampil sebagai satu kartu per hari, dengan lampiran dan notulensi mengikuti hari kartu itu; sejak v1.8.70 kartunya dikelompokkan per tanggal seperti Daftar Agenda di halaman Jadwal; sejak v1.8.72 ada tombol **Duplikat** untuk membuat kegiatan baru berisi salinan isian; sejak v1.8.73 unggah foto dari kartu hari ke-N tercatat pada hari itu (sebelumnya selalu jatuh ke hari pertama); sejak v1.8.75 status kegiatan **berubah sendiri mengikuti jadwal** — Rencana → Berjalan saat tanggal + jam mulai tercapai, Berjalan → Selesai saat tanggal selesai + jam selesai terlewati (Rencana yang jadwalnya sudah lewat langsung menjadi Selesai), dan aplikasi menampilkan **satu pesan** untuk semua perubahan pada pemeriksaan itu; status hanya bergerak maju sehingga "Selesai" yang dipilih manual tidak diturunkan; sejak v1.8.76 panel filter punya pemilih **Arsip Tahun** (10 tahun terakhir) untuk membuka kegiatan tahun-tahun lampau — dimuat sekali baca, tampil di bawah bilah "Arsip tahun N" dengan tombol Kembali ke tampilan aktif, dan tombol "Muat lebih banyak" disembunyikan selama mode arsip; sejak v1.8.77 status **Dibatalkan** tersedia di formulir, filter, dan badge (kartu tampil redup dengan judul bergaris coret), status otomatis tidak pernah mengubahnya, dan teks **lokasi** pada kartu menjadi tautan Google Maps |
+| `jadwal` | Jadwal | kalender bulanan + agenda; sejak v1.8.65 juga menampilkan foto kegiatan dan menyaring lampiran sesuai hari yang dibuka; sejak v1.8.66 kartunya memuat informasi & tombol yang sama dengan halaman Kegiatan (catatan terkait, Rincian, Buat notulensi, Ubah, Hapus); sejak v1.8.67 notulensi yang dibuat dari kartu bertanggal hari kartu itu; sejak v1.8.68 Daftar Agenda 30 hari menampilkan kegiatan berturutan pada **setiap** harinya, bukan hanya hari pertama; sejak v1.8.72 juga ada tombol **Duplikat**; sejak v1.8.77 lokasi pada kartu dan pada dialog Rincian menjadi tautan Google Maps, dan kegiatan berstatus **Dibatalkan** ditandai garis coret |
+| `dokumen` | Dokumen | arsip dokumen Google Drive + kategori/folder; sejak v1.8.77 setiap dokumen ber-`driveFileId` dapat **dipratinjau di dalam aplikasi** (tombol ikon mata atau menu ⋮ → Pratinjau) lewat iframe `drive.google.com/.../preview`, dengan tombol "Buka di Drive" bila perlu |
 | `catatan` | Catatan | catatan singkat + catatan Google Docs |
 | `laporan` | Laporan | rekapitulasi + ekspor ke Google Sheets / CSV |
 | `sampah` | Tempat Sampah | kegiatan/catatan/dokumen/foto/laporan terhapus, pulihkan sebelum 30 hari |
@@ -184,7 +186,7 @@ diikuti perubahan pada berkas aturan tersebut.
 | `judul` | string | wajib, 1–160 |
 | `tanggal` | string | wajib, `YYYY-MM-DD` (tepat 10 karakter) |
 | `tanggalSelesai` | string | opsional, ≤ 10 — hari terakhir kegiatan berturutan; kosong berarti satu hari (sejak v1.8.63) |
-| `status` | string | wajib, salah satu: `Rencana`, `Berjalan`, `Selesai`; sejak v1.8.75 disesuaikan otomatis dengan jadwal (tanggal + jam, hanya bergerak maju) |
+| `status` | string | wajib, salah satu: `Rencana`, `Berjalan`, `Selesai`, `Dibatalkan`; sejak v1.8.75 disesuaikan otomatis dengan jadwal (tanggal + jam, hanya bergerak maju); `Dibatalkan` (sejak v1.8.77) adalah status akhir pilihan pengguna dan **tidak pernah** diubah oleh penyesuaian otomatis. Menambah nilai status **wajib** diikuti deploy ulang `firestore.rules`, karena kedua validator (`validKegiatan`, `validKegiatanUbah`) memeriksa daftar nilai ini |
 | `catatan` | string | opsional, ≤ 5.000 |
 | `waktuMulai`, `waktuSelesai` | string | opsional, ≤ 10 (`HH:MM`) |
 | `lokasi` | string | opsional, ≤ 140 |
@@ -341,6 +343,9 @@ function isOwner() {
   `match /{document=**} { allow read, write: if false; }` menutup akses lain.
 - `create` memvalidasi **seluruh** dokumen; `update` hanya memvalidasi field yang berubah
   (aman untuk data lama).
+- Nilai `status` kegiatan dibatasi pada `Rencana`, `Berjalan`, `Selesai`, `Dibatalkan` di
+  **kedua** validator. Penambahan status baru yang hanya di sisi aplikasi akan ditolak dengan
+  `permission-denied` sampai aturan ini ikut di-deploy (`firebase deploy --only firestore:rules`).
 
 Praktik baik: jangan sengaja mengosongkan `pemilikUid()` untuk jangka panjang — pemeriksaan UID
 mencegah akses bila email saja dicuri/dipalsukan.
@@ -409,6 +414,9 @@ menyentuh SDK secara langsung.
 Bila aplikasi menambah domain baru untuk gambar atau API, `connect-src` / `img-src` pada CSP
 harus diperbarui — jika tidak, permintaan diblokir peramban tanpa pesan yang jelas.
 
+Sejak v1.8.77 pratinjau dokumen memakai iframe Google Drive, sehingga `frame-src` memuat
+`https://drive.google.com`. Tanpa entri itu, jendela pratinjau hanya menampilkan kotak kosong.
+
 ### 5.5 Perintah deploy
 
 ```bash
@@ -426,6 +434,10 @@ firebase deploy --only firestore:indexes
 Sebelum deploy setelah mengubah JS: naikkan `VERSION` di `public/sw.js` **dan**
 `VERSI_CADANGAN_SW` di `public/js/config/constants.js` ke nilai yang sama, lalu daftarkan
 berkas JS baru di `APP_SHELL`.
+
+Bila satu rilis mengubah aturan **dan** JS sekaligus (contoh v1.8.77: status `Dibatalkan`),
+deploy `firestore:rules` **lebih dulu**, baru hosting. Bila hosting lebih dulu, pengguna yang
+peramban-nya sudah memuat JS baru akan gagal menyimpan sampai aturan menyusul.
 
 ---
 
@@ -501,8 +513,20 @@ Agenda-Arsip/                     folder induk (NAMA_FOLDER_INDUK)
 - Berkas cadangan hanya dibuat saat tombol ditekan (tidak ada jadwal otomatis); pemulihan
   selalu lewat pratinjau impor yang sudah ada, jadi data tidak tertimpa tanpa konfirmasi.
 - Berkas diunggah dengan `unggahBerkasKeDrive` (multipart ≤ 5 MB, resumable di atasnya).
+- Sejak v1.8.77 foto **dikompresi di peramban** sebelum diunggah (`modules/foto/kompresi.js`):
+  sisi terpanjang maksimal 1600 px, kualitas JPEG 0,82, orientasi EXIF dipertahankan. Foto yang
+  sudah kecil (≤ 350 KB dan ≤ 1600 px) atau yang hasilnya tidak lebih kecil dikirim apa adanya.
+  Hasil kompresi dilaporkan pada toast bila ukurannya turun; berkas asli di perangkat tidak
+  diubah. Kompresi hanya berjalan di peramban — tidak ada server yang memproses gambar.
+- Tombol **Ambil Foto Langsung** membuka kamera (atribut `capture="environment"`) pada perangkat
+  yang mendukungnya dan langsung mengunggah hasilnya ke kegiatan terpilih. Pemilih galeri biasa
+  sengaja **tidak** memakai `capture` agar pemilihan banyak foto dari galeri tetap tersedia.
 - Menghapus dokumen/foto = memindahkan berkas Drive ke sampah + menghapus dokumen Firestore.
 - Thumbnail foto diambil dari `thumbnailLink`, dengan cadangan `alt=media` (maks 15 MB).
+- Pratinjau dokumen (sejak v1.8.77) memuat `https://drive.google.com/file/d/<driveFileId>/preview`
+  di dalam iframe. Gambar pratinjau diambil langsung oleh Google memakai sesi peramban pemilik,
+  jadi aplikasi tidak perlu mengunduh berkasnya sendiri; dokumen tanpa `driveFileId` (misalnya
+  hanya tautan luar) menampilkan pesan dan tombol "Buka di Drive".
 
 ### 7.2 Penyimpanan peramban (per perangkat, tidak tersinkron)
 
@@ -654,6 +678,19 @@ Setelah itu **pemilik lama sebaiknya mencabut perannya sendiri** agar benar-bena
       `Agenda-Arsip/Cadangan`; **Pulihkan** dari daftar itu mengisi pratinjau impor.
 - [ ] Pemilih **Arsip Tahun** pada halaman Kegiatan memuat kegiatan tahun lalu dan
       tombol Kembali ke tampilan aktif mengembalikan tampilan semula.
+- [ ] Pratinjau dokumen: tombol ikon mata pada satu dokumen ber-`driveFileId` membuka modal
+      berisi halaman Drive; tombol "Buka di Drive" membuka tab baru; Escape dan klik latar menutup.
+- [ ] Foto: **Ambil Foto Langsung** membuka kamera (di ponsel) dan hasilnya masuk ke kegiatan;
+      unggahan foto besar (misalnya > 1 MB) menampilkan ukuran sebelum/sesudah pada toast dan
+      berkas di Drive menjadi lebih kecil dari aslinya.
+- [ ] Tautan lokasi: teks lokasi pada kartu Kegiatan/Jadwal dan pada dialog Rincian membuka
+      Google Maps di tab baru untuk lokasi yang sama.
+- [ ] Status **Dibatalkan**: dapat dipilih saat membuat/mengubah kegiatan, muncul di filter,
+      badge-nya bercoret, dan status otomatis tidak mengubahnya (tunggu pemeriksaan status).
+      **Prasyarat:** `firestore.rules` sudah di-deploy; tanpa itu penyimpanan ditolak.
+- [ ] Keluar otomatis: diamkan aplikasi 28 menit → muncul toast peringatan dengan tombol
+      "Tetap masuk"; biarkan 2 menit lagi tanpa menyentuh apa pun → sesi berakhir dan layar
+      login muncul. Membuka modal menunda keluar.
 - [ ] Hapus satu item dari tiap jenis (kegiatan, catatan, dokumen, foto, laporan) → semuanya
       muncul di Tempat Sampah, dapat dipulihkan, dan hapus permanen satu dokumen berberkas
       memindahkan berkasnya ke Sampah Google Drive.
@@ -712,6 +749,9 @@ Bila akun Google-nya sama dan hanya alamat email yang berubah (mis. ganti nama a
 |---|---|---|
 | `Missing or insufficient permissions` | email/UID di aturan tidak cocok, atau aturan belum di-deploy | periksa `firestore.rules`, deploy ulang |
 | "Akses basis data ditolak…" padahal sudah masuk dengan akun pemilik | **bukan** masalah login: ada field baru yang belum terdaftar di daftar `hasOnly` `firestore.rules`, sehingga validasi tulis gagal | tambahkan field itu di fungsi validasi buat **dan** ubah, lalu `firebase deploy --only firestore:rules` |
+| Kegiatan dengan status **Dibatalkan** gagal disimpan | aturan Firestore lama belum memuat nilai status itu (v1.8.77) | `firebase deploy --only firestore:rules`, lalu muat ulang aplikasi |
+| Jendela pratinjau dokumen kosong | header CSP lama tanpa `frame-src https://drive.google.com`, atau dokumen tidak punya `driveFileId` | deploy hosting agar header baru berlaku; dokumen tanpa `driveFileId` memang hanya bisa dibuka lewat tautannya |
+| Tombol **Ambil Foto Langsung** membuka pemilih berkas, bukan kamera | perangkat/peramban tidak mendukung atribut `capture` (umumnya komputer) | perilaku wajar; pilih berkas gambar dari dialog yang muncul |
 | Aplikasi memuat versi lama | `VERSION` tidak dinaikkan | naikkan versi SW, muat ulang; bila tetap, hapus cache situs |
 | Berkas Drive "hilang" setelah ganti Client ID | izin `drive.file` terikat pada aplikasi (Client ID) | gunakan Client ID lama, atau pilih ulang berkas |
 | Unggah gagal 403 `storageQuota` | Drive penuh | kosongkan sampah Drive / tambah kapasitas |

@@ -1,5 +1,5 @@
 // Versi ini harus sama dengan VERSI_CADANGAN_SW di js/config/constants.js
-const VERSION = "agenda-arsip-v1.8.76";
+const VERSION = "agenda-arsip-v1.8.77";
 
 const APP_SHELL = [
   "/",
@@ -16,6 +16,7 @@ const APP_SHELL = [
   "/js/config/firebase.js",
   "/js/pencarian-global.js",
   "/js/pwa.js",
+  "/js/keluar-otomatis.js",
   "/js/services/authService.js",
   "/js/util-tanggal.js",
   "/js/lampiran-hari.js",
@@ -98,6 +99,7 @@ const APP_SHELL = [
   "/js/modules/laporan/controller.js",
   "/js/modules/laporan/index.js",
   "/js/modules/foto/state.js",
+  "/js/modules/foto/kompresi.js",
   "/js/modules/foto/view.js",
   "/js/modules/foto/controller.js",
   "/js/modules/foto/index.js",

@@ -338,7 +338,10 @@ export function renderTimelineHarian(wadah, daftarKegiatan, opsi = {}) {
     const namaKat = ambilNamaKategori(item.kategoriId);
     const selesai = item.status === "Selesai";
     const sedangBerjalan =
-      !selesai && menitSekarang >= ev.mulaiMenit && menitSekarang < ev.selesaiMenit;
+      !selesai &&
+      item.status !== "Dibatalkan" &&
+      menitSekarang >= ev.mulaiMenit &&
+      menitSekarang < ev.selesaiMenit;
 
     // Perhitungan posisi vertikal berbasis persentase
     const topPct = ((ev.mulaiMenit - menitAwalRentang) / totalMenitRentang) * 100;
@@ -365,7 +368,7 @@ export function renderTimelineHarian(wadah, daftarKegiatan, opsi = {}) {
       <button
         type="button"
         id="tl-event-block-${escapeHtml(ev.id)}"
-        class="tl-event-block cat-border-${escapeHtml(warna)}${selesai ? " is-completed" : ""}${sedangBerjalan ? " is-current" : ""}${isBlokPendek ? " is-short" : ""}"
+        class="tl-event-block cat-border-${escapeHtml(warna)}${selesai ? " is-completed" : ""}${item.status === "Dibatalkan" ? " is-cancelled" : ""}${sedangBerjalan ? " is-current" : ""}${isBlokPendek ? " is-short" : ""}"
         data-kegiatan-id="${escapeHtml(ev.id)}"
         style="top: ${topPct}%; height: ${heightPct}%; left: ${leftPct}%; width: calc(${lebarPct}% - 4px);"
         aria-label="${escapeHtml(ariaLabel)}"

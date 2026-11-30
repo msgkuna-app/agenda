@@ -968,6 +968,8 @@ export function initHalamanDokumen() {
         bukaModalEditDokumen(dok);
       } else if (aksi === "delete") {
         bukaDialogHapusDokumen(dok);
+      } else if (aksi === "preview") {
+        bukaPratinjauDokumen(dok.id);
       }
     });
   }
@@ -985,6 +987,7 @@ export function initHalamanDokumen() {
   pasangEventModalRapikan();
   pasangEventPapanKetik();
   pasangAksiDokumenKegiatanSekali();
+  pasangEventPratinjauDokumen();
 
   window.addEventListener("online", perbaruiStatusJaringanDokumen);
   window.addEventListener("offline", perbaruiStatusJaringanDokumen);
@@ -1022,7 +1025,91 @@ function pasangAksiDokumenKegiatanSekali() {
       const id = tombolHapus.getAttribute("data-id-dokumen") || "";
       const dok = getDaftarDokumen().find((d) => d.id === id);
       if (dok) bukaDialogHapusDokumen(dok);
+      return;
     }
+
+    const tombolPratinjau = target.closest(".tombol-pratinjau-dokumen-kegiatan");
+    if (tombolPratinjau) {
+      evt.preventDefault();
+      bukaPratinjauDokumen(tombolPratinjau.getAttribute("data-id-dokumen") || "");
+    }
+  });
+}
+
+// --- Pratinjau dokumen di dalam aplikasi (v1.8.77) ---------------------------
+
+let pratinjauModalTerbuka = false;
+let fokusSebelumPratinjau = null;
+
+/**
+ * Membuka modal pratinjau yang menampilkan berkas Drive di dalam aplikasi.
+ * Pratinjau memakai halaman `drive.google.com/file/d/<id>/preview` sehingga
+ * pengguna dapat membaca isi dokumen tanpa meninggalkan Agenda & Arsip.
+ * @param {string} dokumenId id dokumen Firestore
+ */
+export function bukaPratinjauDokumen(dokumenId) {
+  const modal = document.getElementById("dokumen-preview-modal");
+  const frame = document.getElementById("dokumen-preview-frame");
+  const judulEl = document.getElementById("dokumen-preview-title");
+  const tautanEl = document.getElementById("dokumen-preview-open");
+  if (!modal || !(frame instanceof HTMLIFrameElement)) return;
+
+  const dok = getDaftarDokumen().find((d) => d.id === dokumenId);
+  if (!dok) return;
+  if (!dok.driveFileId) {
+    tampilkanToast(
+      "Dokumen ini tidak memiliki berkas di Google Drive sehingga tidak dapat dipratinjau.",
+      "warning"
+    );
+    return;
+  }
+
+  const nama = dok.namaTampilan || dok.namaFile || "Dokumen Tanpa Nama";
+  const tautanAman =
+    dok.tautan && /^https?:\/\//i.test(dok.tautan)
+      ? dok.tautan
+      : `https://drive.google.com/file/d/${encodeURIComponent(dok.driveFileId)}/view`;
+
+  if (judulEl) judulEl.textContent = nama;
+  if (tautanEl instanceof HTMLAnchorElement) tautanEl.href = tautanAman;
+  frame.src = `https://drive.google.com/file/d/${encodeURIComponent(dok.driveFileId)}/preview`;
+
+  fokusSebelumPratinjau =
+    document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  pratinjauModalTerbuka = true;
+  modal.hidden = false;
+  requestAnimationFrame(() => {
+    document.getElementById("dokumen-preview-close-btn")?.focus();
+  });
+}
+
+/**
+ * Menutup pratinjau dan mengosongkan iframe agar dokumen berhenti dimuat.
+ * @param {boolean} [kembalikanFokus=true]
+ */
+export function tutupPratinjauDokumen(kembalikanFokus = true) {
+  const modal = document.getElementById("dokumen-preview-modal");
+  const frame = document.getElementById("dokumen-preview-frame");
+  if (!modal || !pratinjauModalTerbuka) return;
+
+  pratinjauModalTerbuka = false;
+  modal.hidden = true;
+  if (frame instanceof HTMLIFrameElement) frame.src = "about:blank";
+  if (kembalikanFokus && fokusSebelumPratinjau && document.contains(fokusSebelumPratinjau)) {
+    fokusSebelumPratinjau.focus();
+  }
+  fokusSebelumPratinjau = null;
+}
+
+function pasangEventPratinjauDokumen() {
+  document
+    .getElementById("dokumen-preview-close-btn")
+    ?.addEventListener("click", () => tutupPratinjauDokumen());
+  document
+    .getElementById("dokumen-preview-done-btn")
+    ?.addEventListener("click", () => tutupPratinjauDokumen());
+  document.getElementById("dokumen-preview-modal")?.addEventListener("click", (evt) => {
+    if (evt.target === evt.currentTarget) tutupPratinjauDokumen();
   });
 }
 
@@ -1395,6 +1482,9 @@ function pasangEventPapanKetik() {
     } else if (rapikanModalTerbuka && !sedangMerapikan) {
       e.preventDefault();
       tutupModalRapikanDokumen(true);
+    } else if (pratinjauModalTerbuka) {
+      e.preventDefault();
+      tutupPratinjauDokumen(true);
     }
   });
 }
@@ -1423,6 +1513,7 @@ export function unsubscribeDokumen() {
   tutupModalUnggahDokumen(false);
   tutupModalEditDokumen(false);
   tutupDialogHapusDokumen(false);
+  tutupPratinjauDokumen(false);
   if (rapikanModalTerbuka) {
     sedangMerapikan = false;
     batalkanRapikan = true;

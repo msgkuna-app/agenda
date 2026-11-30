@@ -49,7 +49,7 @@ export function susunLaporanRekapStatus(konteks) {
   });
 
   const totalKegiatan = kegiatanPeriode.length;
-  const perStatus = { Rencana: 0, Berjalan: 0, Selesai: 0 };
+  const perStatus = { Rencana: 0, Berjalan: 0, Selesai: 0, Dibatalkan: 0 };
   const petaKategori = susunPetaKategoriRekap();
 
   for (const item of kegiatanPeriode) {
@@ -58,7 +58,7 @@ export function susunLaporanRekapStatus(konteks) {
     const infoKat = manajerKategoriKegiatan.cariInfoKategori(item.kategoriId);
     const kunci = infoKat.tetap ? "" : infoKat.id;
     if (!petaKategori.has(kunci)) {
-      petaKategori.set(kunci, { nama: infoKat.nama, Rencana: 0, Berjalan: 0, Selesai: 0, total: 0 });
+      petaKategori.set(kunci, { nama: infoKat.nama, Rencana: 0, Berjalan: 0, Selesai: 0, Dibatalkan: 0, total: 0 });
     }
     const entri = petaKategori.get(kunci);
     entri[st] += 1;
@@ -73,6 +73,7 @@ export function susunLaporanRekapStatus(konteks) {
     "Rencana",
     "Berjalan",
     "Selesai",
+    "Dibatalkan",
     "Jumlah Kegiatan",
     "Persentase"
   ];
@@ -83,6 +84,7 @@ export function susunLaporanRekapStatus(konteks) {
     perStatus.Rencana,
     perStatus.Berjalan,
     perStatus.Selesai,
+    perStatus.Dibatalkan,
     totalKegiatan,
     totalKegiatan > 0 ? "100%" : "0%"
   ];
@@ -106,11 +108,11 @@ function susunPetaKategoriRekap() {
   if (filterKategori === "ALL") {
     const daftarKatUrut = urutkanDaftarKategori(manajerKategoriKegiatan.getDaftarKategori());
     for (const k of daftarKatUrut) {
-      petaKategori.set(k.id, { nama: k.nama, Rencana: 0, Berjalan: 0, Selesai: 0, total: 0 });
+      petaKategori.set(k.id, { nama: k.nama, Rencana: 0, Berjalan: 0, Selesai: 0, Dibatalkan: 0, total: 0 });
     }
-    petaKategori.set("", { nama: "Tanpa Kategori", Rencana: 0, Berjalan: 0, Selesai: 0, total: 0 });
+    petaKategori.set("", { nama: "Tanpa Kategori", Rencana: 0, Berjalan: 0, Selesai: 0, Dibatalkan: 0, total: 0 });
   } else if (filterKategori === "NONE") {
-    petaKategori.set("", { nama: "Tanpa Kategori", Rencana: 0, Berjalan: 0, Selesai: 0, total: 0 });
+    petaKategori.set("", { nama: "Tanpa Kategori", Rencana: 0, Berjalan: 0, Selesai: 0, Dibatalkan: 0, total: 0 });
   } else {
     const infoPilih = manajerKategoriKegiatan.cariInfoKategori(filterKategori);
     petaKategori.set(infoPilih.tetap ? "" : infoPilih.id, {
@@ -118,13 +120,14 @@ function susunPetaKategoriRekap() {
       Rencana: 0,
       Berjalan: 0,
       Selesai: 0,
+      Dibatalkan: 0,
       total: 0
     });
   }
   return petaKategori;
 }
 
-/** Baris rekap: tiga baris status lalu satu baris per kategori. */
+/** Baris rekap: satu baris per status lalu satu baris per kategori. */
 function susunBarisRekap(perStatus, petaKategori, totalKegiatan) {
   const barisData = [];
   let nomor = 1;
@@ -138,6 +141,7 @@ function susunBarisRekap(perStatus, petaKategori, totalKegiatan) {
       st === "Rencana" ? jml : 0,
       st === "Berjalan" ? jml : 0,
       st === "Selesai" ? jml : 0,
+      st === "Dibatalkan" ? jml : 0,
       jml,
       totalKegiatan > 0 ? `${Math.round((jml / totalKegiatan) * 100)}%` : "0%"
     ]);
@@ -151,6 +155,7 @@ function susunBarisRekap(perStatus, petaKategori, totalKegiatan) {
       entri.Rencana,
       entri.Berjalan,
       entri.Selesai,
+      entri.Dibatalkan,
       entri.total,
       totalKegiatan > 0 ? `${Math.round((entri.total / totalKegiatan) * 100)}%` : "0%"
     ]);

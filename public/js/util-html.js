@@ -99,3 +99,15 @@ export const NAMA_BULAN_PENDEK = [
   "Nov",
   "Des",
 ];
+
+/**
+ * Tautan pencarian lokasi pada Google Maps (v1.8.77). Nama tempat diketik apa
+ * adanya ke kotak pencarian Maps; koordinat juga bekerja ("-6.2,106.8").
+ * @param {string} lokasi
+ * @returns {string} URL, atau "" bila lokasi kosong
+ */
+export function tautanLokasiPeta(lokasi) {
+  const bersih = String(lokasi || "").trim();
+  if (!bersih) return "";
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(bersih)}`;
+}

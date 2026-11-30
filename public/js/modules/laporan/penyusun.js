@@ -121,7 +121,7 @@ function susunLaporanKegiatan(konteks) {
       return String(a.waktuMulai || "99:99").localeCompare(String(b.waktuMulai || "99:99"));
     });
 
-  const hitung = { Rencana: 0, Berjalan: 0, Selesai: 0 };
+  const hitung = { Rencana: 0, Berjalan: 0, Selesai: 0, Dibatalkan: 0 };
   const barisData = tersaring.map((item, idx) => {
     const infoKat = manajerKategoriKegiatan.cariInfoKategori(item.kategoriId);
     const st = DAFTAR_STATUS_KEGIATAN.includes(item.status) ? item.status : "Rencana";
@@ -152,7 +152,7 @@ function susunLaporanKegiatan(konteks) {
     "TOTAL",
     `${barisData.length} kegiatan`,
     "",
-    `Rencana: ${hitung.Rencana} | Berjalan: ${hitung.Berjalan} | Selesai: ${hitung.Selesai}`,
+    `Rencana: ${hitung.Rencana} | Berjalan: ${hitung.Berjalan} | Selesai: ${hitung.Selesai} | Dibatalkan: ${hitung.Dibatalkan}`,
     "",
     "",
     "",
@@ -166,6 +166,6 @@ function susunLaporanKegiatan(konteks) {
     header,
     barisData,
     barisTotal,
-    ringkasanTambahan: `Rencana: ${hitung.Rencana} • Berjalan: ${hitung.Berjalan} • Selesai: ${hitung.Selesai}`
+    ringkasanTambahan: `Rencana: ${hitung.Rencana} • Berjalan: ${hitung.Berjalan} • Selesai: ${hitung.Selesai} • Dibatalkan: ${hitung.Dibatalkan}`
   };
 }

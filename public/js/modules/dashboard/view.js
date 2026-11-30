@@ -179,7 +179,7 @@ function renderBarisKegiatanDashboard(item, tampilkanTanggal) {
     ? `${formatRentangTanggalSingkat(item)} • ${labelWaktu}`
     : labelWaktu;
 
-  return `<li class="dash-activity-item${item.status === "Selesai" ? " is-completed" : ""}">
+  return `<li class="dash-activity-item${item.status === "Selesai" ? " is-completed" : ""}${item.status === "Dibatalkan" ? " is-cancelled" : ""}">
     <div class="dash-activity-main">
       <button type="button" class="dash-activity-title-btn" data-dash-action="detail-kegiatan" data-id="${escapeHtml(item.id)}" title="${escapeHtml(item.judul)}">${escapeHtml(item.judul)}</button>
       <div class="dash-activity-meta">

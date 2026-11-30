@@ -10,7 +10,7 @@ import { formatPesanGalatFirestore } from "./services/firestoreService.js";
 import { MAKS_HARI_RENTANG, SATU_HARI_MS } from "./config/constants.js";
 import { tanggalLokal, hariIni, tambahHari, parseTanggal, akhiriRentang, jumlahHariRentang, rentangBersinggungan } from "./util-tanggal.js";
 import { pindahKeBagian } from "./sidebar.js";
-import { escapeHtml, svgIkon, NAMA_HARI, NAMA_BULAN, NAMA_BULAN_PENDEK } from "./util-html.js";
+import { escapeHtml, svgIkon, NAMA_HARI, NAMA_BULAN, NAMA_BULAN_PENDEK, tautanLokasiPeta } from "./util-html.js";
 import {
   DAFTAR_STATUS_KEGIATAN,
   manajerKategoriKegiatan,
@@ -261,7 +261,7 @@ function renderKartuItemJadwal(item) {
     ? `<span class="kegiatan-meta-item">${IKON_CATATAN}<span>${catatanTerkait.length} catatan terkait</span></span>`
     : "";
 
-  return `<article class="kegiatan-card jadwal-event-card${item.status === "Selesai" ? " is-completed" : ""}" data-id="${escapeHtml(item.id)}">
+  return `<article class="kegiatan-card jadwal-event-card${item.status === "Selesai" ? " is-completed" : ""}${item.status === "Dibatalkan" ? " is-cancelled" : ""}" data-id="${escapeHtml(item.id)}">
     <div class="kegiatan-card-top">
       <div class="kegiatan-badges-row">
         <span class="cat-badge cat-color-${escapeHtml(infoKat.warna)}"><span class="cat-dot cat-dot-${escapeHtml(infoKat.warna)}" aria-hidden="true"></span><span>${escapeHtml(infoKat.nama)}</span></span>
@@ -279,7 +279,7 @@ function renderKartuItemJadwal(item) {
     <div class="kegiatan-meta-list">
       <span class="kegiatan-meta-item">${IKON_JAM}<span>${escapeHtml(rentangWaktu)}</span></span>
       ${infoRentangHtml}
-      ${item.lokasi ? `<span class="kegiatan-meta-item">${IKON_LOKASI}<span>${escapeHtml(item.lokasi)}</span></span>` : ""}
+      ${item.lokasi ? `<a class="kegiatan-meta-item kegiatan-meta-lokasi" href="${escapeHtml(tautanLokasiPeta(item.lokasi))}" target="_blank" rel="noopener noreferrer" title="Buka lokasi di Google Maps">${IKON_LOKASI}<span>${escapeHtml(item.lokasi)}</span></a>` : ""}
       ${metaCatatanHtml}
     </div>
     ${item.catatan ? `<p class="kegiatan-card-note">${escapeHtml(item.catatan)}</p>` : ""}
@@ -362,7 +362,7 @@ function renderKalenderBulanan(petaPerTanggal) {
             const labelSingkat = k.adalahHariPertama && k.waktuMulai ? `${k.waktuMulai} ${k.judul}` : k.judul;
             const kelasLanjutan = k.adalahHariPertama ? "" : " is-lanjutan";
             const labelAriaLanjutan = k.adalahHariPertama ? "" : ` (lanjutan, hari ke-${k.hariKe} dari ${k.totalHari})`;
-            return `<button type="button" class="cal-event-chip${k.status === "Selesai" ? " is-completed" : ""}${kelasLanjutan}" data-action="buka-detail-kegiatan" data-id="${escapeHtml(k.id)}" data-tanggal="${escapeHtml(sel.tanggalStr)}" title="${escapeHtml(labelSingkat)} (${escapeHtml(infoKat.nama)} • ${escapeHtml(k.status)}${escapeHtml(labelAriaLanjutan)})"><span class="cat-dot cat-dot-${escapeHtml(infoKat.warna)}" aria-hidden="true"></span><span class="cal-event-chip-text">${escapeHtml(labelSingkat)}</span></button>`;
+            return `<button type="button" class="cal-event-chip${k.status === "Selesai" ? " is-completed" : ""}${k.status === "Dibatalkan" ? " is-cancelled" : ""}${kelasLanjutan}" data-action="buka-detail-kegiatan" data-id="${escapeHtml(k.id)}" data-tanggal="${escapeHtml(sel.tanggalStr)}" title="${escapeHtml(labelSingkat)} (${escapeHtml(infoKat.nama)} • ${escapeHtml(k.status)}${escapeHtml(labelAriaLanjutan)})"><span class="cat-dot cat-dot-${escapeHtml(infoKat.warna)}" aria-hidden="true"></span><span class="cal-event-chip-text">${escapeHtml(labelSingkat)}</span></button>`;
           }).join("")}${total > maksChipDesktop ? `<button type="button" class="cal-more-chip" data-action="pilih-tanggal" data-tanggal="${escapeHtml(sel.tanggalStr)}">+${total - maksChipDesktop} kegiatan lainnya</button>` : ""}</div>`
         : "";
 
@@ -656,7 +656,7 @@ function segarkanIsiDialogDetailKegiatan() {
   <dl class="detail-meta-grid">
     <div class="detail-meta-row"><dt>Tanggal</dt><dd>${escapeHtml(formatRentangTanggal(item))}</dd></div>
     <div class="detail-meta-row"><dt>Waktu</dt><dd>${escapeHtml(rentangWaktu)}</dd></div>
-    ${item.lokasi ? `<div class="detail-meta-row"><dt>Lokasi</dt><dd>${escapeHtml(item.lokasi)}</dd></div>` : ""}
+    ${item.lokasi ? `<div class="detail-meta-row"><dt>Lokasi</dt><dd><a class="detail-lokasi-link" href="${escapeHtml(tautanLokasiPeta(item.lokasi))}" target="_blank" rel="noopener noreferrer" title="Buka lokasi di Google Maps">${escapeHtml(item.lokasi)}</a></dd></div>` : ""}
   </dl>
   ${item.catatan ? `<div class="detail-note-wrap"><span class="form-label">Catatan</span><p class="kegiatan-card-note">${escapeHtml(item.catatan)}</p></div>` : ""}
   <div class="form-field">

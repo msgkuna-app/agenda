@@ -6,7 +6,7 @@
  * memengaruhi tampilan.
  */
 import { DAFTAR_STATUS_KEGIATAN, MAKS_HARI_RENTANG, TAHUN_ARSIP_TERSEDIA } from "../../config/constants.js";
-import { escapeHtml, svgIkon, NAMA_HARI, NAMA_BULAN } from "../../util-html.js";
+import { escapeHtml, svgIkon, NAMA_HARI, NAMA_BULAN, tautanLokasiPeta } from "../../util-html.js";
 import { TANPA_KATEGORI_INFO } from "../kategori/index.js";
 import { initFilterPanel } from "../../filter-panel.js";
 import { parseTanggal, jumlahHariRentang, akhiriRentang, geserTanggal } from "../../util-tanggal.js";
@@ -135,6 +135,7 @@ export function tutupPanelFilterKegiatan() {
 export function kelasBadgeStatus(status) {
   if (status === "Berjalan") return "status-badge status-berjalan";
   if (status === "Selesai") return "status-badge status-selesai";
+  if (status === "Dibatalkan") return "status-badge status-dibatalkan";
   return "status-badge status-rencana";
 }
 
@@ -198,6 +199,7 @@ export function pastikanKerangkaHalamanKegiatan() {
                   <option value="Rencana">Rencana</option>
                   <option value="Berjalan">Berjalan</option>
                   <option value="Selesai">Selesai</option>
+                  <option value="Dibatalkan">Dibatalkan</option>
                 </select>
               </div>
               <div class="filter-control-item">
@@ -392,7 +394,7 @@ function renderKartuKegiatan(item, sedangOnline) {
   // Id pemilih status harus unik: satu kegiatan berturutan menghasilkan beberapa kartu.
   const idStatus = `quick-status-${item.id}${tampilkanPerHari ? `-${hariKe}` : ""}`;
 
-  return `<article class="kegiatan-card${item.status === "Selesai" ? " is-completed" : ""}" data-id="${escapeHtml(item.id)}">
+  return `<article class="kegiatan-card${item.status === "Selesai" ? " is-completed" : ""}${item.status === "Dibatalkan" ? " is-cancelled" : ""}" data-id="${escapeHtml(item.id)}">
     <div class="kegiatan-card-top">
       <div class="kegiatan-badges-row">
         <span class="cat-badge cat-color-${escapeHtml(infoKat.warna)}"><span class="cat-dot cat-dot-${escapeHtml(infoKat.warna)}" aria-hidden="true"></span><span>${escapeHtml(infoKat.nama)}</span></span>
@@ -410,7 +412,7 @@ function renderKartuKegiatan(item, sedangOnline) {
     <div class="kegiatan-meta-list">
       <span class="kegiatan-meta-item">${IKON_KALENDER_META}<span>${escapeHtml(formatRentangTanggal(item))}</span></span>
       ${rentangWaktu ? `<span class="kegiatan-meta-item">${IKON_JAM_META}<span>${escapeHtml(rentangWaktu)}</span></span>` : ""}
-      ${item.lokasi ? `<span class="kegiatan-meta-item">${IKON_LOKASI_META}<span>${escapeHtml(item.lokasi)}</span></span>` : ""}
+      ${item.lokasi ? `<a class="kegiatan-meta-item kegiatan-meta-lokasi" href="${escapeHtml(tautanLokasiPeta(item.lokasi))}" target="_blank" rel="noopener noreferrer" title="Buka lokasi di Google Maps">${IKON_LOKASI_META}<span>${escapeHtml(item.lokasi)}</span></a>` : ""}
       ${catatanTerkait.length > 0 ? `<span class="kegiatan-meta-item">${IKON_CATATAN_META}<span>${catatanTerkait.length} catatan terkait</span></span>` : ""}
     </div>
     ${item.catatan ? `<p class="kegiatan-card-note">${escapeHtml(item.catatan)}</p>` : ""}

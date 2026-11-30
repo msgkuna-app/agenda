@@ -412,6 +412,9 @@ export function renderDaftarDokumen() {
 
         <div class="doc-col-actions">
           <div class="doc-desktop-actions">
+            <button type="button" class="icon-btn" data-doc-action="preview" data-id="${escapeHtml(item.id)}" title="Pratinjau dokumen" aria-label="Pratinjau ${escapeHtml(namaUtama)}">
+              ${svgIkon('<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>', 17)}
+            </button>
             <a href="${escapeHtml(tautanAman)}" target="_blank" rel="noopener noreferrer" class="icon-btn" title="Buka di Drive" aria-label="Buka ${escapeHtml(namaUtama)} di Google Drive">
               ${svgIkon('<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>', 17)}
             </a>
@@ -437,6 +440,10 @@ export function renderDaftarDokumen() {
               ${svgIkon('<circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/>', 19)}
             </button>
             <div class="doc-kebab-popover" id="doc-menu-${escapeHtml(item.id)}" role="menu" hidden>
+              <button type="button" class="doc-kebab-item" role="menuitem" data-doc-action="preview" data-id="${escapeHtml(item.id)}">
+                ${svgIkon('<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>', 16)}
+                <span>Pratinjau</span>
+              </button>
               <a href="${escapeHtml(tautanAman)}" target="_blank" rel="noopener noreferrer" class="doc-kebab-item" role="menuitem">
                 ${svgIkon('<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>', 16)}
                 <span>Buka di Drive</span>

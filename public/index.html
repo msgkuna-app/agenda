@@ -1014,6 +1014,7 @@
               <option value="Rencana">Rencana</option>
               <option value="Berjalan">Berjalan</option>
               <option value="Selesai">Selesai</option>
+              <option value="Dibatalkan">Dibatalkan</option>
             </select>
           </div>
 
@@ -1482,6 +1483,25 @@
             >
           </div>
 
+          <div class="form-field">
+            <span class="form-label">Kamera</span>
+            <button type="button" id="foto-capture-btn" class="btn-secondary">
+              Ambil Foto Langsung
+            </button>
+            <input
+              type="file"
+              id="foto-capture-file"
+              accept="image/*"
+              capture="environment"
+              hidden
+            />
+            <span class="field-hint-text"
+              >Pada ponsel, tombol ini membuka kamera belakang dan mengunggah
+              foto begitu Anda menekan tombol jepret. Foto akan diperkecil
+              otomatis sebelum diunggah.</span
+            >
+          </div>
+
           <div id="foto-upload-pratinjau" class="kisi-pratinjau-foto"></div>
 
           <div class="modal-actions modal-actions-sticky">
@@ -1493,6 +1513,68 @@
             </button>
           </div>
         </form>
+      </div>
+    </div>
+
+    <!-- Dialog / Lembar Penuh HP: Pratinjau Dokumen di dalam aplikasi (v1.8.77) -->
+    <div
+      id="dokumen-preview-modal"
+      class="modal-overlay modal-sheet-mobile"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="dokumen-preview-title"
+      hidden
+    >
+      <div class="modal-dialog modal-dialog-wide modal-sheet-panel modal-dialog-preview">
+        <div class="modal-header-row">
+          <h2 id="dokumen-preview-title" class="modal-title">Pratinjau Dokumen</h2>
+          <button
+            type="button"
+            id="dokumen-preview-close-btn"
+            class="icon-btn"
+            aria-label="Tutup pratinjau dokumen"
+            title="Tutup"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <div class="dokumen-preview-body">
+          <iframe
+            id="dokumen-preview-frame"
+            class="dokumen-preview-frame"
+            title="Pratinjau dokumen dari Google Drive"
+            src="about:blank"
+            loading="lazy"
+            referrerpolicy="no-referrer"
+            allow="fullscreen"
+          ></iframe>
+        </div>
+        <div class="modal-actions modal-actions-sticky">
+          <a
+            id="dokumen-preview-open"
+            class="btn-secondary"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Buka di Drive</a
+          >
+          <button type="button" id="dokumen-preview-done-btn" class="btn-primary">
+            Tutup
+          </button>
+        </div>
       </div>
     </div>
 
