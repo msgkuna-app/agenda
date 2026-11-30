@@ -5,7 +5,7 @@
  * (kata kunci, kategori, status, urutan) tinggal di sini karena hanya
  * memengaruhi tampilan.
  */
-import { DAFTAR_STATUS_KEGIATAN, MAKS_HARI_RENTANG } from "../../config/constants.js";
+import { DAFTAR_STATUS_KEGIATAN, MAKS_HARI_RENTANG, TAHUN_ARSIP_TERSEDIA } from "../../config/constants.js";
 import { escapeHtml, svgIkon, NAMA_HARI, NAMA_BULAN } from "../../util-html.js";
 import { TANPA_KATEGORI_INFO } from "../kategori/index.js";
 import { initFilterPanel } from "../../filter-panel.js";
@@ -72,6 +72,49 @@ export function getUrutanTanggal() {
 
 export function setUrutanTanggal(nilai) {
   urutanTanggal = nilai === "desc" ? "desc" : "asc";
+}
+
+// Mode "Arsip Tahun" (v1.8.76): menampilkan kegiatan satu tahun kalender yang
+// dimuat sekali pakai dari Firestore. Kosong ("") = tampilan jendela aktif
+// (±1 bulan + 50 kegiatan terbaru) seperti sebelumnya.
+let tahunArsip = "";
+
+export function getTahunArsip() {
+  return tahunArsip;
+}
+
+export function setTahunArsip(nilai) {
+  const teks = String(nilai == null ? "" : nilai).trim();
+  tahunArsip = /^\d{4}$/.test(teks) ? teks : "";
+}
+
+/**
+ * Apakah kegiatan termasuk tahun arsip yang dipilih. Kegiatan berturutan yang
+ * dimulai akhir Desember dan berakhir awal Januari dihitung milik kedua tahun.
+ */
+export function cocokTahunArsip(item, tahun = tahunArsip) {
+  if (!tahun) return true;
+  const awal = String(item?.tanggal || "").slice(0, 4);
+  const akhir = String(item?.tanggalSelesai || item?.tanggal || "").slice(0, 4);
+  return awal === tahun || akhir === tahun;
+}
+
+/** Menampilkan/menyembunyikan bilah keterangan mode arsip di atas daftar. */
+export function perbaruiBarArsip(pesan = "") {
+  const bar = document.getElementById("kegiatan-arsip-bar");
+  const note = document.getElementById("kegiatan-arsip-note");
+  if (!bar || !note) return;
+  const teks = String(pesan || "").trim();
+  bar.hidden = !teks;
+  note.textContent = teks;
+}
+
+/** Daftar tahun terakhir untuk pemilih "Arsip Tahun". */
+function opsiTahunArsip() {
+  const sekarang = new Date().getFullYear();
+  const daftar = [];
+  for (let i = 0; i < TAHUN_ARSIP_TERSEDIA; i += 1) daftar.push(sekarang - i);
+  return daftar.map((t) => `<option value="${t}">${t}</option>`).join("");
 }
 
 /**
@@ -164,6 +207,13 @@ export function pastikanKerangkaHalamanKegiatan() {
                   <option value="asc">Terlama &rarr; Terbaru</option>
                 </select>
               </div>
+              <div class="filter-control-item">
+                <label for="kegiatan-arsip-tahun" class="filter-label">Arsip Tahun</label>
+                <select id="kegiatan-arsip-tahun" class="form-select" data-default="">
+                  <option value="">Jendela aktif</option>
+                  ${opsiTahunArsip()}
+                </select>
+              </div>
             </div>
             <div class="filter-panel-actions">
               <button type="button" id="kegiatan-filter-reset-desktop-btn" class="btn-secondary btn-sm-touch" data-filter-reset>Atur ulang</button>
@@ -171,6 +221,10 @@ export function pastikanKerangkaHalamanKegiatan() {
           </div>
         </div>
       </div>
+    </div>
+    <div id="kegiatan-arsip-bar" class="result-summary-bar" hidden>
+      <span id="kegiatan-arsip-note" class="result-summary-text"></span>
+      <button type="button" id="btn-kegiatan-keluar-arsip" class="btn-secondary btn-sm-touch">Kembali ke tampilan aktif</button>
     </div>
     <div id="kegiatan-active-filter-bar" class="result-summary-bar" hidden>
       <span id="kegiatan-result-summary" class="result-summary-text"></span>
@@ -215,6 +269,8 @@ function ambilKegiatanTersaring() {
   const sumberAktif = getDaftarKegiatan();
 
   const tersaring = sumberAktif.filter((item) => {
+    if (!cocokTahunArsip(item)) return false;
+
     if (filterStatus !== "ALL" && item.status !== filterStatus) return false;
 
     if (filterKategoriId !== "ALL") {
@@ -454,6 +510,11 @@ export function renderDaftarKegiatan() {
   const adaFilter = kataKunciCari.trim() !== "" || filterKategoriId !== "ALL" || filterStatus !== "ALL";
   const hasil = ambilKegiatanTersaring();
   const totalAktif = getDaftarKegiatan().length;
+  const tahunArsipAktif = tahunArsip;
+  const totalArsip =
+    tahunArsipAktif > ""
+      ? getDaftarKegiatan().filter((item) => cocokTahunArsip(item, tahunArsipAktif)).length
+      : 0;
   // Kegiatan berturutan dipecah menjadi satu kartu per hari (v1.8.69); hitungan
   // kegiatan tetap dipakai pada ringkasan, dan jumlah kartu disebutkan bila berbeda
   // agar "+5 kartu" tidak disalahartikan sebagai kegiatan baru.
@@ -461,7 +522,10 @@ export function renderDaftarKegiatan() {
   const selisihKartu = kartuHasil.length - hasil.length;
 
   if (barFilterAktif && ringkasanEl) {
-    if (adaFilter || totalAktif > 0) {
+    if (tahunArsipAktif > "") {
+      // Bilah arsip mengambil alih ringkasan agar tidak ada dua keterangan berlapis.
+      barFilterAktif.hidden = true;
+    } else if (adaFilter || totalAktif > 0) {
       barFilterAktif.hidden = false;
       const catatanKartu = selisihKartu > 0 ? ` (${kartuHasil.length} kartu, kegiatan berturutan dipecah per hari)` : "";
       ringkasanEl.textContent = adaFilter
@@ -470,6 +534,22 @@ export function renderDaftarKegiatan() {
     } else {
       barFilterAktif.hidden = true;
     }
+  }
+
+  if (tahunArsipAktif > "") {
+    const catatanKartu = selisihKartu > 0 ? ` (${kartuHasil.length} kartu)` : "";
+    const rincianTerfilter = adaFilter ? ` — ${hasil.length} cocok dengan filter/pencarian` : "";
+    perbaruiBarArsip(`Arsip tahun ${tahunArsipAktif}: ${totalArsip} kegiatan dimuat${rincianTerfilter}${catatanKartu}`);
+  } else {
+    perbaruiBarArsip("");
+  }
+
+  if (tahunArsipAktif > "" && hasil.length === 0) {
+    region.innerHTML = `<div class="empty-stage-card">
+      <h3 class="empty-stage-title">Tidak Ada Kegiatan pada Tahun ${escapeHtml(tahunArsipAktif)}</h3>
+      <p class="empty-stage-desc">Tidak ditemukan kegiatan pada tahun tersebut${adaFilter ? " yang cocok dengan kata kunci atau filter yang dipilih" : ""}. Pilih tahun lain atau kembali ke tampilan aktif.</p>
+    </div>`;
+    return;
   }
 
   if (totalAktif === 0) {
@@ -494,7 +574,7 @@ export function renderDaftarKegiatan() {
     .map(([tgl, daftarItem]) => renderGrupTanggal(tgl, daftarItem, sedangOnline))
     .join("");
 
-  const tombolMuatLebih = getAdaLebihBanyakKegiatan()
+  const tombolMuatLebih = getAdaLebihBanyakKegiatan() && !tahunArsip
     ? `<div class="doc-load-more-bar">
         <button type="button" id="btn-muat-lebih-kegiatan" class="btn-secondary"${getSedangMuatLebihKegiatan() ? " disabled" : ""}>
           ${getSedangMuatLebihKegiatan() ? "Memuat..." : "Muat lebih banyak kegiatan"}

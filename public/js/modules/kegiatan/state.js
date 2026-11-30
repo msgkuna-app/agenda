@@ -23,6 +23,7 @@ export {
   onPerubahanKegiatan,
   beritahuPerubahanKegiatan,
   terapkanPerubahanLokalKegiatan,
+  lupakanKegiatanTambahan,
   hapusLunakKegiatan,
   pulihkanKegiatan,
   hapusPermanenKegiatan,
@@ -35,7 +36,8 @@ export {
   hitungKegiatanPemakaiLokal,
   muatLebihBanyakKegiatan,
   ambilSemuaKegiatanSekaliPakai,
-  ambilKegiatanRentangTanggal
+  ambilKegiatanRentangTanggal,
+  muatArsipTahun
 } from "./kueri.js";
 
 export {

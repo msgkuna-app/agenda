@@ -529,7 +529,7 @@ export function pastikanKerangkaHalamanPengaturan() {
     </div>
 
     <!-- C. Ekspor dan Impor Cadangan JSON (kartu terlipat) -->
-    <details class="dash-card dash-card-lipat" aria-labelledby="settings-backup-heading">
+    <details id="settings-backup-card" class="dash-card dash-card-lipat" aria-labelledby="settings-backup-heading">
       <summary class="dash-card-header dash-card-summary">
         <div class="dash-card-heading-group">
           <h3 id="settings-backup-heading" class="dash-card-title">Cadangan Data (Ekspor &amp; Impor JSON)</h3>
@@ -571,7 +571,12 @@ export function pastikanKerangkaHalamanPengaturan() {
                 ${IKON_UNDUH}
                 <span>Ekspor JSON</span>
               </button>
+              <button type="button" id="btn-settings-backup-drive" class="btn-secondary settings-full-btn-mobile">
+                ${IKON_UNGGAH}
+                <span>Cadangkan ke Drive</span>
+              </button>
             </div>
+            <p id="settings-backup-drive-status" class="field-hint-text" hidden></p>
           </div>
 
           <!-- C2. Impor -->
@@ -584,6 +589,25 @@ export function pastikanKerangkaHalamanPengaturan() {
               <label for="settings-import-file" class="form-label">Pilih Berkas Cadangan (.json)</label>
               <input type="file" id="settings-import-file" class="form-input form-file-input" accept=".json,application/json" />
             </div>
+          </div>
+        </div>
+
+        <!-- Cadangan yang tersimpan di Google Drive (v1.8.76) -->
+        <div class="settings-subpanel" id="settings-backup-drive-panel">
+          <div class="settings-import-preview-head">
+            <div>
+              <h4 class="sub-card-title">Cadangan di Google Drive</h4>
+              <p class="field-hint-text">
+                Hanya berkas yang dibuat aplikasi ini di folder <code>Agenda-Arsip/Cadangan</code>. Tekan <strong>Pulihkan</strong> untuk memuat pratinjau impor; tidak ada data yang berubah sebelum Anda menekan tombol impor.
+              </p>
+            </div>
+            <button type="button" id="btn-settings-refresh-drive-backup" class="btn-secondary btn-sm-touch">
+              ${IKON_SEGAR}
+              <span>Segarkan</span>
+            </button>
+          </div>
+          <div id="settings-backup-drive-list" class="settings-backup-drive-list">
+            <p class="field-hint-text">Memuat daftar cadangan...</p>
           </div>
         </div>
 
@@ -1247,4 +1271,70 @@ export function setProgresImpor(tampil, labelPersen = null) {
   if (progLabel) progLabel.textContent = labelPersen.label;
   if (progPct) progPct.textContent = `${p}%`;
   if (progFill instanceof HTMLElement) progFill.style.width = `${p}%`;
+}
+
+// --- Cadangan ke Google Drive (v1.8.76) --------------------------------------
+
+/** Menampilkan status tombol "Cadangkan ke Drive" (aktif/nonaktif). */
+export function setTombolCadanganDrive(aktif) {
+  const btn = document.getElementById("btn-settings-backup-drive");
+  if (btn instanceof HTMLButtonElement) btn.disabled = !aktif;
+}
+
+/**
+ * Menampilkan pesan status proses cadangan ke Google Drive.
+ * @param {string} pesan
+ * @param {"info"|"danger"|"success"} tipe
+ */
+export function setStatusCadanganDrive(pesan, tipe = "info") {
+  const el = document.getElementById("settings-backup-drive-status");
+  if (!el) return;
+  const bersih = String(pesan || "").trim();
+  el.hidden = !bersih;
+  el.textContent = bersih;
+  el.classList.toggle("settings-status-danger", tipe === "danger");
+}
+
+/**
+ * Menampilkan daftar berkas cadangan yang ada di folder Drive "Cadangan".
+ * @param {Array<{id: string, name: string, size: number, createdTime: string}>} daftar
+ * @param {{ pesan?: string, memuat?: boolean }} [opsi]
+ */
+export function tampilkanDaftarCadanganDrive(daftar, opsi = {}) {
+  const el = document.getElementById("settings-backup-drive-list");
+  if (!el) return;
+
+  if (opsi.pesan) {
+    el.innerHTML = `<p class="field-hint-text">${escapeHtml(opsi.pesan)}</p>`;
+    return;
+  }
+
+  if (!Array.isArray(daftar) || daftar.length === 0) {
+    el.innerHTML = `<p class="field-hint-text">Belum ada berkas cadangan di Google Drive. Tekan <strong>Cadangkan ke Drive</strong> untuk membuat yang pertama.</p>`;
+    return;
+  }
+
+  el.innerHTML = daftar
+    .map((berkas) => {
+      const waktu = berkas.createdTime ? new Date(berkas.createdTime) : null;
+      const tanggalTeks =
+        waktu && !Number.isNaN(waktu.getTime())
+          ? formatTanggalLengkapIndonesia(tanggalLokal(waktu))
+          : "Tanggal tidak diketahui";
+      const ukuranTeks = berkas.size > 0 ? formatUkuranKapasitas(berkas.size) : "ukuran tidak tercatat";
+      return `<div class="settings-backup-drive-row">
+        <div class="settings-backup-drive-info">
+          <span class="settings-backup-drive-name">${escapeHtml(berkas.name || "cadangan.json")}</span>
+          <span class="field-hint-text">${escapeHtml(tanggalTeks)} · ${escapeHtml(ukuranTeks)}</span>
+        </div>
+        <button type="button" class="btn-secondary btn-sm-touch" data-drive-backup-id="${escapeHtml(berkas.id)}" data-drive-backup-name="${escapeHtml(berkas.name || "")}">Pulihkan</button>
+      </div>`;
+    })
+    .join("");
+
+  if (opsi.memuat) {
+    el.setAttribute("aria-busy", "true");
+  } else {
+    el.removeAttribute("aria-busy");
+  }
 }

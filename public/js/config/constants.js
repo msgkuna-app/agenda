@@ -24,6 +24,10 @@ export const URL_AKTIFKAN_PENAGIHAN = "https://console.cloud.google.com/billing/
 export const NAMA_FOLDER_INDUK = "Agenda-Arsip";
 export const NAMA_FOLDER_TANPA_KATEGORI = "Tanpa Kategori";
 export const NAMA_FOLDER_FOTO = "Foto Kegiatan";
+// Subfolder cadangan JSON otomatis/manual ke Google Drive (v1.8.76).
+// ID folder ini sengaja TIDAK disimpan di dokumen pengaturan/drive agar
+// aturan Firestore tidak perlu diubah; folder dicari berdasarkan nama.
+export const NAMA_FOLDER_CADANGAN = "Cadangan";
 export const MIME_TYPE_FOLDER_DRIVE = "application/vnd.google-apps.folder";
 export const MIME_TYPE_GOOGLE_DOCS = "application/vnd.google-apps.document";
 export const AMBANG_UNGGAH_RESUMABLE_BYTES = 5 * 1024 * 1024;
@@ -62,11 +66,16 @@ export const KUNCI_STORAGE_CADANGAN_TERAKHIR = "agenda_arsip_cadangan_terakhir";
 export const KUNCI_STORAGE_CADANGAN_INTERVAL = "agenda_arsip_cadangan_interval";
 export const KUNCI_STORAGE_CADANGAN_TUNDA = "agenda_arsip_cadangan_tunda_sampai";
 export const KUNCI_STORAGE_HARI_LIBUR = "agenda_arsip_hari_libur";
+// Jumlah berkas cadangan JSON yang disimpan di folder Drive "Cadangan".
+// Berkas yang lebih lama dipindahkan ke Sampah Google Drive (bukan dihapus permanen).
+export const MAKS_BERKAS_CADANGAN_DRIVE = 12;
 // Penanda bahwa izin baca metrik Cloud Monitoring sudah pernah diberikan (agar pemuatan berikutnya boleh senyap)
 export const KUNCI_STORAGE_IZIN_MONITORING = "agenda_arsip_izin_monitoring";
 
 // Ukuran halaman & batas operasi
 export const UKURAN_HALAMAN_KEGIATAN = 50;
+// Jumlah tahun terakhir yang ditawarkan pada pemilih "Arsip Tahun" halaman Kegiatan (v1.8.76).
+export const TAHUN_ARSIP_TERSEDIA = 10;
 export const UKURAN_HALAMAN_CATATAN = 100;
 export const UKURAN_HALAMAN_DOKUMEN = 100;
 export const UKURAN_HALAMAN_FOTO = 200;
@@ -128,7 +137,7 @@ export const KOLEKSI_HAPUS_LUNAK = Object.freeze([
 ]);
 
 // Versi cadangan bila sw.js tidak terbaca. WAJIB sama dengan VERSION di sw.js (skrip klasik, tidak bisa mengimpor).
-export const VERSI_CADANGAN_SW = "agenda-arsip-v1.8.75";
+export const VERSI_CADANGAN_SW = "agenda-arsip-v1.8.76";
 
 // Batas paket gratis Firestore (Spark). Nilai teks dipakai pada kartu "Kapasitas Layanan"
 // di Pengaturan; nilai angka dipakai untuk menghitung persentase pemakaian.

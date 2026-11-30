@@ -34,11 +34,13 @@ import {
   onPerubahanKegiatan,
   beritahuPerubahanKegiatan,
   terapkanPerubahanLokalKegiatan,
+  lupakanKegiatanTambahan,
   ubahStatusKegiatanCepat,
   hapusLunakKegiatan,
   pulihkanKegiatan,
   hitungKegiatanPemakaiLokal,
   muatLebihBanyakKegiatan,
+  muatArsipTahun,
   tandaiKegiatanSudahDimuat,
   isKegiatanSudahDimuat,
   setelOpsiPeristiwaKegiatan,
@@ -68,11 +70,18 @@ import {
   renderDaftarKegiatan,
   tampilkanGalatHalamanKegiatan,
   setPesanGalatFormKegiatan,
-  perbaruiPetunjukHariLiburForm
+  perbaruiPetunjukHariLiburForm,
+  getTahunArsip,
+  setTahunArsip,
+  perbaruiBarArsip
 } from "./view.js";
 
 let antarmukaSudahDiikat = false;
 let dialogKelolaKategoriCtrl = null;
+// Mode "Arsip Tahun" (v1.8.76): ID kegiatan yang dimuat khusus untuk tahun arsip,
+// agar bisa dibuang lagi dari cache ketika pengguna kembali ke tampilan aktif.
+let idKegiatanArsip = new Set();
+let sedangMemuatArsipTahun = false;
 
 let formModalTerbuka = false;
 let hapusModalTerbuka = false;
@@ -505,6 +514,85 @@ export function terapkanFilterStatusKegiatan(targetStatus) {
   renderDaftarKegiatan();
 }
 
+// --- Mode Arsip Tahun (v1.8.76) ----------------------------------------------
+
+/** Mengembalikan pemilih tahun ke kosong tanpa memuat ulang data. */
+function aturPemilihTahunArsip(nilai) {
+  const select = document.getElementById("kegiatan-arsip-tahun");
+  if (select instanceof HTMLSelectElement) select.value = nilai;
+}
+
+/**
+ * Keluar dari mode arsip: buang kegiatan arsip dari cache lalu kembali ke
+ * tampilan jendela aktif. Kegiatan jendela/halaman pertama tidak tersentuh.
+ */
+function kembaliKeTampilanAktifKegiatan() {
+  if (idKegiatanArsip.size > 0) {
+    lupakanKegiatanTambahan(idKegiatanArsip);
+  }
+  idKegiatanArsip = new Set();
+  setTahunArsip("");
+  aturPemilihTahunArsip("");
+  perbaruiBarArsip("");
+  renderDaftarKegiatan();
+}
+
+/**
+ * Menangani perubahan pemilih "Arsip Tahun": memuat seluruh kegiatan tahun itu
+ * sekali pakai (biaya baca = jumlah dokumen tahun tersebut), lalu menyaring
+ * tampilan ke tahun itu. Kegiatan tahun sebelumnya dibuang dari cache.
+ * @param {string} nilai
+ */
+async function tanganiPilihTahunArsip(nilai) {
+  const teks = String(nilai || "").trim();
+
+  if (!teks) {
+    if (sedangMemuatArsipTahun) return;
+    kembaliKeTampilanAktifKegiatan();
+    return;
+  }
+
+  const tahun = Number(teks);
+  if (!Number.isInteger(tahun) || tahun < 1900 || tahun > 2999) return;
+  if (sedangMemuatArsipTahun) return;
+
+  sedangMemuatArsipTahun = true;
+  tampilkanGalatHalamanKegiatan("");
+  perbaruiBarArsip(`Memuat arsip tahun ${teks}...`);
+  const select = document.getElementById("kegiatan-arsip-tahun");
+  if (select instanceof HTMLSelectElement) select.disabled = true;
+
+  try {
+    // Catat ID yang sudah dimuat SEBELUM arsip dibaca. Hanya ID yang benar-benar
+    // baru dari pemuatan arsip yang boleh dibuang nanti; kegiatan hasil "Muat lebih
+    // banyak" atau pencarian global juga tinggal di petaKegiatanTambahan dan tidak
+    // boleh ikut terhapus saat keluar dari mode arsip.
+    const idSudahDimuat = new Set(getDaftarKegiatan().map((item) => item.id));
+
+    const daftar = await muatArsipTahun(tahun);
+    const idBaru = new Set(daftar.map((item) => item.id));
+
+    // Tahun arsip sebelumnya dibuang, kecuali ID yang juga muncul pada tahun baru
+    // (kegiatan berturutan yang melewati pergantian tahun).
+    const idLamaSisa = [...idKegiatanArsip].filter((id) => !idBaru.has(id));
+    idKegiatanArsip = new Set([...idBaru].filter((id) => !idSudahDimuat.has(id)));
+
+    setTahunArsip(teks);
+    if (idLamaSisa.length > 0) {
+      lupakanKegiatanTambahan(idLamaSisa);
+    }
+    renderDaftarKegiatan();
+  } catch (err) {
+    perbaruiBarArsip("");
+    aturPemilihTahunArsip(getTahunArsip());
+    tampilkanGalatHalamanKegiatan(formatPesanGalatFirestore(err));
+    renderDaftarKegiatan();
+  } finally {
+    sedangMemuatArsipTahun = false;
+    if (select instanceof HTMLSelectElement) select.disabled = false;
+  }
+}
+
 // --- Inisialisasi & langganan ---------------------------------------------------
 
 export function initHalamanKegiatan() {
@@ -648,6 +736,18 @@ export function initHalamanKegiatan() {
       setUrutanTanggal(sortSelect.value === "desc" ? "desc" : "asc");
       renderDaftarKegiatan();
     });
+  }
+
+  const arsipSelect = document.getElementById("kegiatan-arsip-tahun");
+  if (arsipSelect instanceof HTMLSelectElement) {
+    arsipSelect.addEventListener("change", () => {
+      tanganiPilihTahunArsip(arsipSelect.value).catch(() => {});
+    });
+  }
+
+  const btnKeluarArsip = document.getElementById("btn-kegiatan-keluar-arsip");
+  if (btnKeluarArsip) {
+    btnKeluarArsip.addEventListener("click", () => kembaliKeTampilanAktifKegiatan());
   }
 
   const listRegion = document.getElementById("kegiatan-list-region");
@@ -928,6 +1028,14 @@ export function subscribeKegiatan() {
 }
 
 export function unsubscribeKegiatan() {
+  // Mode arsip tidak boleh bertahan melewati keluar sesi: lepasLanggananKegiatan
+  // mengosongkan cache kegiatan tambahan, sehingga tahun arsip yang masih
+  // terpilih akan menampilkan daftar kosong. Kembalikan ke tampilan aktif.
+  idKegiatanArsip = new Set();
+  setTahunArsip("");
+  aturPemilihTahunArsip("");
+  perbaruiBarArsip("");
+
   // Melepas langganan + mengosongkan cache data (beritahu di akhirnya).
   lepasLanggananKegiatan();
 

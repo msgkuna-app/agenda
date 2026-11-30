@@ -5,7 +5,7 @@
  * - Penanganan galat jelas: token kedaluwarsa, tidak ada koneksi, API belum aktif, 403/404 Google.
  * - Memperbarui token otomatis sebelum kedaluwarsa (lazy refresh via mintaTokenDrive di ambilTokenWajib).
  */
-import { NAMA_FOLDER_INDUK, NAMA_FOLDER_TANPA_KATEGORI, NAMA_FOLDER_FOTO, MIME_TYPE_FOLDER_DRIVE, MIME_TYPE_GOOGLE_DOCS, AMBANG_UNGGAH_RESUMABLE_BYTES, UKURAN_POTONGAN_RESUMABLE_BYTES, MAKS_PERCOBAAN_RETRY, JEDA_RETRY_DASAR_MS, DRIVE_FILES_API, DRIVE_UPLOAD_API, DRIVE_ABOUT_API, KOLEKSI, DOK_PENGATURAN } from "../config/constants.js";
+import { NAMA_FOLDER_INDUK, NAMA_FOLDER_TANPA_KATEGORI, NAMA_FOLDER_FOTO, NAMA_FOLDER_CADANGAN, MIME_TYPE_FOLDER_DRIVE, MIME_TYPE_GOOGLE_DOCS, AMBANG_UNGGAH_RESUMABLE_BYTES, UKURAN_POTONGAN_RESUMABLE_BYTES, MAKS_PERCOBAAN_RETRY, JEDA_RETRY_DASAR_MS, DRIVE_FILES_API, DRIVE_UPLOAD_API, DRIVE_ABOUT_API, KOLEKSI, DOK_PENGATURAN, MAKS_BERKAS_CADANGAN_DRIVE } from "../config/constants.js";
 export { NAMA_FOLDER_INDUK, NAMA_FOLDER_TANPA_KATEGORI, MIME_TYPE_FOLDER_DRIVE, MIME_TYPE_GOOGLE_DOCS, AMBANG_UNGGAH_RESUMABLE_BYTES, UKURAN_POTONGAN_RESUMABLE_BYTES };
 import { ambilSatu, simpanItem } from "./firestoreRepository.js";
 import { formatPesanGalatFirestore } from "./firestoreService.js";
@@ -14,6 +14,7 @@ import { getDriveAccessToken, isDriveTokenExpired, mintaTokenDrive } from "./aut
 let cacheRootFolderId = null;
 let cacheUncategorizedFolderId = null;
 let cacheFotoFolderId = null;
+let cacheCadanganFolderId = null;
 let janjiPastikanInduk = null;
 let janjiPastikanTanpaKategori = null;
 
@@ -24,6 +25,7 @@ export function resetCacheDrive() {
   cacheRootFolderId = null;
   cacheUncategorizedFolderId = null;
   cacheFotoFolderId = null;
+  cacheCadanganFolderId = null;
   resetCacheThumbnailDrive();
   janjiPastikanInduk = null;
   janjiPastikanTanpaKategori = null;
@@ -632,6 +634,226 @@ export async function pastikanFolderFotoDrive() {
     fotoFolderId: dibuat.id,
   });
   return dibuat.id;
+}
+
+// --- Cadangan JSON ke Google Drive (v1.8.76) ---------------------------------
+
+/**
+ * Memastikan subfolder "Cadangan" tersedia di dalam folder induk "Agenda-Arsip".
+ *
+ * ID folder sengaja TIDAK disimpan di dokumen pengaturan/drive: dokumen itu
+ * hanya mengizinkan field lama pada aturan Firestore, dan menambah field baru
+ * menuntut deploy aturan terpisah. Folder dicari berdasarkan nama sekali per
+ * sesi lalu di-cache di memori. Bila pengguna memindahkan/menghapus folder,
+ * pencarian diulang pada pemakaian berikutnya.
+ * @returns {Promise<string>}
+ */
+export async function pastikanFolderCadanganDrive() {
+  const rootId = await pastikanFolderIndukDrive();
+
+  if (cacheCadanganFolderId) {
+    try {
+      const meta = await ambilMetadataItemDrive(cacheCadanganFolderId);
+      if (meta && !meta.trashed) {
+        return cacheCadanganFolderId;
+      }
+    } catch (err) {
+      if (!err || !err.isNotFound) {
+        throw err;
+      }
+    }
+    cacheCadanganFolderId = null;
+  }
+
+  const q = `mimeType = '${MIME_TYPE_FOLDER_DRIVE}' and name = '${NAMA_FOLDER_CADANGAN}' and '${rootId}' in parents and trashed = false`;
+  const params = new URLSearchParams({
+    q,
+    fields: "files(id,name,createdTime)",
+    pageSize: "5",
+    spaces: "drive",
+  });
+  const data = await panggilDriveJson(`${DRIVE_FILES_API}?${params.toString()}`, {
+    method: "GET",
+  });
+  const daftar = Array.isArray(data?.files) ? data.files : [];
+  if (daftar.length > 0 && daftar[0].id) {
+    cacheCadanganFolderId = String(daftar[0].id);
+    return cacheCadanganFolderId;
+  }
+
+  const dibuat = await buatFolderDrive(NAMA_FOLDER_CADANGAN, rootId);
+  cacheCadanganFolderId = dibuat.id;
+  return cacheCadanganFolderId;
+}
+
+/**
+ * Mengunggah teks (berkas cadangan JSON) ke sebuah folder Drive memakai
+ * uploadType=multipart, pola yang sama dengan pembuatan Google Docs.
+ * @param {{ namaBerkas: string, isiTeks: string, folderId: string, mimeType?: string }} konfigurasi
+ * @returns {Promise<{id: string, name: string, size: number, createdTime: string, webViewLink: string}>}
+ */
+export async function unggahTeksKeDrive(konfigurasi) {
+  const token = await ambilTokenWajib();
+
+  const folderTujuan = String(konfigurasi?.folderId || "").trim();
+  if (!folderTujuan) {
+    throw new Error("Folder tujuan cadangan di Google Drive belum siap.");
+  }
+  const namaFinal = String(konfigurasi?.namaBerkas || "").trim() || "cadangan.json";
+  const isi = String(konfigurasi?.isiTeks || "");
+  if (!isi) {
+    throw new Error("Isi berkas cadangan kosong sehingga tidak dapat diunggah.");
+  }
+  const mimeType = String(konfigurasi?.mimeType || "application/json");
+
+  const metadata = {
+    name: namaFinal,
+    parents: [folderTujuan],
+    mimeType,
+  };
+
+  const boundary = `-------AgendaArsipCadangan${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`;
+  const bodyMultipart = new Blob(
+    [
+      `--${boundary}\r\n`,
+      `Content-Type: application/json; charset=UTF-8\r\n\r\n`,
+      `${JSON.stringify(metadata)}\r\n`,
+      `--${boundary}\r\n`,
+      `Content-Type: ${mimeType}; charset=UTF-8\r\n\r\n`,
+      isi,
+      `\r\n--${boundary}--`,
+    ],
+    { type: `multipart/related; boundary=${boundary}` }
+  );
+
+  const params = new URLSearchParams({
+    uploadType: "multipart",
+    fields: "id,name,size,createdTime,webViewLink",
+  });
+
+  let resp;
+  try {
+    resp = await fetch(`${DRIVE_UPLOAD_API}?${params.toString()}`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": `multipart/related; boundary=${boundary}`,
+      },
+      body: bodyMultipart,
+    });
+  } catch (_netErr) {
+    throw new Error(
+      !navigator.onLine
+        ? "Tidak ada koneksi internet. Unggah cadangan ke Google Drive memerlukan sambungan aktif."
+        : "Gagal menghubungi Google Drive saat mengunggah cadangan. Periksa koneksi Anda."
+    );
+  }
+
+  if (!resp.ok) {
+    throw await uraiResponsGalatDrive(resp);
+  }
+
+  const hasil = await resp.json();
+  const idBerkas = String(hasil?.id || "").trim();
+  if (!idBerkas) {
+    throw new Error("Google Drive tidak mengembalikan ID berkas cadangan yang diunggah.");
+  }
+
+  return {
+    id: idBerkas,
+    name: String(hasil?.name || namaFinal),
+    size: Number.isFinite(Number(hasil?.size)) ? Number(hasil.size) : isi.length,
+    createdTime: String(hasil?.createdTime || ""),
+    webViewLink: String(hasil?.webViewLink || ""),
+  };
+}
+
+/**
+ * Mendaftar berkas cadangan JSON di sebuah folder Drive, terbaru lebih dulu.
+ * @param {string} folderId
+ * @param {number} [batas]
+ * @returns {Promise<Array<{id: string, name: string, size: number, createdTime: string}>>}
+ */
+export async function daftarCadanganDrive(folderId, batas = 50) {
+  const folderTujuan = String(folderId || "").trim();
+  if (!folderTujuan) return [];
+
+  const jumlahAmbilan = Math.max(1, Math.min(200, Math.floor(Number(batas) || 50)));
+  const q = `'${folderTujuan}' in parents and mimeType = 'application/json' and trashed = false`;
+  const params = new URLSearchParams({
+    q,
+    fields: "files(id,name,size,createdTime)",
+    orderBy: "createdTime desc",
+    pageSize: String(jumlahAmbilan),
+    spaces: "drive",
+  });
+
+  const data = await panggilDriveJson(`${DRIVE_FILES_API}?${params.toString()}`, {
+    method: "GET",
+  });
+  const daftar = Array.isArray(data?.files) ? data.files : [];
+  return daftar.map((berkas) => ({
+    id: String(berkas?.id || ""),
+    name: String(berkas?.name || ""),
+    size: Number.isFinite(Number(berkas?.size)) ? Number(berkas.size) : 0,
+    createdTime: String(berkas?.createdTime || ""),
+  }));
+}
+
+/**
+ * Mengunduh isi berkas teks (JSON) dari Drive sebagai string.
+ * @param {string} fileId
+ * @returns {Promise<string>}
+ */
+export async function unduhTeksBerkasDrive(fileId) {
+  const idBersih = String(fileId || "").trim();
+  if (!idBersih) {
+    throw new Error("ID berkas cadangan Google Drive kosong.");
+  }
+
+  const token = await ambilTokenWajib();
+  let resp;
+  try {
+    resp = await fetch(`${DRIVE_FILES_API}/${encodeURIComponent(idBersih)}?alt=media`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  } catch (_netErr) {
+    throw new Error(
+      !navigator.onLine
+        ? "Tidak ada koneksi internet. Unduh cadangan memerlukan sambungan aktif."
+        : "Gagal menghubungi Google Drive saat mengunduh cadangan."
+    );
+  }
+
+  if (!resp.ok) {
+    throw await uraiResponsGalatDrive(resp);
+  }
+  return resp.text();
+}
+
+/**
+ * Memindahkan berkas cadangan terlama ke Sampah Google Drive sehingga hanya
+ * `maksSimpan` berkas terbaru yang tetap ada. Satu kegagalan tidak menghentikan
+ * berkas lain; jumlah yang berhasil dipindahkan dikembalikan.
+ * @param {string} folderId
+ * @param {number} [maksSimpan]
+ * @returns {Promise<number>}
+ */
+export async function pangkasCadanganLamaDrive(folderId, maksSimpan = MAKS_BERKAS_CADANGAN_DRIVE) {
+  const batasSimpan = Math.max(1, Math.floor(Number(maksSimpan) || MAKS_BERKAS_CADANGAN_DRIVE));
+  const daftar = await daftarCadanganDrive(folderId, Math.max(batasSimpan + 20, 50));
+  const kelebihan = daftar.slice(batasSimpan);
+
+  let jumlahDipindah = 0;
+  for (const berkas of kelebihan) {
+    try {
+      await pindahkanItemKeSampahDrive(berkas.id);
+      jumlahDipindah += 1;
+    } catch (_err) {
+      // Biarkan; berkas berikutnya tetap diproses.
+    }
+  }
+  return jumlahDipindah;
 }
 
 /**

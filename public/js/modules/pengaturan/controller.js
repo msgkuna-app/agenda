@@ -26,7 +26,15 @@ import {
   formatPesanGalatAuth,
   apakahIzinMonitoringPernahDiberikan,
 } from "../../services/authService.js";
-import { formatPesanGalatDrive, ambilKapasitasDrive } from "../../services/driveService.js";
+import {
+  formatPesanGalatDrive,
+  ambilKapasitasDrive,
+  pastikanFolderCadanganDrive,
+  unggahTeksKeDrive,
+  daftarCadanganDrive,
+  unduhTeksBerkasDrive,
+  pangkasCadanganLamaDrive,
+} from "../../services/driveService.js";
 import { ambilPemakaianFirestore, formatPesanGalatMonitoring } from "../../services/monitoringService.js";
 import { hariIni, parseTanggal } from "../../util-tanggal.js";
 import { tampilkanToast } from "../../shared/toast.js";
@@ -85,6 +93,9 @@ import {
   tampilkanPratinjauImpor,
   tampilkanRingkasanImpor,
   sembunyikanRingkasanImpor,
+  setTombolCadanganDrive,
+  setStatusCadanganDrive,
+  tampilkanDaftarCadanganDrive,
 } from "./view.js";
 
 // ============================================================================
@@ -101,6 +112,11 @@ let sedangMemuatKapasitasDrive = false;
 let kapasitasDriveSudahDimuat = false;
 let sedangMemuatPemakaianFirestore = false;
 let percobaanSenyapPemakaianDilakukan = false;
+// Cadangan ke Google Drive (v1.8.76)
+let sedangMencadangkanDrive = false;
+let sedangMemuatDaftarCadanganDrive = false;
+let sedangMemulihkanCadanganDrive = false;
+let daftarCadanganDriveTerakhir = null;
 
 // ============================================================================
 // Aksi: kapasitas Google Drive
@@ -384,138 +400,176 @@ async function tanganiPeriksaPembaruanSw() {
 // C1. Ekspor JSON seluruh data (dengan namaKategori di samping kategoriId)
 // ============================================================================
 
+/**
+ * Menyusun isi berkas cadangan JSON lengkap: payload, nama berkas, dan teks JSON.
+ * Dipakai bersama oleh "Ekspor JSON" (unduh berkas) dan "Cadangkan ke Drive"
+ * (v1.8.76) supaya kedua jalur selalu memuat koleksi yang sama persis.
+ * @returns {Promise<{ namaBerkas: string, jsonStr: string }>}
+ */
+async function susunDataCadangan() {
+  const kategoriKegiatan = urutkanDaftarKategori(manajerKategoriKegiatan.getDaftarKategori()).map((k) => ({
+    id: k.id,
+    nama: k.nama,
+    warna: k.warna,
+    urutan: k.urutan,
+    createdAt: k.createdAt || "",
+    updatedAt: k.updatedAt || ""
+  }));
+
+  const [semuaKegiatan, semuaDokumen, semuaCatatan] = await Promise.all([
+    ambilSemuaKegiatanSekaliPakai(),
+    ambilSemuaDokumenSekaliPakai(),
+    ambilSemuaCatatanSekaliPakai()
+  ]);
+
+  const kegiatan = semuaKegiatan.map((item) => {
+    const infoKat = manajerKategoriKegiatan.cariInfoKategori(item.kategoriId);
+    return {
+      id: item.id,
+      judul: item.judul,
+      catatan: item.catatan,
+      tanggal: item.tanggal,
+      tanggalSelesai: item.tanggalSelesai || "",
+      waktuMulai: item.waktuMulai,
+      waktuSelesai: item.waktuSelesai,
+      lokasi: item.lokasi,
+      kategoriId: item.kategoriId || "",
+      namaKategori: infoKat.nama,
+      status: item.status,
+      createdAt: item.createdAt || "",
+      updatedAt: item.updatedAt || ""
+    };
+  });
+
+  const kategoriDokumen = urutkanDaftarKategori(manajerKategoriDokumen.getDaftarKategori()).map((k) => ({
+    id: k.id,
+    nama: k.nama,
+    warna: k.warna,
+    urutan: k.urutan,
+    folderId: k.folderId || "",
+    folderSinkron: Boolean(k.folderSinkron),
+    createdAt: k.createdAt || "",
+    updatedAt: k.updatedAt || ""
+  }));
+
+  const dokumen = semuaDokumen.map((d) => {
+    const infoKat = manajerKategoriDokumen.cariInfoKategori(d.kategoriId);
+    return {
+      id: d.id,
+      namaTampilan: d.namaTampilan,
+      namaFile: d.namaFile,
+      driveFileId: d.driveFileId,
+      tautan: d.tautan,
+      mimeType: d.mimeType,
+      ukuran: d.ukuran,
+      kategoriId: d.kategoriId || "",
+      namaKategori: infoKat.nama,
+      kegiatanId: d.kegiatanId || "",
+      tanggal: d.tanggal || "",
+      catatan: d.catatan || "",
+      tanggalUnggah: d.tanggalUnggah || "",
+      createdAt: d.createdAt || "",
+      updatedAt: d.updatedAt || ""
+    };
+  });
+
+  const catatan = semuaCatatan.map((c) => {
+    const entri = {
+      id: c.id,
+      jenis: c.jenis,
+      judul: c.judul,
+      isi: c.jenis === JENIS_CATATAN_SINGKAT ? c.isi : "",
+      kategori: c.kategori || "",
+      tag: Array.isArray(c.tag) ? c.tag : [],
+      kegiatanId: c.kegiatanId || "",
+      disematkan: Boolean(c.disematkan),
+      tanggal: c.tanggal || "",
+      createdAt: c.createdAt || "",
+      updatedAt: c.updatedAt || ""
+    };
+    if (c.jenis === JENIS_CATATAN_GDOC) {
+      entri.templat = c.templat || "kosong";
+      entri.docId = c.docId || "";
+      entri.tautan = c.tautan || "";
+    }
+    return entri;
+  });
+
+  const laporan = getDaftarLaporan().map((l) => ({
+    id: l.id,
+    nama: l.nama,
+    jenis: l.jenis,
+    jenisLabel: l.jenisLabel || "",
+    tautan: l.tautan || "",
+    sheetId: l.sheetId || "",
+    rentangTanggal: l.rentangTanggal || "",
+    tanggalDari: l.tanggalDari || "",
+    tanggalSampai: l.tanggalSampai || "",
+    jumlahBaris: Number.isFinite(Number(l.jumlahBaris)) ? Number(l.jumlahBaris) : 0,
+    createdAt: l.createdAt || ""
+  }));
+
+  const tglBerkas = hariIni();
+  const versi = await bacaVersiDariSwJs();
+  const payload = {
+    aplikasi: "Agenda & Arsip",
+    versiFormat: 1,
+    versiAplikasi: versi,
+    tanggalEkspor: tglBerkas,
+    dieksporPada: new Date().toISOString(),
+    peringatan:
+      "Berkas asli di Google Drive (dokumen terunggah, Google Docs, dan Google Sheets) tidak ikut diekspor dalam berkas ini; hanya metadata yang disimpan.",
+    hariLibur: ambilKonfigurasiHariLiburUntukCadangan(),
+    koleksi: {
+      kegiatan,
+      kategoriKegiatan,
+      dokumen,
+      kategoriDokumen,
+      catatan,
+      laporan
+    }
+  };
+
+  return {
+    namaBerkas: `cadangan-agenda-arsip-${tglBerkas}.json`,
+    jsonStr: JSON.stringify(payload, null, 2)
+  };
+}
+
+/**
+ * Mencatat waktu cadangan berhasil (localStorage + Firestore), lalu menyegarkan
+ * tampilan. Dipakai oleh ekspor unduhan maupun cadangan ke Drive.
+ * @param {string} sekarangIso
+ */
+async function catatWaktuCadanganBerhasil(sekarangIso) {
+  try {
+    localStorage.setItem(KUNCI_STORAGE_CADANGAN_TERAKHIR, sekarangIso);
+    localStorage.removeItem(KUNCI_STORAGE_CADANGAN_TUNDA);
+  } catch (_e) {}
+
+  statusCadangan.terakhirEksporAt = sekarangIso;
+
+  try {
+    await simpanItem(KOLEKSI.PENGATURAN, DOK_PENGATURAN.CADANGAN, {
+      terakhirEksporAt: sekarangIso,
+      updatedAt: sekarangIso
+    });
+  } catch (_err) {
+    // Offline: salinan lokal sudah tersimpan di localStorage
+  }
+
+  beritahuPerubahanCadangan();
+  segarkanTampilanPengaturan();
+}
+
 export async function eksporSeluruhDataJson() {
-  if (sedangMengekspor) return;
+  if (sedangMengekspor || sedangMencadangkanDrive) return;
   sedangMengekspor = true;
   setTombolEkspor(false);
   setUmpanBalikPengaturan("");
 
   try {
-    const kategoriKegiatan = urutkanDaftarKategori(manajerKategoriKegiatan.getDaftarKategori()).map((k) => ({
-      id: k.id,
-      nama: k.nama,
-      warna: k.warna,
-      urutan: k.urutan,
-      createdAt: k.createdAt || "",
-      updatedAt: k.updatedAt || ""
-    }));
-
-    const [semuaKegiatan, semuaDokumen, semuaCatatan] = await Promise.all([
-      ambilSemuaKegiatanSekaliPakai(),
-      ambilSemuaDokumenSekaliPakai(),
-      ambilSemuaCatatanSekaliPakai()
-    ]);
-
-    const kegiatan = semuaKegiatan.map((item) => {
-      const infoKat = manajerKategoriKegiatan.cariInfoKategori(item.kategoriId);
-      return {
-        id: item.id,
-        judul: item.judul,
-        catatan: item.catatan,
-        tanggal: item.tanggal,
-        tanggalSelesai: item.tanggalSelesai || "",
-        waktuMulai: item.waktuMulai,
-        waktuSelesai: item.waktuSelesai,
-        lokasi: item.lokasi,
-        kategoriId: item.kategoriId || "",
-        namaKategori: infoKat.nama,
-        status: item.status,
-        createdAt: item.createdAt || "",
-        updatedAt: item.updatedAt || ""
-      };
-    });
-
-    const kategoriDokumen = urutkanDaftarKategori(manajerKategoriDokumen.getDaftarKategori()).map((k) => ({
-      id: k.id,
-      nama: k.nama,
-      warna: k.warna,
-      urutan: k.urutan,
-      folderId: k.folderId || "",
-      folderSinkron: Boolean(k.folderSinkron),
-      createdAt: k.createdAt || "",
-      updatedAt: k.updatedAt || ""
-    }));
-
-    const dokumen = semuaDokumen.map((d) => {
-      const infoKat = manajerKategoriDokumen.cariInfoKategori(d.kategoriId);
-      return {
-        id: d.id,
-        namaTampilan: d.namaTampilan,
-        namaFile: d.namaFile,
-        driveFileId: d.driveFileId,
-        tautan: d.tautan,
-        mimeType: d.mimeType,
-        ukuran: d.ukuran,
-        kategoriId: d.kategoriId || "",
-        namaKategori: infoKat.nama,
-        kegiatanId: d.kegiatanId || "",
-        tanggal: d.tanggal || "",
-        catatan: d.catatan || "",
-        tanggalUnggah: d.tanggalUnggah || "",
-        createdAt: d.createdAt || "",
-        updatedAt: d.updatedAt || ""
-      };
-    });
-
-    const catatan = semuaCatatan.map((c) => {
-      const entri = {
-        id: c.id,
-        jenis: c.jenis,
-        judul: c.judul,
-        isi: c.jenis === JENIS_CATATAN_SINGKAT ? c.isi : "",
-        kategori: c.kategori || "",
-        tag: Array.isArray(c.tag) ? c.tag : [],
-        kegiatanId: c.kegiatanId || "",
-        disematkan: Boolean(c.disematkan),
-        tanggal: c.tanggal || "",
-        createdAt: c.createdAt || "",
-        updatedAt: c.updatedAt || ""
-      };
-      if (c.jenis === JENIS_CATATAN_GDOC) {
-        entri.templat = c.templat || "kosong";
-        entri.docId = c.docId || "";
-        entri.tautan = c.tautan || "";
-      }
-      return entri;
-    });
-
-    const laporan = getDaftarLaporan().map((l) => ({
-      id: l.id,
-      nama: l.nama,
-      jenis: l.jenis,
-      jenisLabel: l.jenisLabel || "",
-      tautan: l.tautan || "",
-      sheetId: l.sheetId || "",
-      rentangTanggal: l.rentangTanggal || "",
-      tanggalDari: l.tanggalDari || "",
-      tanggalSampai: l.tanggalSampai || "",
-      jumlahBaris: Number.isFinite(Number(l.jumlahBaris)) ? Number(l.jumlahBaris) : 0,
-      createdAt: l.createdAt || ""
-    }));
-
-    const tglBerkas = hariIni();
-    const versi = await bacaVersiDariSwJs();
-    const payload = {
-      aplikasi: "Agenda & Arsip",
-      versiFormat: 1,
-      versiAplikasi: versi,
-      tanggalEkspor: tglBerkas,
-      dieksporPada: new Date().toISOString(),
-      peringatan:
-        "Berkas asli di Google Drive (dokumen terunggah, Google Docs, dan Google Sheets) tidak ikut diekspor dalam berkas ini; hanya metadata yang disimpan.",
-      hariLibur: ambilKonfigurasiHariLiburUntukCadangan(),
-      koleksi: {
-        kegiatan,
-        kategoriKegiatan,
-        dokumen,
-        kategoriDokumen,
-        catatan,
-        laporan
-      }
-    };
-
-    const namaBerkas = `cadangan-agenda-arsip-${tglBerkas}.json`;
-    const jsonStr = JSON.stringify(payload, null, 2);
+    const { namaBerkas, jsonStr } = await susunDataCadangan();
     const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
     const urlObj = URL.createObjectURL(blob);
 
@@ -528,26 +582,7 @@ export async function eksporSeluruhDataJson() {
     a.remove();
     window.setTimeout(() => URL.revokeObjectURL(urlObj), 1500);
 
-    // Pencatatan waktu ekspor berhasil
-    const sekarangIso = new Date().toISOString();
-    try {
-      localStorage.setItem(KUNCI_STORAGE_CADANGAN_TERAKHIR, sekarangIso);
-      localStorage.removeItem(KUNCI_STORAGE_CADANGAN_TUNDA);
-    } catch (_e) {}
-
-    statusCadangan.terakhirEksporAt = sekarangIso;
-
-    try {
-      await simpanItem(KOLEKSI.PENGATURAN, DOK_PENGATURAN.CADANGAN, {
-        terakhirEksporAt: sekarangIso,
-        updatedAt: sekarangIso
-      });
-    } catch (_err) {
-      // Offline: salinan lokal sudah tersimpan di localStorage
-    }
-
-    beritahuPerubahanCadangan();
-    segarkanTampilanPengaturan();
+    await catatWaktuCadanganBerhasil(new Date().toISOString());
 
     tampilkanToast(`Cadangan "${namaBerkas}" berhasil diunduh.`, "success");
   } catch (err) {
@@ -558,6 +593,153 @@ export async function eksporSeluruhDataJson() {
   } finally {
     sedangMengekspor = false;
     setTombolEkspor(true);
+  }
+}
+
+// ============================================================================
+// C2. Cadangkan ke Google Drive & pulihkan dari Drive (v1.8.76)
+// ============================================================================
+
+/**
+ * Mengunggah cadangan JSON ke folder "Agenda-Arsip/Cadangan" di Google Drive.
+ * Memakai penyusun data yang sama dengan ekspor unduhan; berkas lama dipangkas
+ * ke MAKS_BERKAS_CADANGAN_DRIVE (dipindah ke Sampah Drive, bukan hapus permanen).
+ */
+export async function cadangkanKeDrive() {
+  if (sedangMencadangkanDrive || sedangMengekspor) return;
+
+  if (!navigator.onLine) {
+    setStatusCadanganDrive(
+      "Tidak ada koneksi internet. Cadangan ke Google Drive memerlukan sambungan aktif.",
+      "danger"
+    );
+    return;
+  }
+
+  sedangMencadangkanDrive = true;
+  setTombolCadanganDrive(false);
+  setUmpanBalikPengaturan("");
+  setStatusCadanganDrive("Menyiapkan data cadangan...", "info");
+
+  try {
+    const { namaBerkas, jsonStr } = await susunDataCadangan();
+    setStatusCadanganDrive("Mengunggah cadangan ke Google Drive...", "info");
+
+    const folderId = await pastikanFolderCadanganDrive();
+    const hasil = await unggahTeksKeDrive({ namaBerkas, isiTeks: jsonStr, folderId });
+
+    let jumlahDipangkas = 0;
+    try {
+      jumlahDipangkas = await pangkasCadanganLamaDrive(folderId);
+    } catch (_err) {
+      // Pemangkasan hanya merapikan berkas lama; kegagalannya tidak membatalkan cadangan.
+    }
+
+    await catatWaktuCadanganBerhasil(new Date().toISOString());
+    setStatusCadanganDrive("", "info");
+
+    tampilkanToast(
+      `Cadangan "${hasil.name}" berhasil diunggah ke Google Drive${
+        jumlahDipangkas > 0 ? ` (${jumlahDipangkas} berkas lama dipindahkan ke Sampah Drive)` : ""
+      }.`,
+      "success"
+    );
+
+    daftarCadanganDriveTerakhir = null;
+    muatDaftarCadanganDrive({ paksa: true }).catch(() => {});
+  } catch (err) {
+    setStatusCadanganDrive(formatPesanGalatDrive(err), "danger");
+  } finally {
+    sedangMencadangkanDrive = false;
+    setTombolCadanganDrive(true);
+  }
+}
+
+/**
+ * Memuat daftar berkas cadangan JSON di folder Drive "Cadangan" ke DOM.
+ * Hasil disimpan di memori agar membuka-menutup kartu tidak menembak API terus.
+ * @param {{ paksa?: boolean }} [opsi]
+ */
+export async function muatDaftarCadanganDrive(opsi = {}) {
+  if (sedangMemuatDaftarCadanganDrive) return;
+
+  if (opsi.paksa !== true && Array.isArray(daftarCadanganDriveTerakhir)) {
+    tampilkanDaftarCadanganDrive(daftarCadanganDriveTerakhir);
+    return;
+  }
+
+  if (!navigator.onLine) {
+    tampilkanDaftarCadanganDrive([], {
+      pesan: "Tidak ada koneksi internet. Daftar cadangan di Google Drive tidak dapat dimuat."
+    });
+    return;
+  }
+
+  sedangMemuatDaftarCadanganDrive = true;
+  tampilkanDaftarCadanganDrive([], { pesan: "Memuat daftar cadangan dari Google Drive..." });
+
+  try {
+    const folderId = await pastikanFolderCadanganDrive();
+    const daftar = await daftarCadanganDrive(folderId);
+    daftarCadanganDriveTerakhir = daftar;
+    tampilkanDaftarCadanganDrive(daftar);
+  } catch (err) {
+    tampilkanDaftarCadanganDrive([], { pesan: formatPesanGalatDrive(err) });
+  } finally {
+    sedangMemuatDaftarCadanganDrive = false;
+  }
+}
+
+/**
+ * Mengunduh satu berkas cadangan dari Drive lalu menampilkannya pada panel
+ * pratinjau impor yang sudah ada. TIDAK mengubah data sebelum pengguna
+ * menekan tombol impor — jalur aman yang sama dengan impor dari berkas lokal.
+ * @param {string} fileId
+ * @param {string} [namaBerkas]
+ */
+export async function pulihkanCadanganDariDrive(fileId, namaBerkas = "") {
+  if (sedangMemulihkanCadanganDrive) return;
+
+  const idBersih = String(fileId || "").trim();
+  if (!idBersih) return;
+
+  if (!navigator.onLine) {
+    setUmpanBalikPengaturan(
+      "Tidak ada koneksi internet. Memulihkan cadangan dari Google Drive memerlukan sambungan aktif.",
+      "danger"
+    );
+    return;
+  }
+
+  sedangMemulihkanCadanganDrive = true;
+  setUmpanBalikPengaturan("");
+  setStatusCadanganDrive(`Mengunduh "${namaBerkas || "cadangan"}" dari Google Drive...`, "info");
+
+  try {
+    const teks = await unduhTeksBerkasDrive(idBersih);
+    const data = uraiBerkasJsonCadangan(teks);
+
+    dataSiapImpor = data;
+    namaBerkasImpor = String(namaBerkas || "cadangan-google-drive.json");
+    tampilkanPratinjauImpor(dataSiapImpor, namaBerkasImpor, KOLEKSI_CADANGAN);
+
+    setStatusCadanganDrive(
+      "Cadangan berhasil diunduh. Periksa pratinjau di bawah, lalu pilih cara penggabungan sebelum menekan tombol impor.",
+      "info"
+    );
+
+    const panelPratinjau = document.getElementById("settings-import-preview-panel");
+    if (panelPratinjau) {
+      try {
+        panelPratinjau.scrollIntoView({ behavior: "smooth", block: "center" });
+      } catch (_err) {}
+    }
+
+    tampilkanToast(`Cadangan "${namaBerkasImpor}" siap dipulihkan. Periksa pratinjau impor.`, "info");
+  } catch (err) {
+    setStatusCadanganDrive(formatPesanGalatDrive(err), "danger");
+  } finally {
+    sedangMemulihkanCadanganDrive = false;
   }
 }
 
@@ -995,6 +1177,16 @@ export function initHalamanPengaturan() {
         muatPemakaianFirestoreSekali({ tampilkanToast: true });
       } else if (target.closest("#btn-settings-export-json")) {
         eksporSeluruhDataJson();
+      } else if (target.closest("#btn-settings-backup-drive")) {
+        cadangkanKeDrive();
+      } else if (target.closest("#btn-settings-refresh-drive-backup")) {
+        muatDaftarCadanganDrive({ paksa: true });
+      } else if (target.closest("button[data-drive-backup-id]")) {
+        const tombol = target.closest("button[data-drive-backup-id]");
+        pulihkanCadanganDariDrive(
+          tombol.getAttribute("data-drive-backup-id") || "",
+          tombol.getAttribute("data-drive-backup-name") || ""
+        );
       } else if (target.closest("#btn-settings-migrate-dihapusat")) {
         jalankanMigrasiDihapusAt();
       } else if (target.closest("#btn-settings-cancel-import")) {
@@ -1051,6 +1243,16 @@ export function initHalamanPengaturan() {
   onPerubahanKegiatan(() => segarkanTampilanPengaturan());
   onPerubahanDokumen(() => segarkanTampilanPengaturan());
   onPerubahanCatatan(() => segarkanTampilanPengaturan());
+
+  // Daftar cadangan Google Drive dimuat saat kartu cadangan pertama kali dibuka,
+  // bukan saat halaman Pengaturan dibuka, agar kunjungan biasa tidak memanggil API Drive.
+  const kartuCadangan = document.getElementById("settings-backup-card");
+  if (kartuCadangan instanceof HTMLDetailsElement) {
+    kartuCadangan.addEventListener("toggle", () => {
+      if (!kartuCadangan.open) return;
+      muatDaftarCadanganDrive().catch(() => {});
+    });
+  }
 
   // Event handler untuk kartu Pengaturan Hari Libur & Hari Besar
   const chkCuti = document.getElementById("settings-libur-cuti-merah");
@@ -1272,4 +1474,12 @@ export function resetHalamanPengaturanSaatKeluar() {
   percobaanSenyapPemakaianDilakukan = false;
   tampilkanKapasitasDrive(null, "Masuk untuk melihat kapasitas Google Drive.");
   tampilkanPemakaianFirestore(null, "");
+  // Cadangan Drive (v1.8.76): hentikan status proses dan buang cache daftar.
+  sedangMencadangkanDrive = false;
+  sedangMemuatDaftarCadanganDrive = false;
+  sedangMemulihkanCadanganDrive = false;
+  daftarCadanganDriveTerakhir = null;
+  setStatusCadanganDrive("", "info");
+  setTombolCadanganDrive(true);
+  tampilkanDaftarCadanganDrive([], { pesan: "Masuk untuk memuat daftar cadangan Google Drive." });
 }

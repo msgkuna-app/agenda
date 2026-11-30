@@ -4,7 +4,7 @@
 > Firestore / Google Cloud Console, serta langkah-langkah bila kepemilikan aplikasi
 > dialihkan ke pemilik (akun Google) lain.
 >
-> Diperbarui: 2026-11-29 — versi aplikasi **v1.8.73**
+> Diperbarui: 2026-11-30 — versi aplikasi **v1.8.76**
 
 ---
 
@@ -112,13 +112,13 @@ Aturan yang wajib dipatuhi saat mengubah kode:
 | ID section | Label | Isi |
 |---|---|---|
 | `dashboard` | Dashboard | ringkasan hari ini, jadwal mendatang, pintasan |
-| `kegiatan` | Kegiatan | daftar kegiatan, foto & dokumen terkait, filter status/kategori; sejak v1.8.69 kegiatan berturutan tampil sebagai satu kartu per hari, dengan lampiran dan notulensi mengikuti hari kartu itu; sejak v1.8.70 kartunya dikelompokkan per tanggal seperti Daftar Agenda di halaman Jadwal; sejak v1.8.72 ada tombol **Duplikat** untuk membuat kegiatan baru berisi salinan isian; sejak v1.8.73 unggah foto dari kartu hari ke-N tercatat pada hari itu (sebelumnya selalu jatuh ke hari pertama); sejak v1.8.75 status kegiatan **berubah sendiri mengikuti jadwal** — Rencana → Berjalan saat tanggal + jam mulai tercapai, Berjalan → Selesai saat tanggal selesai + jam selesai terlewati (Rencana yang jadwalnya sudah lewat langsung menjadi Selesai), dan aplikasi menampilkan **satu pesan** untuk semua perubahan pada pemeriksaan itu; status hanya bergerak maju sehingga "Selesai" yang dipilih manual tidak diturunkan |
+| `kegiatan` | Kegiatan | daftar kegiatan, foto & dokumen terkait, filter status/kategori; sejak v1.8.69 kegiatan berturutan tampil sebagai satu kartu per hari, dengan lampiran dan notulensi mengikuti hari kartu itu; sejak v1.8.70 kartunya dikelompokkan per tanggal seperti Daftar Agenda di halaman Jadwal; sejak v1.8.72 ada tombol **Duplikat** untuk membuat kegiatan baru berisi salinan isian; sejak v1.8.73 unggah foto dari kartu hari ke-N tercatat pada hari itu (sebelumnya selalu jatuh ke hari pertama); sejak v1.8.75 status kegiatan **berubah sendiri mengikuti jadwal** — Rencana → Berjalan saat tanggal + jam mulai tercapai, Berjalan → Selesai saat tanggal selesai + jam selesai terlewati (Rencana yang jadwalnya sudah lewat langsung menjadi Selesai), dan aplikasi menampilkan **satu pesan** untuk semua perubahan pada pemeriksaan itu; status hanya bergerak maju sehingga "Selesai" yang dipilih manual tidak diturunkan; sejak v1.8.76 panel filter punya pemilih **Arsip Tahun** (10 tahun terakhir) untuk membuka kegiatan tahun-tahun lampau — dimuat sekali baca, tampil di bawah bilah "Arsip tahun N" dengan tombol Kembali ke tampilan aktif, dan tombol "Muat lebih banyak" disembunyikan selama mode arsip |
 | `jadwal` | Jadwal | kalender bulanan + agenda; sejak v1.8.65 juga menampilkan foto kegiatan dan menyaring lampiran sesuai hari yang dibuka; sejak v1.8.66 kartunya memuat informasi & tombol yang sama dengan halaman Kegiatan (catatan terkait, Rincian, Buat notulensi, Ubah, Hapus); sejak v1.8.67 notulensi yang dibuat dari kartu bertanggal hari kartu itu; sejak v1.8.68 Daftar Agenda 30 hari menampilkan kegiatan berturutan pada **setiap** harinya, bukan hanya hari pertama; sejak v1.8.72 juga ada tombol **Duplikat** |
 | `dokumen` | Dokumen | arsip dokumen Google Drive + kategori/folder |
 | `catatan` | Catatan | catatan singkat + catatan Google Docs |
 | `laporan` | Laporan | rekapitulasi + ekspor ke Google Sheets / CSV |
 | `sampah` | Tempat Sampah | kegiatan/catatan/dokumen/foto/laporan terhapus, pulihkan sebelum 30 hari |
-| `pengaturan` | Pengaturan | tema, status akun & Drive, sinkron folder, cadangan JSON, info aplikasi |
+| `pengaturan` | Pengaturan | tema, status akun & Drive, sinkron folder, cadangan JSON, info aplikasi; sejak v1.8.76 kartu cadangan juga punya tombol **Cadangkan ke Drive** (berkas JSON disimpan ke `Agenda-Arsip/Cadangan`, 12 berkas terbaru dipertahankan) dan daftar cadangan di Drive dengan tombol **Pulihkan** yang menaruh berkas di pratinjau impor |
 
 Menu didefinisikan di `public/js/sidebar/menu-bagian.js` (`MENU_SECTIONS`), diimpor ulang
 oleh `public/js/sidebar.js` sehingga konsumen lama tidak perlu diubah. Urutan array menentukan
@@ -488,10 +488,18 @@ Google Docs tidak butuh API terpisah: dokumen dibuat lewat Drive API dengan
 Agenda-Arsip/                     folder induk (NAMA_FOLDER_INDUK)
   Tanpa Kategori/                 berkas tanpa kategori
   Foto Kegiatan/                  semua foto kegiatan
+  Cadangan/                       berkas cadangan JSON (maks 12; terlama ke Sampah Drive)
   <Nama Kategori Dokumen>/        satu subfolder per kategori dokumen
 ```
 
 - ID folder induk, "Tanpa Kategori", dan "Foto Kegiatan" di-cache di `pengaturan/drive`.
+- Folder **`Cadangan`** (sejak v1.8.76) dibuat otomatis saat tombol **Cadangkan ke Drive**
+  pertama kali dipakai dan dicari berdasarkan nama setiap kali dibutuhkan; ID-nya sengaja
+  **tidak** disimpan di `pengaturan/drive` agar daftar putih `hasOnly` di `firestore.rules`
+  tidak perlu diubah. Berkas terlama **dipindahkan ke Sampah Google Drive** (bukan dihapus
+  permanen), sehingga masih dapat dipulihkan dari Drive bila diperlukan.
+- Berkas cadangan hanya dibuat saat tombol ditekan (tidak ada jadwal otomatis); pemulihan
+  selalu lewat pratinjau impor yang sudah ada, jadi data tidak tertimpa tanpa konfirmasi.
 - Berkas diunggah dengan `unggahBerkasKeDrive` (multipart ≤ 5 MB, resumable di atasnya).
 - Menghapus dokumen/foto = memindahkan berkas Drive ke sampah + menghapus dokumen Firestore.
 - Thumbnail foto diambil dari `thumbnailLink`, dengan cadangan `alt=media` (maks 15 MB).
@@ -642,6 +650,10 @@ Setelah itu **pemilik lama sebaiknya mencabut perannya sendiri** agar benar-bena
 - [ ] Unggah satu foto kegiatan → muncul di `Agenda-Arsip/Foto Kegiatan`.
 - [ ] Buat satu laporan → Google Sheets berhasil dibuat.
 - [ ] Ekspor JSON berhasil; impor JSON ke data uji berhasil.
+- [ ] Pengaturan → **Cadangkan ke Drive** berhasil dan berkasnya muncul di
+      `Agenda-Arsip/Cadangan`; **Pulihkan** dari daftar itu mengisi pratinjau impor.
+- [ ] Pemilih **Arsip Tahun** pada halaman Kegiatan memuat kegiatan tahun lalu dan
+      tombol Kembali ke tampilan aktif mengembalikan tampilan semula.
 - [ ] Hapus satu item dari tiap jenis (kegiatan, catatan, dokumen, foto, laporan) → semuanya
       muncul di Tempat Sampah, dapat dipulihkan, dan hapus permanen satu dokumen berberkas
       memindahkan berkasnya ke Sampah Google Drive.

@@ -181,6 +181,22 @@ export function terapkanPerubahanLokalKegiatan(id, perubahan) {
   });
 }
 
+/**
+ * Membuang kegiatan tambahan (hasil pencarian rentang/arsip tahun) dari cache
+ * saat tidak lagi ditampilkan, mis. ketika keluar dari mode "Arsip Tahun"
+ * (v1.8.76). Salinan pada jendela kalender dan halaman pertama TIDAK disentuh
+ * karena keduanya berasal dari langganan realtime yang masih aktif.
+ * @param {Iterable<string>} daftarId
+ */
+export function lupakanKegiatanTambahan(daftarId) {
+  if (!daftarId) return;
+  for (const id of daftarId) {
+    const targetId = String(id || "").trim();
+    if (targetId) petaKegiatanTambahan.delete(targetId);
+  }
+  beritahuPerubahanKegiatan();
+}
+
 // --- Mutasi (Firestore + cache lokal) ----------------------------------------
 
 export async function hapusLunakKegiatan(id) {

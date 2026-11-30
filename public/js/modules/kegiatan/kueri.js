@@ -127,3 +127,23 @@ export async function ambilKegiatanRentangTanggal(tanggalDari, tanggalSampai) {
   });
   return hasil;
 }
+
+/**
+ * Memuat seluruh kegiatan satu tahun kalender untuk mode "Arsip Tahun" (v1.8.76).
+ * Memakai kueri rentang tanggal yang sama dengan modul Laporan; setiap dokumen
+ * ikut masuk ke petaKegiatanTambahan sehingga tampil lewat getDaftarKegiatan().
+ *
+ * Catatan kuota: satu tahun penuh dibaca sekali (bukan langganan), sehingga
+ * biaya bacanya = jumlah dokumen pada tahun itu dan tidak berulang selama
+ * tahun tersebut masih tersimpan di cache sesi.
+ * @param {number|string} tahun
+ * @returns {Promise<Array<object>>}
+ */
+export async function muatArsipTahun(tahun) {
+  const angka = Number(tahun);
+  if (!Number.isInteger(angka) || angka < 1900 || angka > 2999) {
+    throw new Error("Tahun arsip tidak valid.");
+  }
+  const teksTahun = String(angka);
+  return ambilKegiatanRentangTanggal(`${teksTahun}-01-01`, `${teksTahun}-12-31`);
+}

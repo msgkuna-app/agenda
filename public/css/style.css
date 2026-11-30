@@ -1182,6 +1182,35 @@ html[data-drawer="open"] .app-sidebar {
   font-size: var(--text-xs);
   color: var(--color-text-muted);
 }
+.settings-status-danger {
+  color: var(--color-danger-text);
+}
+/* Daftar cadangan JSON di folder Drive "Cadangan" (v1.8.76) */
+.settings-backup-drive-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.settings-backup-drive-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+.settings-backup-drive-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.settings-backup-drive-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
 .required-mark {
   color: var(--color-danger-text);
 }
