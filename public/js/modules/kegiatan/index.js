@@ -28,6 +28,7 @@ export {
   bukaModalDuplikatKegiatan,
   bukaDialogHapusKegiatan,
   buatNotulensiUntukKegiatan,
+  periksaDanBeritahuStatusKegiatan,
   terapkanFilterKategoriKegiatan,
   terapkanFilterStatusKegiatan,
   initHalamanKegiatan,

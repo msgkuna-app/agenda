@@ -1,5 +1,5 @@
 // Versi ini harus sama dengan VERSI_CADANGAN_SW di js/config/constants.js
-const VERSION = "agenda-arsip-v1.8.73";
+const VERSION = "agenda-arsip-v1.8.75";
 
 const APP_SHELL = [
   "/",
@@ -70,6 +70,7 @@ const APP_SHELL = [
   "/js/modules/kegiatan/inti.js",
   "/js/modules/kegiatan/kueri.js",
   "/js/modules/kegiatan/langganan.js",
+  "/js/modules/kegiatan/otomatis.js",
   "/js/modules/kegiatan/state.js",
   "/js/modules/kegiatan/format.js",
   "/js/modules/kegiatan/view.js",

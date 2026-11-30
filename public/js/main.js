@@ -4,7 +4,10 @@
  * Dokumen, Catatan, Laporan, Pengaturan, konfirmasi keluar, indikator koneksi, toast, dan Service Worker.
  * Menggunakan util-html.js terpusat untuk escapeHtml, svgIkon, dan nama hari/bulan Indonesia.
  */
-import { INTERVAL_CEK_TOKEN_DRIVE_MS } from "./config/constants.js";
+import {
+  INTERVAL_CEK_TOKEN_DRIVE_MS,
+  INTERVAL_PERIKSA_STATUS_KEGIATAN_MS,
+} from "./config/constants.js";
 import { daftarkanServiceWorker, perbaruiVisibilitasSpandukSw } from "./pwa.js";
 import { isFirebaseConfigured } from "./services/firestoreService.js";
 import {
@@ -36,6 +39,7 @@ import {
   onPerubahanKegiatan,
   bukaModalFormKegiatan,
   daftarkanPembukaDetailKegiatan,
+  periksaDanBeritahuStatusKegiatan,
 } from "./modules/kegiatan/index.js";
 import {
   initHalamanJadwal,
@@ -101,6 +105,8 @@ import {
 
 let dataUnsubscribers = [];
 let tokenCheckIntervalId = null;
+let pemeriksaStatusKegiatanIntervalId = null;
+let pemeriksaStatusKegiatanJedaId = null;
 let logoutDialogOpen = false;
 let focusBeforeModal = null;
 let statusOnlineTerakhir = navigator.onLine;
@@ -155,6 +161,7 @@ function jalankanAksiPintasanSetelahLayarTampil() {
 }
 
 export function hentikanSemuaLanggananData() {
+  hentikanPemeriksaStatusKegiatan();
   unsubscribeKegiatan();
   unsubscribeDokumen();
   unsubscribeCatatan();
@@ -278,6 +285,46 @@ function hentikanPemantauTokenDrive() {
   if (banner) banner.hidden = true;
 }
 
+// --- Status kegiatan otomatis (v1.8.75) --------------------------------------
+// main.js hanya mengatur kapan pemeriksaan dijalankan. Aturan status, penulisan
+// Firestore, dan pesan tunggalnya ada di modul kegiatan (otomatis.js/controller).
+
+function jalankanPemeriksaanStatusKegiatan() {
+  periksaDanBeritahuStatusKegiatan().catch(() => {});
+}
+
+function mulaiPemeriksaStatusKegiatan() {
+  hentikanPemeriksaStatusKegiatan();
+  jalankanPemeriksaanStatusKegiatan();
+  pemeriksaStatusKegiatanIntervalId = window.setInterval(
+    jalankanPemeriksaanStatusKegiatan,
+    INTERVAL_PERIKSA_STATUS_KEGIATAN_MS
+  );
+}
+
+function hentikanPemeriksaStatusKegiatan() {
+  if (pemeriksaStatusKegiatanIntervalId !== null) {
+    window.clearInterval(pemeriksaStatusKegiatanIntervalId);
+    pemeriksaStatusKegiatanIntervalId = null;
+  }
+  if (pemeriksaStatusKegiatanJedaId !== null) {
+    window.clearTimeout(pemeriksaStatusKegiatanJedaId);
+    pemeriksaStatusKegiatanJedaId = null;
+  }
+}
+
+/** Menjadwalkan satu pemeriksaan; pemanggilan berulang menunda yang tertunda. */
+function jadwalkanPemeriksaanStatusKegiatan(delayMs = 0) {
+  if (pemeriksaStatusKegiatanJedaId !== null) {
+    window.clearTimeout(pemeriksaStatusKegiatanJedaId);
+  }
+  const jeda = Number(delayMs);
+  pemeriksaStatusKegiatanJedaId = window.setTimeout(() => {
+    pemeriksaStatusKegiatanJedaId = null;
+    jalankanPemeriksaanStatusKegiatan();
+  }, Number.isFinite(jeda) && jeda > 0 ? jeda : 0);
+}
+
 function perbaruiIndikatorJaringan(dariEvent = false) {
   const online = navigator.onLine;
   const offlineBanner = document.getElementById("offline-banner");
@@ -298,6 +345,8 @@ function perbaruiIndikatorJaringan(dariEvent = false) {
       online ? "success" : "warning"
     );
   }
+  // Status kegiatan yang tertinggal saat luring disesuaikan begitu koneksi pulih.
+  if (online) jadwalkanPemeriksaanStatusKegiatan(1000);
   statusOnlineTerakhir = online;
 }
 
@@ -457,6 +506,8 @@ function pasangEventListenerAntarmuka() {
       renderDashboard();
       renderHalamanJadwal();
       segarkanTampilanPengaturan();
+      // Jadwal bisa berubah selagi aplikasi di latar belakang.
+      jadwalkanPemeriksaanStatusKegiatan();
     }
   });
 }
@@ -615,6 +666,7 @@ function mulaiAplikasi() {
         unsubSampah,
         unsubFoto,
       );
+      mulaiPemeriksaStatusKegiatan();
       initPencarianGlobal({
         getDaftarKegiatan,
         getDaftarCatatan,

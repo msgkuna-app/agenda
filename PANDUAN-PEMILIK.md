@@ -45,7 +45,7 @@ C:\agenda-arsip\
     index.html             seluruh kerangka layar, section, dan modal (satu berkas)
     manifest.webmanifest   metadata PWA (nama, ikon, pintasan)
     sw.js                  service worker; VERSION + APP_SHELL
-    css\style.css          seluruh gaya (termasuk tema terang/gelap)
+    css\style.css          seluruh gaya (termasuk tema terang/gelap; token warna memakai light-dark())
     icons\                 7 berkas ikon (SVG + PNG 32/192/512/maskable/apple-touch)
     js\
       boot-tema.js         skrip klasik sinkron di <head> (anti kilasan tema & ukuran sidebar)
@@ -66,7 +66,7 @@ C:\agenda-arsip\
       shared\toast.js       notifikasi toast
       modules\
         dashboard\          state | view | controller | index
-        kegiatan\           inti | kueri | langganan | state | format | view | controller | index
+        kegiatan\           inti | kueri | langganan | otomatis | state | format | view | controller | index
         catatan\            state | format | view | controller | index
         dokumen\            state | format | folder | unggah-kegiatan | view | kegiatan-view | controller | index
         foto\               state | view | controller | index (menempel pada kartu kegiatan)
@@ -112,7 +112,7 @@ Aturan yang wajib dipatuhi saat mengubah kode:
 | ID section | Label | Isi |
 |---|---|---|
 | `dashboard` | Dashboard | ringkasan hari ini, jadwal mendatang, pintasan |
-| `kegiatan` | Kegiatan | daftar kegiatan, foto & dokumen terkait, filter status/kategori; sejak v1.8.69 kegiatan berturutan tampil sebagai satu kartu per hari, dengan lampiran dan notulensi mengikuti hari kartu itu; sejak v1.8.70 kartunya dikelompokkan per tanggal seperti Daftar Agenda di halaman Jadwal; sejak v1.8.72 ada tombol **Duplikat** untuk membuat kegiatan baru berisi salinan isian; sejak v1.8.73 unggah foto dari kartu hari ke-N tercatat pada hari itu (sebelumnya selalu jatuh ke hari pertama) |
+| `kegiatan` | Kegiatan | daftar kegiatan, foto & dokumen terkait, filter status/kategori; sejak v1.8.69 kegiatan berturutan tampil sebagai satu kartu per hari, dengan lampiran dan notulensi mengikuti hari kartu itu; sejak v1.8.70 kartunya dikelompokkan per tanggal seperti Daftar Agenda di halaman Jadwal; sejak v1.8.72 ada tombol **Duplikat** untuk membuat kegiatan baru berisi salinan isian; sejak v1.8.73 unggah foto dari kartu hari ke-N tercatat pada hari itu (sebelumnya selalu jatuh ke hari pertama); sejak v1.8.75 status kegiatan **berubah sendiri mengikuti jadwal** — Rencana → Berjalan saat tanggal + jam mulai tercapai, Berjalan → Selesai saat tanggal selesai + jam selesai terlewati (Rencana yang jadwalnya sudah lewat langsung menjadi Selesai), dan aplikasi menampilkan **satu pesan** untuk semua perubahan pada pemeriksaan itu; status hanya bergerak maju sehingga "Selesai" yang dipilih manual tidak diturunkan |
 | `jadwal` | Jadwal | kalender bulanan + agenda; sejak v1.8.65 juga menampilkan foto kegiatan dan menyaring lampiran sesuai hari yang dibuka; sejak v1.8.66 kartunya memuat informasi & tombol yang sama dengan halaman Kegiatan (catatan terkait, Rincian, Buat notulensi, Ubah, Hapus); sejak v1.8.67 notulensi yang dibuat dari kartu bertanggal hari kartu itu; sejak v1.8.68 Daftar Agenda 30 hari menampilkan kegiatan berturutan pada **setiap** harinya, bukan hanya hari pertama; sejak v1.8.72 juga ada tombol **Duplikat** |
 | `dokumen` | Dokumen | arsip dokumen Google Drive + kategori/folder |
 | `catatan` | Catatan | catatan singkat + catatan Google Docs |
@@ -133,7 +133,7 @@ Setiap modul mengikuti pola yang sama:
 | `state.js` | cache data, langganan realtime Firestore, operasi tulis. Tanpa DOM. Sejak v1.8.51 memanggil `services/firestoreRepository.js` (tidak lagi menyusun kueri SDK sendiri). Modul yang sudah besar boleh dipecah lebih lanjut — sejak v1.8.52 `kegiatan/state.js`, sejak v1.8.54 `laporan/state.js`, sejak v1.8.55 `dokumen/state.js`, sejak v1.8.57 `catatan/state.js`, sejak v1.8.58 `pengaturan/state.js`, sejak v1.8.59 `sampah/state.js`, dan sejak v1.8.60 `kategori/state.js` (pabrik — dipecah menjadi `inti`/`langganan`/`mutasi` dengan objek konteks) hanya pintu re-export; isinya dipecah ke berkas per tanggung jawab (`inti`, `kueri`/`sumber`, `mutasi`, `hapus`, `libur`, `cadangan`, `langganan`/`penyusun`, `riwayat`), dengan impor satu arah tanpa lingkaran. Pola yang sama dipakai di luar modul: sejak v1.8.61 `js/boot-tema.js` (dan `js/jaring-sesi.js`), sejak v1.8.62 `js/sidebar.js` yang kini hanya `initSidebar` + pintu re-export dan memindahkan isinya ke `js/sidebar/*.js`. |
 | `format.js` | format tampilan (tanggal, ukuran, ikon jenis berkas). Sejak v1.8.63 juga memuat `formatRentangTanggal`/`formatRentangTanggalSingkat` untuk kegiatan berturutan — kegiatan satu hari tetap menampilkan teks yang sama seperti sebelumnya. |
 | `view.js` | perakitan HTML & pembacaan DOM. Tanpa API. |
-| `controller.js` | event listener, delegasi klik, orkestrasi state ↔ view |
+| `controller.js` | event listener, delegasi klik, orkestrasi state ↔ view. Sejak v1.8.75 modul kegiatan juga memakai berkas pendamping `otomatis.js` (logika status terhadap jadwal, tanpa DOM) yang dipanggil controller; aturan status tidak ditaruh di `state.js` maupun `view.js`. |
 | `index.js` | pintu publik — **satu-satunya** berkas modul yang diimpor modul lain |
 
 ### 2.5 Alur muat aplikasi
@@ -145,7 +145,12 @@ Setiap modul mengikuti pola yang sama:
 4. `initAuth()` memantau status login Firebase; email ≠ `AUTHORIZED_EMAIL` → langsung dikeluarkan.
 5. Setelah login: data dimuat (`subscribeKegiatan`, `subscribeCatatan`, `subscribeDokumen`, `subscribeFoto`, …),
    pengaturan dimuat, kapasitas Drive dibaca, lalu layar utama ditampilkan.
-6. Token Drive tidak diminta otomatis kecuali izinnya sudah pernah diberikan (tanpa dialog mengagetkan).
+6. Sejak v1.8.75 `main.js` menjalankan pemeriksa status kegiatan: sekali setelah data kegiatan termuat,
+   lalu tiap **60 detik**, saat aplikasi kembali terlihat, dan saat koneksi pulih. Pemeriksaan hanya
+   menyentuh kegiatan yang sudah dimuat (tanpa pembacaan Firestore tambahan) dan menampilkan satu toast
+   bila ada status yang berubah. Saat aplikasi sedang di latar belakang pemeriksaan ditunda agar pesannya
+   tidak terbuang; status tetap disesuaikan begitu aplikasi dibuka kembali.
+7. Token Drive tidak diminta otomatis kecuali izinnya sudah pernah diberikan (tanpa dialog mengagetkan).
 
 ---
 
@@ -179,7 +184,7 @@ diikuti perubahan pada berkas aturan tersebut.
 | `judul` | string | wajib, 1–160 |
 | `tanggal` | string | wajib, `YYYY-MM-DD` (tepat 10 karakter) |
 | `tanggalSelesai` | string | opsional, ≤ 10 — hari terakhir kegiatan berturutan; kosong berarti satu hari (sejak v1.8.63) |
-| `status` | string | wajib, salah satu: `Rencana`, `Berjalan`, `Selesai` |
+| `status` | string | wajib, salah satu: `Rencana`, `Berjalan`, `Selesai`; sejak v1.8.75 disesuaikan otomatis dengan jadwal (tanggal + jam, hanya bergerak maju) |
 | `catatan` | string | opsional, ≤ 5.000 |
 | `waktuMulai`, `waktuSelesai` | string | opsional, ≤ 10 (`HH:MM`) |
 | `lokasi` | string | opsional, ≤ 140 |
@@ -701,3 +706,4 @@ Bila akun Google-nya sama dan hanya alamat email yang berubah (mis. ganti nama a
 | Laporan gagal dibuat | Google Sheets API belum aktif / kuota | aktifkan API, cek kuota Sheets |
 | Login ditolak padahal email benar | `email_verified` belum `true`, atau UID di `pemilikUid()` salah | verifikasi email Google; periksa UID di Authentication → Users |
 | Popup login diblokir | COOP/CSP atau pemblokir popup | pastikan header `firebase.json` utuh, izinkan popup |
+| Warna tampilan polos, gelap, atau teks sulit dibaca setelah pembaruan | peramban terlalu tua untuk `light-dark()` (CSS Color 5) | perbarui Chrome/Edge/Firefox/Safari ke versi 2024 atau lebih baru |

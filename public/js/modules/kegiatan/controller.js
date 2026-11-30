@@ -40,6 +40,7 @@ import {
   hitungKegiatanPemakaiLokal,
   muatLebihBanyakKegiatan,
   tandaiKegiatanSudahDimuat,
+  isKegiatanSudahDimuat,
   setelOpsiPeristiwaKegiatan,
   langgananKategoriKegiatan,
   mulaiLanggananJendelaKegiatan,
@@ -47,6 +48,7 @@ import {
   lepasLanggananKegiatan,
   hitungRentangJendela
 } from "./state.js";
+import { periksaStatusKegiatanOtomatis } from "./otomatis.js";
 import { validJamOpsional, formatTanggalTampilan } from "./format.js";
 import { onPerubahanDokumen } from "../dokumen/state.js";
 import {
@@ -834,6 +836,61 @@ export function initHalamanKegiatan() {
   });
 }
 
+// --- Penyesuaian status otomatis terhadap jadwal (v1.8.75) --------------------
+
+// Jumlah kegiatan yang disebut satu per satu dalam toast. Perubahan yang lebih
+// banyak diringkas agar pesan tetap terbaca; seluruhnya tetap tersimpan.
+const MAKS_KEGIATAN_DIBERITAHU = 5;
+
+function susunPesanStatusKegiatanOtomatis(daftar) {
+  const tampil = daftar.slice(0, MAKS_KEGIATAN_DIBERITAHU);
+  const rincian = tampil
+    .map((perubahan) => `"${perubahan.judul}" (${perubahan.dari} → ${perubahan.ke})`)
+    .join("; ");
+  const sisa = daftar.length - tampil.length;
+  const kepala =
+    daftar.length === 1
+      ? "Status kegiatan telah diubah oleh aplikasi"
+      : `Status ${daftar.length} kegiatan telah diubah oleh aplikasi`;
+  return `${kepala}: ${rincian}${sisa > 0 ? `; dan ${sisa} kegiatan lainnya` : ""}.`;
+}
+
+let pemeriksaanStatusSedangBerjalan = false;
+
+/**
+ * Titik masuk tunggal pemeriksaan status otomatis untuk main.js dan langganan.
+ * Menyimpan seluruh perubahan lebih dulu, lalu menampilkan SATU pesan untuk
+ * semua kegiatan yang berubah pada pemeriksaan itu.
+ *
+ * Dilewati saat luring: penulisan status memerlukan server, dan pesan tidak
+ * boleh mengklaim perubahan yang belum tersimpan. Pemeriksaan berikutnya
+ * (interval, saat koneksi pulih, atau saat aplikasi terlihat kembali) akan
+ * mengulanginya.
+ *
+ * Dilewati juga saat aplikasi tidak terlihat: toast yang muncul di latar
+ * belakang tidak akan pernah dibaca. Status tetap akan disesuaikan (dan
+ * pesannya tampil) begitu aplikasi kembali terlihat, karena jadwal dihitung
+ * ulang dari waktu sekarang dan status hanya bergerak maju.
+ */
+export async function periksaDanBeritahuStatusKegiatan() {
+  if (pemeriksaanStatusSedangBerjalan) return;
+  if (!navigator.onLine) return;
+  if (document.visibilityState !== "visible") return;
+  if (!isKegiatanSudahDimuat()) return;
+
+  pemeriksaanStatusSedangBerjalan = true;
+  try {
+    const daftarPerubahan = await periksaStatusKegiatanOtomatis();
+    if (daftarPerubahan.length > 0) {
+      tampilkanToast(susunPesanStatusKegiatanOtomatis(daftarPerubahan), "info", 8000);
+    }
+  } catch (_err) {
+    // Diamkan: pemeriksaan berkala berikutnya akan mencoba lagi.
+  } finally {
+    pemeriksaanStatusSedangBerjalan = false;
+  }
+}
+
 export function subscribeKegiatan() {
   unsubscribeKegiatan();
   initHalamanKegiatan();
@@ -847,6 +904,9 @@ export function subscribeKegiatan() {
       tampilkanGalatHalamanKegiatan("");
       renderCatatanTerkaitDiDetailModal();
       dialogKelolaKategoriCtrl?.segarkanTampilan();
+      // Segera sesuaikan status dengan jadwal begitu data kegiatan termuat;
+      // pemeriksaan berkala di main.js menangani perubahan selanjutnya.
+      periksaDanBeritahuStatusKegiatan().catch(() => {});
     },
     onGalatJendela: (pesan) => tampilkanGalatHalamanKegiatan(pesan),
     onGalatHalaman: (pesan) => tampilkanGalatHalamanKegiatan(pesan),

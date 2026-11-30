@@ -75,6 +75,11 @@ export const TIGA_PULUH_HARI_MS = 30 * 24 * 60 * 60 * 1000;
 export const SATU_HARI_MS = 24 * 60 * 60 * 1000;
 export const INTERVAL_CEK_UPDATE_SW_MS = 60 * 60 * 1000;
 
+// Selang pemeriksaan otomatis status kegiatan terhadap jadwalnya (v1.8.75).
+// Pemeriksaan hanya menulis ke Firestore bila ada status yang benar-benar
+// berubah, sehingga interval satu menit tidak menambah tulis secara berarti.
+export const INTERVAL_PERIKSA_STATUS_KEGIATAN_MS = 60 * 1000;
+
 // Batas pengaman jumlah hari yang diurai dari satu kegiatan berturutan. Dipakai
 // bersama oleh kalender jadwal, penyusun laporan, dan pilihan hari lampiran agar
 // salah isian (mis. tanggal selesai bertahun-tahun) tidak membebani antarmuka.
@@ -123,7 +128,7 @@ export const KOLEKSI_HAPUS_LUNAK = Object.freeze([
 ]);
 
 // Versi cadangan bila sw.js tidak terbaca. WAJIB sama dengan VERSION di sw.js (skrip klasik, tidak bisa mengimpor).
-export const VERSI_CADANGAN_SW = "agenda-arsip-v1.8.73";
+export const VERSI_CADANGAN_SW = "agenda-arsip-v1.8.75";
 
 // Batas paket gratis Firestore (Spark). Nilai teks dipakai pada kartu "Kapasitas Layanan"
 // di Pengaturan; nilai angka dipakai untuk menghitung persentase pemakaian.
