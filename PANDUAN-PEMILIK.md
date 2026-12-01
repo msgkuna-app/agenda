@@ -4,7 +4,7 @@
 > Firestore / Google Cloud Console, serta langkah-langkah bila kepemilikan aplikasi
 > dialihkan ke pemilik (akun Google) lain.
 >
-> Diperbarui: 2026-12-01 — versi aplikasi **v1.8.82** (pemakaian resmi dicabut; sintaks terverifikasi, sudah di-commit `91253d2`, di-deploy 2026-12-01, dan uji browser produksi berhasil)
+> Diperbarui: 2026-12-01 — versi aplikasi **v1.8.83** (perbaikan tata letak kolom Aksi halaman Dokumen; sintaks terverifikasi, sudah di-commit `e00d4b7`, di-deploy 2026-12-01, dan uji browser produksi berhasil)
 
 ---
 
@@ -157,7 +157,7 @@ Setiap modul mengikuti pola yang sama:
    tidak terbuang; status tetap disesuaikan begitu aplikasi dibuka kembali.
 7. Token Drive tidak diminta otomatis kecuali izinnya sudah pernah diberikan (tanpa dialog mengagetkan).
 
-### 2.6 Fitur operasional v1.8.79–v1.8.81
+### 2.6 Fitur operasional dan perbaikan v1.8.79–v1.8.83
 
 - **Cache luring Firestore (v1.8.79).** Data yang pernah dimuat dapat dibaca lagi setelah
   aplikasi ditutup atau muat ulang tanpa sinyal. Penulisan saat luring diantrekan Firestore
@@ -191,6 +191,8 @@ Setiap modul mengikuti pola yang sama:
   menekan Simpan sebelum data masuk Firestore. Tautan tetap disisakan ruang bila teks yang
   dibagikan panjang, dan titipan lama dibersihkan saat aplikasi dibuka tanpa aksi bagikan agar
   teks yang pernah dibagikan tidak tertinggal di perangkat.
+- **Perbaikan tata letak tabel Dokumen (v1.8.83).** Kolom Aksi diperlebar dan tombol aksi
+  desktop diperkecil agar tidak lagi menutupi ujung kolom Kegiatan pada layar desktop.
 
 ---
 
