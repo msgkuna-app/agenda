@@ -4,7 +4,7 @@
 > Firestore / Google Cloud Console, serta langkah-langkah bila kepemilikan aplikasi
 > dialihkan ke pemilik (akun Google) lain.
 >
-> Diperbarui: 2026-12-01 — versi aplikasi **v1.8.81** (sintaks terverifikasi, sudah di-commit `8fd8c01`, di-deploy 2026-12-01, dan uji browser produksi berhasil)
+> Diperbarui: 2026-12-01 — versi aplikasi **v1.8.82** (pemakaian resmi dicabut; sintaks terverifikasi, sudah di-commit `91253d2`, di-deploy 2026-12-01, dan uji browser produksi berhasil)
 
 ---
 
@@ -64,7 +64,6 @@ C:\agenda-arsip\
         authService.js       Firebase Auth + token GIS Drive (scope drive.file)
         driveService.js      seluruh Google Drive API v3 (folder, unggah, thumbnail, sampah)
         sheetsService.js     Google Sheets API v4 (pembuatan laporan)
-        monitoringService.js Cloud Monitoring API v3 (pemakaian Firestore; dorman di paket Spark)
       shared\toast.js       notifikasi toast
       modules\
         dashboard\          state | view | controller | index
@@ -351,16 +350,10 @@ salin indeks itu ke berkas ini agar ikut ter-deploy.
 | Hapus dokumen | 20.000 / hari |
 | Transfer keluar | 10 GiB / bulan |
 
-Angka pemakaian resmi **tidak** dapat dibaca dari aplikasi: Google Cloud Monitoring API
-mewajibkan proyek berpenagihan aktif, sehingga pada paket Spark selalu ditolak (403 *"This API
-method requires billing to be enabled"*). Lihat pemakaian resmi di
-**Firebase Console → Firestore → Usage**:
-`https://console.firebase.google.com/project/msgkuna-app-85dfb/firestore/usage`
-
 Sejak v1.8.79 aplikasi menghitung **perkiraan** operasi Firestore yang dijalankannya sendiri
-(baca/tulis/hapus) di perangkat. Angka ini hanya peringatan dini: baca dari cache tidak
-dihitung, kegagalan tulis yang sudah tercatat tidak dikoreksi, dan angka resmi tetap berasal
-dari Firebase Console/Cloud Monitoring.
+(baca/tulis/hapus) di perangkat. Ini satu-satunya tampilan pemakaian di aplikasi dan **bukan
+angka resmi Firebase**: baca dari cache tidak dihitung, kegagalan tulis yang sudah tercatat
+tidak dikoreksi, dan angka resmi tetap harus diperiksa di Firebase Console.
 
 Kuota harian dihitung mengikuti zona waktu Pasifik, bukan tengah malam WIB.
 
@@ -498,7 +491,6 @@ Proyek Cloud yang dipakai sama dengan proyek Firebase: `msgkuna-app-85dfb`
 | Google Sheets API | pembuatan laporan | ya (hanya saat membuat laporan) |
 | Identity Toolkit / Firebase Auth | login (aktif otomatis oleh Firebase) | ya |
 | Cloud Firestore API | database (aktif otomatis) | ya |
-| Cloud Monitoring API | **tidak dipakai** — sudah dicabut dari aplikasi | tidak |
 
 Google Docs tidak butuh API terpisah: dokumen dibuat lewat Drive API dengan
 `mimeType = application/vnd.google-apps.document`.
@@ -593,7 +585,7 @@ Token akses Google **tidak pernah** disimpan ke Firestore maupun localStorage pe
 | Berkas | Isi yang perlu diubah |
 |---|---|
 | `public/js/config/firebase.js` | `firebaseConfig.*`, `GOOGLE_CLIENT_ID` |
-| `public/js/config/constants.js` | `AUTHORIZED_EMAIL`, `URL_PEMAKAIAN_FIRESTORE_CONSOLE` |
+| `public/js/config/constants.js` | `AUTHORIZED_EMAIL` |
 | `firestore.rules` | email pada `isOwner()`, nilai `pemilikUid()` |
 | `.firebaserc` | `projects.default`, `projects`/`targets` (project ID & site hosting) |
 | `firebase.json` | `hosting.target` (bila nama target berubah), CSP bila domain baru |
@@ -760,8 +752,7 @@ berkas Drive harus diunggah ulang / disalin.
 5. Unggah berkas konfigurasi:
    - `firebase target:apply hosting utama <nama-site>` lalu sesuaikan `.firebaserc`.
    - `public/js/config/firebase.js` → `firebaseConfig` + `GOOGLE_CLIENT_ID` baru.
-   - `public/js/config/constants.js` → `AUTHORIZED_EMAIL` + `URL_PEMAKAIAN_FIRESTORE_CONSOLE`
-     (ganti project ID di URL-nya).
+   - `public/js/config/constants.js` → `AUTHORIZED_EMAIL`.
 6. `firestore.rules` → email & UID pemilik baru; deploy aturan.
 7. `firebase deploy` (hosting + rules + indexes).
 8. Impor data: Pengaturan → *Impor JSON* dari berkas ekspor langkah 9.1-0.
