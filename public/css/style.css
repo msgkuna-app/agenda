@@ -3055,7 +3055,7 @@ html[data-drawer="open"] .app-sidebar {
     grid-template-columns: minmax(14rem, 2.2fr) minmax(7.25rem, 1fr) minmax(
         5.75rem,
         0.75fr
-      ) minmax(4.75rem, 0.6fr) minmax(7rem, 0.85fr) minmax(7.5rem, 1fr) 8.5rem;
+      ) minmax(4.75rem, 0.6fr) minmax(7rem, 0.85fr) minmax(7.5rem, 1fr) 10rem;
     align-items: center;
     gap: var(--space-3);
   }
@@ -3097,6 +3097,10 @@ html[data-drawer="open"] .app-sidebar {
     justify-content: flex-end;
     gap: var(--space-1);
     width: 100%;
+  }
+  .doc-desktop-actions .icon-btn {
+    min-width: 2.25rem;
+    min-height: 2.25rem;
   }
 }
 
