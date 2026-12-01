@@ -299,6 +299,8 @@ export function bukaModalFormKegiatan(kegiatanEdit = null, tanggalAwal = null) {
     if (catatanInput) catatanInput.value = "";
   }
 
+  renderSaranLokasi(lokasiInput instanceof HTMLInputElement ? lokasiInput.value : "");
+
   if (tanggalInput) {
     perbaruiPetunjukHariLiburForm(tanggalInput.value);
   }
@@ -351,6 +353,7 @@ export function bukaModalDuplikatKegiatan(kegiatanId) {
   isiNilai("kegiatan-mulai-input", asal.waktuMulai || "");
   isiNilai("kegiatan-selesai-input", asal.waktuSelesai || "");
   isiNilai("kegiatan-lokasi-input", asal.lokasi || "");
+  renderSaranLokasi(asal.lokasi || "");
   isiNilai("kegiatan-catatan-input", asal.catatan || "");
 
   const infoKat = manajerKategoriKegiatan.cariInfoKategori(asal.kategoriId);
@@ -438,6 +441,59 @@ function tutupDialogHapusKegiatan(kembalikanFokus = true) {
 }
 
 // --- Formulir -----------------------------------------------------------------
+
+const MAKS_SARAN_LOKASI = 4;
+
+/**
+ * Menyusun lokasi yang paling sering dipakai dari kegiatan yang sudah dimuat.
+ * Lokasi yang sedang terisi dilewati agar daftar tidak mengulang isi kolom.
+ * Urutan: frekuensi terbanyak, lalu abjad; hasil dibatasi MAKS_SARAN_LOKASI.
+ * @param {Array<{lokasi?: string}>} daftarKegiatan
+ * @param {string} [nilaiSaatIni]
+ * @returns {string[]}
+ */
+function susunSaranLokasi(daftarKegiatan, nilaiSaatIni = "") {
+  const nilai = String(nilaiSaatIni || "").trim().toLowerCase();
+  const hitung = new Map();
+
+  for (const item of daftarKegiatan || []) {
+    const lokasi = String(item && item.lokasi ? item.lokasi : "").trim();
+    if (!lokasi) continue;
+    if (nilai && lokasi.toLowerCase() === nilai) continue;
+    hitung.set(lokasi, (hitung.get(lokasi) || 0) + 1);
+  }
+
+  return [...hitung.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "id"))
+    .slice(0, MAKS_SARAN_LOKASI)
+    .map(([lokasi]) => lokasi);
+}
+
+/**
+ * Merender tombol saran lokasi di bawah isian Lokasi. Wadah disembunyikan
+ * bila tidak ada saran, mis. saat daftar kegiatan belum dimuat.
+ * @param {string} [nilaiSaatIni] isi kolom Lokasi saat modal dibuka
+ */
+function renderSaranLokasi(nilaiSaatIni = "") {
+  const wadah = document.getElementById("kegiatan-lokasi-saran");
+  const daftar = document.getElementById("kegiatan-lokasi-saran-daftar");
+  if (!wadah || !daftar) return;
+
+  const saran = susunSaranLokasi(getDaftarKegiatan(), nilaiSaatIni);
+  if (saran.length === 0) {
+    daftar.innerHTML = "";
+    wadah.hidden = true;
+    return;
+  }
+
+  daftar.innerHTML = saran
+    .map(
+      (lokasi) =>
+        `<button type="button" class="lokasi-saran-tombol" data-action="pakai-saran-lokasi" data-lokasi="${escapeHtml(lokasi)}" title="Isi lokasi dengan ${escapeHtml(lokasi)}"><span class="lokasi-saran-teks">${escapeHtml(lokasi)}</span></button>`
+    )
+    .join("");
+  wadah.hidden = false;
+}
 
 function ambilDanValidasiDataForm() {
   const judul = String(document.getElementById("kegiatan-judul-input")?.value || "").trim();
@@ -823,6 +879,22 @@ export function initHalamanKegiatan() {
   if (formModal) {
     formModal.addEventListener("click", (e) => {
       if (e.target === formModal) tutupModalFormKegiatan(true);
+    });
+  }
+
+  const lokasiSaranDaftar = document.getElementById("kegiatan-lokasi-saran-daftar");
+  if (lokasiSaranDaftar) {
+    lokasiSaranDaftar.addEventListener("click", (e) => {
+      const tombol = e.target instanceof Element ? e.target.closest("button[data-action='pakai-saran-lokasi']") : null;
+      if (!tombol) return;
+      const input = document.getElementById("kegiatan-lokasi-input");
+      if (!(input instanceof HTMLInputElement)) return;
+      const lokasi = tombol.getAttribute("data-lokasi") || "";
+      input.value = lokasi;
+      input.focus();
+      try {
+        input.setSelectionRange(lokasi.length, lokasi.length);
+      } catch (_e) {}
     });
   }
 

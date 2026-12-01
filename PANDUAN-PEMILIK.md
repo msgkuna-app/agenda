@@ -4,7 +4,7 @@
 > Firestore / Google Cloud Console, serta langkah-langkah bila kepemilikan aplikasi
 > dialihkan ke pemilik (akun Google) lain.
 >
-> Diperbarui: 2026-12-01 — versi aplikasi **v1.8.77**
+> Diperbarui: 2026-12-01 — versi aplikasi **v1.8.78**
 
 ---
 
@@ -114,7 +114,7 @@ Aturan yang wajib dipatuhi saat mengubah kode:
 | ID section | Label | Isi |
 |---|---|---|
 | `dashboard` | Dashboard | ringkasan hari ini, jadwal mendatang, pintasan |
-| `kegiatan` | Kegiatan | daftar kegiatan, foto & dokumen terkait, filter status/kategori; sejak v1.8.69 kegiatan berturutan tampil sebagai satu kartu per hari, dengan lampiran dan notulensi mengikuti hari kartu itu; sejak v1.8.70 kartunya dikelompokkan per tanggal seperti Daftar Agenda di halaman Jadwal; sejak v1.8.72 ada tombol **Duplikat** untuk membuat kegiatan baru berisi salinan isian; sejak v1.8.73 unggah foto dari kartu hari ke-N tercatat pada hari itu (sebelumnya selalu jatuh ke hari pertama); sejak v1.8.75 status kegiatan **berubah sendiri mengikuti jadwal** — Rencana → Berjalan saat tanggal + jam mulai tercapai, Berjalan → Selesai saat tanggal selesai + jam selesai terlewati (Rencana yang jadwalnya sudah lewat langsung menjadi Selesai), dan aplikasi menampilkan **satu pesan** untuk semua perubahan pada pemeriksaan itu; status hanya bergerak maju sehingga "Selesai" yang dipilih manual tidak diturunkan; sejak v1.8.76 panel filter punya pemilih **Arsip Tahun** (10 tahun terakhir) untuk membuka kegiatan tahun-tahun lampau — dimuat sekali baca, tampil di bawah bilah "Arsip tahun N" dengan tombol Kembali ke tampilan aktif, dan tombol "Muat lebih banyak" disembunyikan selama mode arsip; sejak v1.8.77 status **Dibatalkan** tersedia di formulir, filter, dan badge (kartu tampil redup dengan judul bergaris coret), status otomatis tidak pernah mengubahnya, dan teks **lokasi** pada kartu menjadi tautan Google Maps |
+| `kegiatan` | Kegiatan | daftar kegiatan, foto & dokumen terkait, filter status/kategori; sejak v1.8.69 kegiatan berturutan tampil sebagai satu kartu per hari, dengan lampiran dan notulensi mengikuti hari kartu itu; sejak v1.8.70 kartunya dikelompokkan per tanggal seperti Daftar Agenda di halaman Jadwal; sejak v1.8.72 ada tombol **Duplikat** untuk membuat kegiatan baru berisi salinan isian; sejak v1.8.73 unggah foto dari kartu hari ke-N tercatat pada hari itu (sebelumnya selalu jatuh ke hari pertama); sejak v1.8.75 status kegiatan **berubah sendiri mengikuti jadwal** — Rencana → Berjalan saat tanggal + jam mulai tercapai, Berjalan → Selesai saat tanggal selesai + jam selesai terlewati (Rencana yang jadwalnya sudah lewat langsung menjadi Selesai), dan aplikasi menampilkan **satu pesan** untuk semua perubahan pada pemeriksaan itu; status hanya bergerak maju sehingga "Selesai" yang dipilih manual tidak diturunkan; sejak v1.8.76 panel filter punya pemilih **Arsip Tahun** (10 tahun terakhir) untuk membuka kegiatan tahun-tahun lampau — dimuat sekali baca, tampil di bawah bilah "Arsip tahun N" dengan tombol Kembali ke tampilan aktif, dan tombol "Muat lebih banyak" disembunyikan selama mode arsip; sejak v1.8.77 status **Dibatalkan** tersedia di formulir, filter, dan badge (kartu tampil redup dengan judul bergaris coret), status otomatis tidak pernah mengubahnya, dan teks **lokasi** pada kartu menjadi tautan Google Maps; sejak v1.8.78 form Tambah/Ubah Kegiatan menampilkan tombol **Sering dipakai** di bawah kolom Lokasi berisi alamat dari kegiatan yang sudah dimuat, dan sekali klik mengisi kolom — tautan peta tetap memakai alamat lengkap |
 | `jadwal` | Jadwal | kalender bulanan + agenda; sejak v1.8.65 juga menampilkan foto kegiatan dan menyaring lampiran sesuai hari yang dibuka; sejak v1.8.66 kartunya memuat informasi & tombol yang sama dengan halaman Kegiatan (catatan terkait, Rincian, Buat notulensi, Ubah, Hapus); sejak v1.8.67 notulensi yang dibuat dari kartu bertanggal hari kartu itu; sejak v1.8.68 Daftar Agenda 30 hari menampilkan kegiatan berturutan pada **setiap** harinya, bukan hanya hari pertama; sejak v1.8.72 juga ada tombol **Duplikat**; sejak v1.8.77 lokasi pada kartu dan pada dialog Rincian menjadi tautan Google Maps, dan kegiatan berstatus **Dibatalkan** ditandai garis coret |
 | `dokumen` | Dokumen | arsip dokumen Google Drive + kategori/folder; sejak v1.8.77 setiap dokumen ber-`driveFileId` dapat **dipratinjau di dalam aplikasi** (tombol ikon mata atau menu ⋮ → Pratinjau) lewat iframe `drive.google.com/.../preview`, dengan tombol "Buka di Drive" bila perlu |
 | `catatan` | Catatan | catatan singkat + catatan Google Docs |
@@ -189,7 +189,7 @@ diikuti perubahan pada berkas aturan tersebut.
 | `status` | string | wajib, salah satu: `Rencana`, `Berjalan`, `Selesai`, `Dibatalkan`; sejak v1.8.75 disesuaikan otomatis dengan jadwal (tanggal + jam, hanya bergerak maju); `Dibatalkan` (sejak v1.8.77) adalah status akhir pilihan pengguna dan **tidak pernah** diubah oleh penyesuaian otomatis. Menambah nilai status **wajib** diikuti deploy ulang `firestore.rules`, karena kedua validator (`validKegiatan`, `validKegiatanUbah`) memeriksa daftar nilai ini |
 | `catatan` | string | opsional, ≤ 5.000 |
 | `waktuMulai`, `waktuSelesai` | string | opsional, ≤ 10 (`HH:MM`) |
-| `lokasi` | string | opsional, ≤ 140 |
+| `lokasi` | string | opsional, ≤ 140; sejak v1.8.78 dapat diisi dari tombol saran riwayat di form, tetapi yang disimpan tetap alamat lengkap |
 | `kategoriId` | string | opsional, ≤ 100 |
 | `createdAt`, `updatedAt` | string | opsional, ≤ 50 (ISO) |
 | `dihapusAt` | string/null | penanda hapus lunak (≤ 50) |
@@ -685,6 +685,10 @@ Setelah itu **pemilik lama sebaiknya mencabut perannya sendiri** agar benar-bena
       berkas di Drive menjadi lebih kecil dari aslinya.
 - [ ] Tautan lokasi: teks lokasi pada kartu Kegiatan/Jadwal dan pada dialog Rincian membuka
       Google Maps di tab baru untuk lokasi yang sama.
+- [ ] Saran lokasi: setelah beberapa kegiatan memakai alamat kantor, form Tambah/Ubah Kegiatan
+      menampilkan tombol **Sering dipakai** di bawah kolom Lokasi; satu klik mengisi kolom
+      dengan alamat lengkap dan tautan peta membuka alamat itu. Saran tidak muncul bila belum
+      ada kegiatan berlokasi atau bila kolom sudah berisi lokasi tersebut.
 - [ ] Status **Dibatalkan**: dapat dipilih saat membuat/mengubah kegiatan, muncul di filter,
       badge-nya bercoret, dan status otomatis tidak mengubahnya (tunggu pemeriksaan status).
       **Prasyarat:** `firestore.rules` sudah di-deploy; tanpa itu penyimpanan ditolak.
