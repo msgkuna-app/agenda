@@ -16,6 +16,7 @@
  */
 import { BATAS_OPERASI_BATCH } from "../config/constants.js";
 import { getFirestoreDb } from "./firestoreService.js";
+import { catatPemakaianLokal } from "./pemakaianLokalFirestore.js";
 import {
   collection,
   doc,
@@ -106,12 +107,27 @@ function susunMeta(snapshot, items) {
  */
 export function langgananKoleksi(namaKoleksi, opsi = {}, peristiwa = {}) {
   const q = bangunKueri(namaKoleksi, opsi);
+  let sudahSnapshotServer = false;
   return onSnapshot(
     q,
     (snapshot) => {
       const items = snapshot.docs.map(jadikanItem);
+      const meta = susunMeta(snapshot, items);
+      // Baca dari cache lokal tidak menambah kuota Firestore. Snapshot server
+      // pertama membaca seluruh dokumen pada kueri, termasuk bila snapshot
+      // cache sudah identik sehingga docChanges() kosong. Setelah itu, hanya
+      // dokumen baru/berubah yang dihitung dan dokumen yang dihapus dilewati.
+      if (!meta.dariCache) {
+        const jumlahBaca = sudahSnapshotServer
+          ? snapshot
+              .docChanges()
+              .filter((perubahan) => perubahan.type !== "removed").length
+          : Math.max(1, snapshot.size);
+        sudahSnapshotServer = true;
+        if (jumlahBaca > 0) catatPemakaianLokal("baca", jumlahBaca);
+      }
       if (typeof peristiwa.onData === "function") {
-        peristiwa.onData(items, susunMeta(snapshot, items));
+        peristiwa.onData(items, meta);
       }
     },
     (err) => {
@@ -127,7 +143,9 @@ export function langgananKoleksi(namaKoleksi, opsi = {}, peristiwa = {}) {
 export async function ambilDaftar(namaKoleksi, opsi = {}) {
   const snapshot = await getDocs(bangunKueri(namaKoleksi, opsi));
   const items = snapshot.docs.map(jadikanItem);
-  return { items, meta: susunMeta(snapshot, items) };
+  const meta = susunMeta(snapshot, items);
+  if (!meta.dariCache) catatPemakaianLokal("baca", Math.max(1, meta.jumlah));
+  return { items, meta };
 }
 
 /**
@@ -138,6 +156,7 @@ export async function ambilSatu(namaKoleksi, id) {
   if (!targetId) return null;
   const db = getFirestoreDb();
   const docSnap = await getDoc(doc(db, namaKoleksi, targetId));
+  if (!docSnap.metadata?.fromCache) catatPemakaianLokal("baca", 1);
   return docSnap.exists() ? jadikanItem(docSnap) : null;
 }
 
@@ -145,6 +164,7 @@ export async function ambilSatu(namaKoleksi, id) {
 export async function tambahItem(namaKoleksi, data) {
   const db = getFirestoreDb();
   const ref = await addDoc(collection(db, namaKoleksi), data || {});
+  catatPemakaianLokal("tulis", 1);
   return ref.id;
 }
 
@@ -155,6 +175,7 @@ export async function simpanItem(namaKoleksi, id, data, opsi = {}) {
   const db = getFirestoreDb();
   const gabung = opsi.merge !== false;
   await setDoc(doc(db, namaKoleksi, targetId), data || {}, { merge: gabung });
+  catatPemakaianLokal("tulis", 1);
   return targetId;
 }
 
@@ -164,6 +185,7 @@ export async function perbaruiItem(namaKoleksi, id, patch) {
   if (!targetId) throw new Error("ID dokumen tidak valid.");
   const db = getFirestoreDb();
   await updateDoc(doc(db, namaKoleksi, targetId), patch || {});
+  catatPemakaianLokal("tulis", 1);
   return targetId;
 }
 
@@ -173,6 +195,7 @@ export async function hapusItem(namaKoleksi, id) {
   if (!targetId) throw new Error("ID dokumen tidak valid.");
   const db = getFirestoreDb();
   await deleteDoc(doc(db, namaKoleksi, targetId));
+  catatPemakaianLokal("hapus", 1);
   return targetId;
 }
 
@@ -185,6 +208,8 @@ export async function hapusItem(namaKoleksi, id) {
 export async function hitungItem(namaKoleksi, filter = []) {
   const q = bangunKueri(namaKoleksi, { filter });
   const agregat = await getCountFromServer(q);
+  // Agregasi dihitung sebagai satu operasi baca perkiraan (bukan per dokumen).
+  catatPemakaianLokal("baca", 1);
   return agregat.data().count;
 }
 
@@ -209,6 +234,10 @@ export async function jalankanBatch(operasi) {
       else batch.set(ref, op.data || {}, { merge: op.merge !== false });
     });
     await batch.commit();
+    const jumlahHapus = potongan.filter((op) => op.jenis === "hapus").length;
+    const jumlahTulis = potongan.length - jumlahHapus;
+    if (jumlahTulis > 0) catatPemakaianLokal("tulis", jumlahTulis);
+    if (jumlahHapus > 0) catatPemakaianLokal("hapus", jumlahHapus);
   }
   return daftar.length;
 }

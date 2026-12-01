@@ -152,7 +152,7 @@ export function bukaModalCatatanSingkat(catatanEdit = null, opsiAwal = {}) {
     if (tanggalInput) tanggalInput.value = tglAwal;
     if (kategoriInput) kategoriInput.value = "";
     if (isiField) isiField.hidden = false;
-    if (isiInput) isiInput.value = "";
+    if (isiInput) isiInput.value = String(opsiAwal?.isi || "");
     if (tagInput) tagInput.value = "";
     if (kegSelect instanceof HTMLSelectElement) kegSelect.value = cariKegiatanId(kegAwal) ? kegAwal : "";
     if (pinInput instanceof HTMLInputElement) pinInput.checked = false;

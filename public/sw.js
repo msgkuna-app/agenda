@@ -1,5 +1,11 @@
 // Versi ini harus sama dengan VERSI_CADANGAN_SW di js/config/constants.js
-const VERSION = "agenda-arsip-v1.8.78";
+const VERSION = "agenda-arsip-v1.8.81";
+
+// Nama cache dan path titipan share target juga ditulis di
+// js/config/constants.js (SW klasik tidak dapat mengimpor konstanta modul).
+const CACHE_SHARE_TARGET = "agenda-arsip-share-target";
+const PATH_CACHE_SHARE_TARGET = "/__share-target-payload__";
+const AKSI_SHARE_TARGET = "/?aksi=catatan-baru-share";
 
 const APP_SHELL = [
   "/",
@@ -12,9 +18,13 @@ const APP_SHELL = [
   "/js/main.js",
   "/js/services/firestoreService.js",
   "/js/services/firestoreRepository.js",
+  "/js/services/pemakaianLokalFirestore.js",
   "/js/config/constants.js",
   "/js/config/firebase.js",
   "/js/pencarian-global.js",
+  "/js/bantuan-pintasan.js",
+  "/js/lencana-aplikasi.js",
+  "/js/share-target.js",
   "/js/pwa.js",
   "/js/keluar-otomatis.js",
   "/js/services/authService.js",
@@ -54,6 +64,7 @@ const APP_SHELL = [
   "/js/modules/pengaturan/libur.js",
   "/js/modules/pengaturan/cadangan.js",
   "/js/modules/pengaturan/state.js",
+  "/js/modules/pengaturan/pemeriksa-kesehatan.js",
   "/js/modules/pengaturan/view.js",
   "/js/modules/pengaturan/controller.js",
   "/js/modules/pengaturan/index.js",
@@ -139,7 +150,7 @@ self.addEventListener("activate", (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key !== VERSION)
+            .filter((key) => key !== VERSION && key !== CACHE_SHARE_TARGET)
             .map((oldKey) => caches.delete(oldKey)),
         ),
       )
@@ -153,8 +164,64 @@ self.addEventListener("message", (event) => {
   }
 });
 
+// Menitipkan isi bagikan dari aplikasi lain ke Cache API. Data ini hanya
+// dibaca sekali oleh js/share-target.js lalu dihapus. Batas panjang menjaga
+// cache tetap kecil meskipun aplikasi sumber mengirim teks sangat panjang.
+async function simpanPayloadShareTarget(request) {
+  try {
+    const cache = await caches.open(CACHE_SHARE_TARGET);
+    const kunci = new Request(
+      new URL(PATH_CACHE_SHARE_TARGET, self.location.origin).href,
+    );
+    // Buang titipan lama lebih dulu. Bila form baru gagal dibaca, form catatan
+    // harus terbuka kosong, bukan memakai isi bagikan sebelumnya.
+    await cache.delete(kunci);
+
+    const data = await request.formData();
+    const payload = {
+      title: String(data.get("title") || "").slice(0, 160),
+      text: String(data.get("text") || "").slice(0, 100000),
+      url: String(data.get("url") || "").slice(0, 2000),
+    };
+    await cache.put(
+      kunci,
+      new Response(JSON.stringify(payload), {
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+  } catch (_err) {
+    // Form tidak terbaca: tetap lanjutkan pengalihan ke form catatan kosong.
+  }
+}
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
+
+  // Web Share Target (v1.8.81): POST multipart ke /share-target. Tangani
+  // sebelum aturan metode GET di bawah agar permintaan tidak diabaikan.
+  if (request.method === "POST") {
+    let urlPost;
+    try {
+      urlPost = new URL(request.url);
+    } catch (_err) {
+      return;
+    }
+    if (
+      urlPost.origin === self.location.origin &&
+      urlPost.pathname === "/share-target"
+    ) {
+      event.respondWith(
+        (async () => {
+          await simpanPayloadShareTarget(request);
+          return Response.redirect(
+            new URL(AKSI_SHARE_TARGET, self.location.origin).href,
+            303,
+          );
+        })(),
+      );
+    }
+    return;
+  }
 
   if (request.method !== "GET") {
     return;

@@ -36,6 +36,11 @@ import {
   pangkasCadanganLamaDrive,
 } from "../../services/driveService.js";
 import { ambilPemakaianFirestore, formatPesanGalatMonitoring } from "../../services/monitoringService.js";
+import {
+  ambilPemakaianLokal,
+  langgananPemakaianLokal,
+} from "../../services/pemakaianLokalFirestore.js";
+import { periksaKesehatanData, lepasKaitanKegiatan } from "./pemeriksa-kesehatan.js";
 import { hariIni, parseTanggal } from "../../util-tanggal.js";
 import { tampilkanToast } from "../../shared/toast.js";
 import { periksaPembaruan } from "../../pwa.js";
@@ -83,6 +88,11 @@ import {
   bacaVersiDariSwJs,
   tampilkanKapasitasDrive,
   tampilkanPemakaianFirestore,
+  tampilkanPemakaianLokal,
+  setStatusKesehatan,
+  setTombolPeriksaKesehatan,
+  tampilkanHasilKesehatan,
+  resetHasilKesehatan,
   renderDaftarHariLiburPengaturan,
   setTahunLiburAktif,
   tahunLiburAktif,
@@ -112,6 +122,13 @@ let sedangMemuatKapasitasDrive = false;
 let kapasitasDriveSudahDimuat = false;
 let sedangMemuatPemakaianFirestore = false;
 let percobaanSenyapPemakaianDilakukan = false;
+let langgananPemakaianLokalTerpasang = false;
+// Pemeriksa kesehatan data (v1.8.79)
+let sedangMemeriksaKesehatan = false;
+let sedangMemperbaikiKesehatan = false;
+let hasilKesehatanTerakhir = null;
+// Naik setiap pemeriksaan baru atau saat keluar; mencegah hasil lama menimpa UI baru.
+let generasiKesehatan = 0;
 // Cadangan ke Google Drive (v1.8.76)
 let sedangMencadangkanDrive = false;
 let sedangMemuatDaftarCadanganDrive = false;
@@ -236,6 +253,104 @@ export function muatPemakaianFirestoreSekali(opsi = {}) {
     tampilkanToast: interaktif,
     senyap: apakahIzinMonitoringPernahDiberikan(),
   });
+}
+
+// ============================================================================
+// Perkiraan pemakaian lokal & kesehatan data (v1.8.79)
+// ============================================================================
+
+/** Menampilkan penghitung lokal dan memasang pendengar sekali per sesi halaman. */
+function pasangLanggananPemakaianLokal() {
+  tampilkanPemakaianLokal(ambilPemakaianLokal());
+  if (langgananPemakaianLokalTerpasang) return;
+  langgananPemakaianLokal((data) => tampilkanPemakaianLokal(data));
+  langgananPemakaianLokalTerpasang = true;
+}
+
+/** Menjalankan pemeriksaan kesehatan data dan menampilkan hasilnya. */
+async function jalankanPemeriksaanKesehatan() {
+  if (sedangMemeriksaKesehatan || sedangMemperbaikiKesehatan) return;
+  // Tombol pemeriksaan berada di dalam <summary>; buka kartu agar status dan
+  // hasil pemeriksaan langsung terlihat setelah tombol ditekan.
+  const kartuKesehatan = document
+    .getElementById("btn-settings-health-check")
+    ?.closest("details");
+  if (kartuKesehatan) kartuKesehatan.open = true;
+  // Buang hasil lama agar daftar temuan yang tampil selalu berasal dari
+  // pemeriksaan terakhir, termasuk bila pemeriksaan baru gagal.
+  hasilKesehatanTerakhir = null;
+  resetHasilKesehatan();
+  const generasi = ++generasiKesehatan;
+  sedangMemeriksaKesehatan = true;
+  setTombolPeriksaKesehatan(true);
+  setStatusKesehatan("Memeriksa data yang sudah dimuat...", "info");
+
+  try {
+    const hasil = await periksaKesehatanData();
+    if (generasi !== generasiKesehatan) return;
+    hasilKesehatanTerakhir = hasil;
+    tampilkanHasilKesehatan(hasil);
+    if (hasil.findings.length === 0) {
+      setStatusKesehatan("Pemeriksaan selesai: tidak ditemukan masalah.", "success");
+    } else {
+      setStatusKesehatan(
+        `Pemeriksaan selesai: ${hasil.findings.length} temuan. Tinjau daftar di bawah.`,
+        "danger"
+      );
+    }
+  } catch (err) {
+    if (generasi !== generasiKesehatan) return;
+    hasilKesehatanTerakhir = null;
+    setStatusKesehatan(formatPesanGalatFirestore(err), "danger");
+    tampilkanToast("Gagal memeriksa kesehatan data.", "warning");
+  } finally {
+    if (generasi === generasiKesehatan) {
+      sedangMemeriksaKesehatan = false;
+      setTombolPeriksaKesehatan(false);
+    }
+  }
+}
+
+/** Melepas satu kaitan kegiatan yatim setelah konfirmasi pengguna. */
+async function perbaikiTemuanKesehatan(idTemuan) {
+  if (sedangMemeriksaKesehatan || sedangMemperbaikiKesehatan) return;
+  const temuan = hasilKesehatanTerakhir?.findings?.find((item) => item.id === idTemuan);
+  if (!temuan) return;
+  if (
+    !confirm(
+      "Lepas kaitan kegiatan dari data ini? Data tidak dihapus; hanya kolom kegiatan yang dikosongkan."
+    )
+  ) {
+    return;
+  }
+
+  const generasi = generasiKesehatan;
+  sedangMemperbaikiKesehatan = true;
+  setTombolPeriksaKesehatan(true);
+  setStatusKesehatan("Melepas kaitan kegiatan...", "info");
+  try {
+    await lepasKaitanKegiatan(temuan);
+    if (generasi !== generasiKesehatan) return;
+    const findings = (hasilKesehatanTerakhir.findings || []).filter(
+      (item) => item.id !== idTemuan
+    );
+    hasilKesehatanTerakhir = { ...hasilKesehatanTerakhir, findings };
+    tampilkanHasilKesehatan(hasilKesehatanTerakhir);
+    setStatusKesehatan(
+      "Kaitan kegiatan berhasil dilepas. Tekan Periksa Data untuk memeriksa ulang.",
+      "success"
+    );
+    tampilkanToast("Kaitan kegiatan berhasil dilepas.", "success");
+  } catch (err) {
+    if (generasi !== generasiKesehatan) return;
+    setStatusKesehatan(formatPesanGalatFirestore(err), "danger");
+    tampilkanToast("Gagal melepas kaitan kegiatan.", "warning");
+  } finally {
+    if (generasi === generasiKesehatan) {
+      sedangMemperbaikiKesehatan = false;
+      setTombolPeriksaKesehatan(false);
+    }
+  }
 }
 
 // ============================================================================
@@ -1146,6 +1261,7 @@ export function initHalamanPengaturan() {
   muatKapasitasDriveSekali();
   ikatPenyegaranState();
   segarkanTampilanPengaturan();
+  pasangLanggananPemakaianLokal();
 
   if (antarmukaSudahDiikat) return;
   antarmukaSudahDiikat = true;
@@ -1175,6 +1291,11 @@ export function initHalamanPengaturan() {
         muatKapasitasDriveSekali({ paksa: true, tampilkanToast: true });
       } else if (target.closest("#btn-settings-refresh-firestore")) {
         muatPemakaianFirestoreSekali({ tampilkanToast: true });
+      } else if (target.closest("#btn-settings-health-check")) {
+        jalankanPemeriksaanKesehatan();
+      } else if (target.closest("button[data-health-fix]")) {
+        const tombol = target.closest("button[data-health-fix]");
+        perbaikiTemuanKesehatan(tombol.getAttribute("data-health-fix") || "");
       } else if (target.closest("#btn-settings-export-json")) {
         eksporSeluruhDataJson();
       } else if (target.closest("#btn-settings-backup-drive")) {
@@ -1474,6 +1595,15 @@ export function resetHalamanPengaturanSaatKeluar() {
   percobaanSenyapPemakaianDilakukan = false;
   tampilkanKapasitasDrive(null, "Masuk untuk melihat kapasitas Google Drive.");
   tampilkanPemakaianFirestore(null, "");
+  // Kesehatan data (v1.8.79): buang hasil sesi sebelumnya. Naikkan generasi
+  // agar pemeriksaan yang masih berjalan tidak menulis ke UI setelah keluar.
+  generasiKesehatan += 1;
+  hasilKesehatanTerakhir = null;
+  sedangMemeriksaKesehatan = false;
+  sedangMemperbaikiKesehatan = false;
+  setTombolPeriksaKesehatan(false);
+  resetHasilKesehatan();
+  setStatusKesehatan('Tekan "Periksa Data" untuk mulai memeriksa.', "info");
   // Cadangan Drive (v1.8.76): hentikan status proses dan buang cache daftar.
   sedangMencadangkanDrive = false;
   sedangMemuatDaftarCadanganDrive = false;

@@ -10,7 +10,12 @@
  */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js";
 import { getAuth } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js";
-import { getFirestore } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js";
+import {
+  getFirestore,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+} from "https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js";
 
 import { firebaseConfig, GOOGLE_CLIENT_ID, PLACEHOLDER_GOOGLE_CLIENT_ID, isFirebaseConfigured } from "../config/firebase.js";
 export { firebaseConfig, GOOGLE_CLIENT_ID, PLACEHOLDER_GOOGLE_CLIENT_ID, isFirebaseConfigured };
@@ -38,7 +43,18 @@ export function getFirebaseAuth() {
 
 export function getFirestoreDb() {
   if (!firestoreInstance) {
-    firestoreInstance = getFirestore(getFirebaseApp());
+    // v1.8.79: aktifkan cache lokal IndexedDB agar daftar tetap terbaca setelah
+    // muat ulang tanpa sinyal. Bila peramban tidak mendukung cache persisten
+    // (mis. mode privat dengan IndexedDB diblokir), jatuh ke Firestore biasa.
+    try {
+      firestoreInstance = initializeFirestore(getFirebaseApp(), {
+        localCache: persistentLocalCache({
+          tabManager: persistentMultipleTabManager(),
+        }),
+      });
+    } catch (_err) {
+      firestoreInstance = getFirestore(getFirebaseApp());
+    }
   }
   return firestoreInstance;
 }

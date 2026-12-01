@@ -10,6 +10,19 @@ import {
 } from "./config/constants.js";
 import { daftarkanServiceWorker, perbaruiVisibilitasSpandukSw } from "./pwa.js";
 import { mulaiKeluarOtomatis, hentikanKeluarOtomatis } from "./keluar-otomatis.js";
+import {
+  initBantuanPintasan,
+  tutupBantuanPintasan,
+} from "./bantuan-pintasan.js";
+import {
+  bersihkanLencanaAplikasi,
+  perbaruiLencanaAplikasi,
+} from "./lencana-aplikasi.js";
+import {
+  ambilPayloadShareTarget,
+  bersihkanPayloadShareTarget,
+  susunCatatanDariPayload,
+} from "./share-target.js";
 import { isFirebaseConfigured } from "./services/firestoreService.js";
 import {
   AUTHORIZED_EMAIL,
@@ -66,6 +79,7 @@ import {
   sorotCatatanDiHalaman,
   perbaruiStatusJaringanCatatan,
   daftarkanPembukaDetailKegiatanCatatan,
+  bukaModalCatatanSingkat,
 } from "./modules/catatan/index.js";
 import {
   initHalamanLaporan,
@@ -111,7 +125,11 @@ let pemeriksaStatusKegiatanJedaId = null;
 let logoutDialogOpen = false;
 let focusBeforeModal = null;
 let statusOnlineTerakhir = navigator.onLine;
-const DAFTAR_PUTIH_AKSI_PINTASAN = ["tambah-kegiatan", "catatan-baru"];
+const DAFTAR_PUTIH_AKSI_PINTASAN = [
+  "tambah-kegiatan",
+  "catatan-baru",
+  "catatan-baru-share",
+];
 let aksiPintasanTertunda = null;
 let aksiPintasanSudahDijalankan = false;
 
@@ -138,7 +156,7 @@ function bacaAksiPintasanDariUrl() {
   } catch (_err) {}
 }
 
-function jalankanAksiPintasanSetelahLayarTampil() {
+async function jalankanAksiPintasanSetelahLayarTampil() {
   if (aksiPintasanSudahDijalankan || !aksiPintasanTertunda) {
     bersihkanParameterAksiUrl();
     return;
@@ -158,6 +176,16 @@ function jalankanAksiPintasanSetelahLayarTampil() {
         btnTambah.click();
       }
     });
+  } else if (aksi === "catatan-baru-share") {
+    const payload = await ambilPayloadShareTarget();
+    pindahKeBagian("catatan");
+    requestAnimationFrame(() => {
+      if (payload) {
+        bukaModalCatatanSingkat(null, susunCatatanDariPayload(payload));
+      } else {
+        bukaModalCatatanSingkat();
+      }
+    });
   }
 }
 
@@ -173,6 +201,10 @@ export function hentikanSemuaLanggananData() {
   resetHalamanPengaturanSaatKeluar();
   resetPembersihanSampah();
   bersihkanPencarianGlobal();
+  // Dialog bantuan memakai overlay sendiri; tutup juga saat keluar agar tidak
+  // menutupi layar login bila sesi berakhir ketika dialog sedang terbuka.
+  tutupBantuanPintasan(false);
+  bersihkanLencanaAplikasi();
   while (dataUnsubscribers.length > 0) {
     const unsub = dataUnsubscribers.pop();
     if (typeof unsub === "function") {
@@ -527,6 +559,7 @@ function pasangEventListenerAntarmuka() {
     ) {
       periksaStatusTokenDrive();
       perbaruiTanggalHeader();
+      perbaruiLencanaAplikasi();
       renderDashboard();
       renderHalamanJadwal();
       segarkanTampilanPengaturan();
@@ -597,6 +630,13 @@ function initPwaInstallPrompt() {
 
 function mulaiAplikasi() {
   bacaAksiPintasanDariUrl();
+  // Titipan bagikan hanya dipakai untuk aksi share target. Saat aplikasi
+  // dibuka tanpa aksi itu, bersihkan sisa titipan agar teks yang pernah
+  // dibagikan tidak tertinggal di Cache Storage (mis. halaman dimuat ulang
+  // sebelum masuk).
+  if (aksiPintasanTertunda !== "catatan-baru-share") {
+    bersihkanPayloadShareTarget();
+  }
   initTema();
   daftarkanServiceWorker();
   initPwaInstallPrompt();
@@ -642,6 +682,8 @@ function mulaiAplikasi() {
   initHalamanPengaturan();
   initHalamanSampah();
   initHalamanDashboard();
+  initBantuanPintasan();
+  onPerubahanKegiatan(() => perbaruiLencanaAplikasi());
   pasangEventListenerAntarmuka();
   perbaruiTanggalHeader();
   perbaruiIndikatorJaringan(false);
@@ -693,6 +735,7 @@ function mulaiAplikasi() {
         unsubFoto,
       );
       mulaiPemeriksaStatusKegiatan();
+      perbaruiLencanaAplikasi();
       initPencarianGlobal({
         getDaftarKegiatan,
         getDaftarCatatan,

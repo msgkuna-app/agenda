@@ -661,6 +661,28 @@
                 <line x1="21" y1="21" x2="16.65" y2="16.65" />
               </svg>
             </button>
+            <button
+              type="button"
+              id="shortcut-help-btn"
+              class="icon-btn header-help-btn"
+              aria-label="Bantuan pintasan keyboard (?)"
+              title="Pintasan keyboard (?)"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="19"
+                height="19"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="2" y="6" width="20" height="12" rx="2" />
+                <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M6 14h.01M18 14h.01M9 14h6" />
+              </svg>
+            </button>
             <span id="header-date-text" class="header-date"></span>
             <button
               type="button"
@@ -2589,6 +2611,52 @@
             <span class="search-hint-item"><kbd>Esc</kbd> Tutup</span>
           </div>
           <span id="global-search-count-total" class="search-count-total"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dialog Bantuan Pintasan Keyboard (v1.8.80) -->
+    <div
+      id="shortcut-help-modal"
+      class="modal-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="shortcut-help-title"
+      hidden
+    >
+      <div class="modal-dialog modal-dialog-help">
+        <h2 id="shortcut-help-title" class="modal-title">Pintasan Keyboard</h2>
+        <p class="modal-desc">
+          Tombol <kbd>/</kbd> dan <kbd>?</kbd> tidak aktif saat Anda mengetik di kolom isian.
+          Tombol panah dan Enter berlaku di dalam dialog pencarian.
+        </p>
+        <div class="shortcut-help-list">
+          <div class="shortcut-help-row">
+            <span>Buka pencarian global</span>
+            <span class="shortcut-help-keys"><kbd>Ctrl</kbd><kbd>K</kbd> atau <kbd>/</kbd></span>
+          </div>
+          <div class="shortcut-help-row">
+            <span>Pindah antarhasil pencarian</span>
+            <span class="shortcut-help-keys"><kbd>&uarr;</kbd><kbd>&darr;</kbd></span>
+          </div>
+          <div class="shortcut-help-row">
+            <span>Buka hasil yang disorot</span>
+            <span class="shortcut-help-keys"><kbd>Enter</kbd></span>
+          </div>
+          <div class="shortcut-help-row">
+            <span>Tutup dialog atau pencarian</span>
+            <span class="shortcut-help-keys"><kbd>Esc</kbd></span>
+          </div>
+          <div class="shortcut-help-row">
+            <span>Buka bantuan ini</span>
+            <span class="shortcut-help-keys"><kbd>?</kbd></span>
+          </div>
+        </div>
+        <p class="field-hint-text">
+          Pada perangkat Mac, gunakan <kbd>&#8984;</kbd><kbd>K</kbd> untuk pencarian.
+        </p>
+        <div class="modal-actions">
+          <button type="button" id="shortcut-help-done-btn" class="btn-primary">Tutup</button>
         </div>
       </div>
     </div>

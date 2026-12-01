@@ -66,6 +66,17 @@ export const KUNCI_STORAGE_CADANGAN_TERAKHIR = "agenda_arsip_cadangan_terakhir";
 export const KUNCI_STORAGE_CADANGAN_INTERVAL = "agenda_arsip_cadangan_interval";
 export const KUNCI_STORAGE_CADANGAN_TUNDA = "agenda_arsip_cadangan_tunda_sampai";
 export const KUNCI_STORAGE_HARI_LIBUR = "agenda_arsip_hari_libur";
+// Riwayat pencarian global (v1.8.80): maksimal lima kueri terakhir, per perangkat.
+export const KUNCI_STORAGE_RIWAYAT_PENCARIAN = "agenda_arsip_riwayat_pencarian";
+export const MAKS_RIWAYAT_PENCARIAN = 5;
+// Cache API untuk titipan Web Share Target (v1.8.81). Nama cache juga ditulis
+// sebagai literal di sw.js (skrip klasik tidak dapat mengimpor konstanta ini).
+export const NAMA_CACHE_SHARE_TARGET = "agenda-arsip-share-target";
+export const PATH_CACHE_SHARE_TARGET = "/__share-target-payload__";
+// Perkiraan pemakaian Firestore yang dihitung di perangkat (v1.8.79).
+// Harian disimpan di localStorage, sesi berjalan di sessionStorage.
+export const KUNCI_STORAGE_PEMAKAIAN_LOKAL_FIRESTORE = "agenda_arsip_pemakaian_lokal_firestore";
+export const KUNCI_SESSION_PEMAKAIAN_LOKAL_FIRESTORE = "agenda_arsip_pemakaian_lokal_firestore_sesi";
 // Jumlah berkas cadangan JSON yang disimpan di folder Drive "Cadangan".
 // Berkas yang lebih lama dipindahkan ke Sampah Google Drive (bukan dihapus permanen).
 export const MAKS_BERKAS_CADANGAN_DRIVE = 12;
@@ -150,7 +161,7 @@ export const KOLEKSI_HAPUS_LUNAK = Object.freeze([
 ]);
 
 // Versi cadangan bila sw.js tidak terbaca. WAJIB sama dengan VERSION di sw.js (skrip klasik, tidak bisa mengimpor).
-export const VERSI_CADANGAN_SW = "agenda-arsip-v1.8.78";
+export const VERSI_CADANGAN_SW = "agenda-arsip-v1.8.81";
 
 // Batas paket gratis Firestore (Spark). Nilai teks dipakai pada kartu "Kapasitas Layanan"
 // di Pengaturan; nilai angka dipakai untuk menghitung persentase pemakaian.

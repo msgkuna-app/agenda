@@ -406,6 +406,28 @@ export function pastikanKerangkaHalamanPengaturan() {
             <span>Muat pemakaian Firestore</span>
           </button>
 
+          <h5 class="sub-card-title sub-card-title-kecil" style="margin-top: 18px;">Perkiraan pemakaian dari perangkat ini</h5>
+          <dl class="detail-meta-grid">
+            <div class="detail-meta-row">
+              <dt>Dokumen dibaca</dt>
+              <dd id="settings-firestore-local-read">Belum ada data</dd>
+            </div>
+            <div class="detail-meta-row">
+              <dt>Dokumen ditulis</dt>
+              <dd id="settings-firestore-local-write">Belum ada data</dd>
+            </div>
+            <div class="detail-meta-row">
+              <dt>Dokumen dihapus</dt>
+              <dd id="settings-firestore-local-delete">Belum ada data</dd>
+            </div>
+          </dl>
+          <p id="settings-firestore-local-note" class="field-hint-text" role="status" aria-live="polite">
+            Penghitung harian disimpan di perangkat dan direset mengikuti tengah malam zona waktu Pasifik;
+            angka sesi berjalan ditampilkan di samping setiap baris. Angka ini hanya perkiraan untuk
+            peringatan dini, sedangkan angka resmi tetap dari Cloud Monitoring API di atas. Baca dari cache
+            tidak dihitung.
+          </p>
+
           <details class="settings-guide">
             <summary>Tentang sumber data pemakaian Firestore</summary>
             <ol class="settings-guide-steps">
@@ -429,6 +451,36 @@ export function pastikanKerangkaHalamanPengaturan() {
               </li>
             </ol>
           </details>
+        </div>
+      </details>
+
+      <!-- B4d. Pemeriksa Kesehatan Data (v1.8.79) -->
+      <details class="dash-card dash-card-lipat" aria-labelledby="settings-health-heading" style="grid-column: 1 / -1;">
+        <summary class="dash-card-header dash-card-summary">
+          <div class="dash-card-heading-group">
+            <h3 id="settings-health-heading" class="dash-card-title">Kesehatan Data</h3>
+            <span class="dash-card-caption">Periksa kaitan kegiatan, tanggal, kategori, dan judul ganda</span>
+          </div>
+          <div class="dash-card-summary-actions">
+            <button type="button" id="btn-settings-health-check" class="btn-secondary btn-sm-touch">
+              ${IKON_SEGAR}
+              <span>Periksa Data</span>
+            </button>
+            <span class="dash-card-chevron" aria-hidden="true">${IKON_CHEVRON}</span>
+          </div>
+        </summary>
+        <div class="dash-card-body">
+          <p class="field-hint-text">
+            Pemeriksaan memakai data yang sudah dimuat di aplikasi. Kaitan kegiatan yang tidak ditemukan
+            akan diverifikasi ke server; setiap verifikasi memakai satu pembacaan Firestore. Perbaikan
+            melepas kaitan juga memverifikasi ulang data dan induk (dua pembacaan) sebelum menulis.
+          </p>
+          <p id="settings-health-status" class="field-hint-text settings-health-status" role="status" aria-live="polite">
+            Tekan &ldquo;Periksa Data&rdquo; untuk mulai memeriksa.
+          </p>
+          <div id="settings-health-summary" class="settings-health-summary" hidden></div>
+          <div id="settings-health-list" class="settings-health-list" hidden></div>
+          <p id="settings-health-note" class="field-hint-text" hidden></p>
         </div>
       </details>
 
@@ -1143,6 +1195,141 @@ export function tampilkanPemakaianFirestore(data, pesanGalat = "", opsi = {}) {
     data.baca?.waktuPerPeriode,
     "Jumlah dokumen dibaca per jam (sejak reset kuota)"
   );
+}
+
+/**
+ * Menampilkan perkiraan pemakaian Firestore yang dihitung di perangkat.
+ * @param {{ harian?: object, sesi?: object, tanggal?: string } | null} data
+ */
+export function tampilkanPemakaianLokal(data) {
+  const harian = data?.harian || {};
+  const sesi = data?.sesi || {};
+  const baris = (nilaiHarian, nilaiSesi, batas) =>
+    `${formatBarisPemakaian(nilaiHarian, batas)} · sesi ${formatAngkaPemakaian(nilaiSesi)}`;
+
+  const bacaEl = document.getElementById("settings-firestore-local-read");
+  const tulisEl = document.getElementById("settings-firestore-local-write");
+  const hapusEl = document.getElementById("settings-firestore-local-delete");
+  const noteEl = document.getElementById("settings-firestore-local-note");
+
+  if (bacaEl) bacaEl.textContent = baris(harian.baca, sesi.baca, KUOTA_FIRESTORE_SPARK_ANGKA.bacaPerHari);
+  if (tulisEl) tulisEl.textContent = baris(harian.tulis, sesi.tulis, KUOTA_FIRESTORE_SPARK_ANGKA.tulisPerHari);
+  if (hapusEl) hapusEl.textContent = baris(harian.hapus, sesi.hapus, KUOTA_FIRESTORE_SPARK_ANGKA.hapusPerHari);
+  if (noteEl) {
+    noteEl.textContent =
+      `Tanggal kuota Pasifik: ${data?.tanggal || "-"}. Penghitung harian disimpan di perangkat; ` +
+      "angka sesi berjalan ditampilkan di samping setiap baris. Baca dari cache tidak dihitung; " +
+      "angka resmi tetap dari Cloud Monitoring API.";
+  }
+}
+
+/** Menampilkan status pemeriksaan kesehatan data. */
+export function setStatusKesehatan(pesan, tipe = "info") {
+  const el = document.getElementById("settings-health-status");
+  if (!el) return;
+  const bersih = String(pesan || "").trim();
+  el.textContent = bersih;
+  el.hidden = !bersih;
+  el.className = "field-hint-text settings-health-status";
+  if (tipe === "danger") el.classList.add("settings-health-status-danger");
+  else if (tipe === "success") el.classList.add("settings-health-status-success");
+}
+
+/** Menonaktifkan tombol pemeriksaan saat proses berjalan. */
+export function setTombolPeriksaKesehatan(sibuk) {
+  const btn = document.getElementById("btn-settings-health-check");
+  if (!(btn instanceof HTMLButtonElement)) return;
+  btn.disabled = Boolean(sibuk);
+  if (sibuk) btn.setAttribute("data-busy", "true");
+  else btn.removeAttribute("data-busy");
+}
+
+const LABEL_JENIS_KESEHATAN = Object.freeze({
+  kegiatan: "Kegiatan",
+  catatan: "Catatan",
+  dokumen: "Dokumen",
+  foto: "Foto",
+});
+
+/**
+ * Menampilkan hasil pemeriksaan kesehatan data di kartu Pengaturan.
+ * @param {{ findings?: Array<object>, ringkasan?: object, catatan?: string[] } | null} hasil
+ */
+export function tampilkanHasilKesehatan(hasil) {
+  const summaryEl = document.getElementById("settings-health-summary");
+  const listEl = document.getElementById("settings-health-list");
+  const noteEl = document.getElementById("settings-health-note");
+  if (!summaryEl || !listEl || !noteEl) return;
+
+  const findings = Array.isArray(hasil?.findings) ? hasil.findings : [];
+  const ringkasan = hasil?.ringkasan || {};
+  const hitungJenis = { kegiatan: 0, catatan: 0, dokumen: 0, foto: 0 };
+  findings.forEach((f) => {
+    if (Object.prototype.hasOwnProperty.call(hitungJenis, f.jenis)) hitungJenis[f.jenis] += 1;
+  });
+
+  summaryEl.hidden = false;
+  const diperiksa =
+    `Diperiksa ${formatAngkaPemakaian(ringkasan.kegiatan)} kegiatan, ` +
+    `${formatAngkaPemakaian(ringkasan.catatan)} catatan, ` +
+    `${formatAngkaPemakaian(ringkasan.dokumen)} dokumen, dan ` +
+    `${formatAngkaPemakaian(ringkasan.foto)} foto.`;
+  if (findings.length === 0) {
+    summaryEl.innerHTML = `<p class="settings-health-ok"><strong>Tidak ditemukan masalah</strong> pada data yang diperiksa.</p><p class="field-hint-text">${escapeHtml(diperiksa)}</p>`;
+  } else {
+    const rincian = Object.entries(hitungJenis)
+      .filter(([, jumlah]) => jumlah > 0)
+      .map(([jenis, jumlah]) => `${formatAngkaPemakaian(jumlah)} ${LABEL_JENIS_KESEHATAN[jenis] || jenis}`)
+      .join(" · ");
+    summaryEl.innerHTML = `<p><strong>${formatAngkaPemakaian(findings.length)} temuan</strong> — ${escapeHtml(rincian)}.</p><p class="field-hint-text">${escapeHtml(diperiksa)}</p>`;
+  }
+
+  if (findings.length === 0) {
+    listEl.hidden = true;
+    listEl.innerHTML = "";
+  } else {
+    listEl.hidden = false;
+    listEl.innerHTML = findings
+      .map((f) => {
+        const kelas = f.tingkat === "danger" ? "settings-health-item-danger" : "settings-health-item-warning";
+        const label = LABEL_JENIS_KESEHATAN[f.jenis] || f.jenis || "Data";
+        const tombolPerbaikan = f.perbaikan
+          ? `<button type="button" class="btn-secondary btn-sm-touch settings-health-fix" data-health-fix="${escapeHtml(f.id)}">Lepas kaitan kegiatan</button>`
+          : "";
+        return `<article class="settings-health-item ${kelas}">
+          <div class="settings-health-item-head">
+            <strong>${escapeHtml(f.judul || "Temuan")}</strong>
+            <span class="settings-health-jenis">${escapeHtml(label)}</span>
+          </div>
+          <p>${escapeHtml(f.pesan || "")}</p>
+          ${tombolPerbaikan}
+        </article>`;
+      })
+      .join("");
+  }
+
+  const catatan = Array.isArray(hasil?.catatan) ? hasil.catatan.filter(Boolean) : [];
+  noteEl.hidden = catatan.length === 0;
+  noteEl.textContent = catatan.join(" ");
+}
+
+/** Mengosongkan hasil pemeriksaan kesehatan, mis. saat keluar. */
+export function resetHasilKesehatan() {
+  const summaryEl = document.getElementById("settings-health-summary");
+  const listEl = document.getElementById("settings-health-list");
+  const noteEl = document.getElementById("settings-health-note");
+  if (summaryEl) {
+    summaryEl.hidden = true;
+    summaryEl.innerHTML = "";
+  }
+  if (listEl) {
+    listEl.hidden = true;
+    listEl.innerHTML = "";
+  }
+  if (noteEl) {
+    noteEl.hidden = true;
+    noteEl.textContent = "";
+  }
 }
 
 /** Menampilkan/menyembunyikan status pemeriksaan pembaruan. */

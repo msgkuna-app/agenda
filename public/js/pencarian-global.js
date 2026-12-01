@@ -5,7 +5,13 @@
  * Bebas dependensi melingkar (fungsi penyedia data disuntikkan via initPencarianGlobal).
  * Menggunakan util-html.js terpusat untuk escapeHtml dan svgIkon.
  */
-import { DEBOUNCE_DELAY_MS, BATAS_HASIL_PER_KELOMPOK, MAKS_PANJANG_CUPLIKAN } from "./config/constants.js";
+import {
+  DEBOUNCE_DELAY_MS,
+  BATAS_HASIL_PER_KELOMPOK,
+  MAKS_PANJANG_CUPLIKAN,
+  KUNCI_STORAGE_RIWAYAT_PENCARIAN,
+  MAKS_RIWAYAT_PENCARIAN,
+} from "./config/constants.js";
 import { pindahKeBagian } from "./sidebar.js";
 import { ambilSemuaKegiatanSekaliPakai } from "./modules/kegiatan/index.js";
 import { ambilSemuaCatatanSekaliPakai } from "./modules/catatan/index.js";
@@ -40,6 +46,73 @@ export function normalisasiTeks(str) {
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .trim();
+}
+
+// \u2500\u2500 Riwayat pencarian (v1.8.80) \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+// Disimpan di perangkat saja. Nilai disimpan apa adanya (hanya spasi dirapikan),
+// sedangkan pemeriksaan duplikat memakai normalisasiTeks agar "Rapat" dan
+// "rapat" tidak muncul dua kali.
+function bacaRiwayatPencarian() {
+  try {
+    const mentah = localStorage.getItem(KUNCI_STORAGE_RIWAYAT_PENCARIAN);
+    if (!mentah) return [];
+    const data = JSON.parse(mentah);
+    if (!Array.isArray(data)) return [];
+    return data
+      .map((item) => String(item || "").replace(/\s+/g, " ").trim())
+      .filter(Boolean)
+      .slice(0, MAKS_RIWAYAT_PENCARIAN);
+  } catch (_err) {
+    return [];
+  }
+}
+
+function simpanRiwayatPencarian(daftar) {
+  try {
+    localStorage.setItem(
+      KUNCI_STORAGE_RIWAYAT_PENCARIAN,
+      JSON.stringify(Array.isArray(daftar) ? daftar.slice(0, MAKS_RIWAYAT_PENCARIAN) : [])
+    );
+  } catch (_err) {
+    // localStorage penuh/diblokir: riwayat hanya tidak tersimpan.
+  }
+}
+
+function catatRiwayatPencarian(kueri) {
+  const bersih = String(kueri || "").replace(/\s+/g, " ").trim();
+  if (!bersih) return;
+  const kunci = normalisasiTeks(bersih);
+  const tanpaDuplikat = bacaRiwayatPencarian().filter(
+    (item) => normalisasiTeks(item) !== kunci
+  );
+  simpanRiwayatPencarian([bersih, ...tanpaDuplikat].slice(0, MAKS_RIWAYAT_PENCARIAN));
+}
+
+function hapusRiwayatPencarian() {
+  simpanRiwayatPencarian([]);
+}
+
+function renderRiwayatPencarianHtml() {
+  const riwayat = bacaRiwayatPencarian();
+  if (riwayat.length === 0) return "";
+  return `
+    <div class="global-search-riwayat">
+      <div class="global-search-riwayat-head">
+        <span>Pencarian terakhir</span>
+        <button type="button" class="global-search-riwayat-clear" data-search-hapus-riwayat>
+          Hapus riwayat
+        </button>
+      </div>
+      <div class="global-search-riwayat-list">
+        ${riwayat
+          .map(
+            (kueri) =>
+              `<button type="button" class="global-search-riwayat-chip" data-search-riwayat="${escapeHtml(kueri)}">${escapeHtml(kueri)}</button>`
+          )
+          .join("")}
+      </div>
+    </div>
+  `;
 }
 
 /**
@@ -355,10 +428,16 @@ export function bukaPencarianGlobal(pemicu = null) {
   });
 }
 
-export function tutupPencarianGlobal(kembalikanFokus = true) {
+export function tutupPencarianGlobal(kembalikanFokus = true, simpanRiwayat = true) {
   const modal = document.getElementById("global-search-modal");
   const input = document.getElementById("global-search-input");
   if (!modal || !dialogTerbuka) return;
+
+  // Kueri yang ditutup dianggap pencarian yang dilakukan pengguna. Ini juga
+  // menangkap pencarian yang tidak memilih hasil, tanpa merekam setiap ketikan
+  // karena penyimpanan hanya terjadi saat dialog ditutup.
+  if (simpanRiwayat && kueriAktif) catatRiwayatPencarian(kueriAktif);
+  kueriAktif = "";
 
   dialogTerbuka = false;
   modal.hidden = true;
@@ -401,6 +480,7 @@ function renderStatusAwal() {
       </span>
       <p class="global-search-empty-title">Ketik untuk mencari</p>
       <p class="global-search-empty-desc">Cari kegiatan, catatan singkat, Google Docs, atau berkas arsip secara bersamaan.</p>
+      ${renderRiwayatPencarianHtml()}
     </div>
   `;
 }
@@ -808,6 +888,16 @@ function pasangPintasanKeyboardGlobal() {
     const layarApp = document.getElementById("app-shell");
     if (!layarApp || layarApp.hidden) return;
 
+    // Jangan membuka pencarian di atas dialog lain (mis. bantuan pintasan).
+    // Dialog pencarian sendiri dikecualikan agar Ctrl/Cmd+K tetap bisa menutupnya.
+    if (
+      document.querySelector(
+        ".modal-overlay:not([hidden]):not(#global-search-modal)"
+      )
+    ) {
+      return;
+    }
+
     // Pintasan Ctrl+K atau Cmd+K
     const isMac = /(mac|iphone|ipod|ipad)/i.test(navigator.userAgent || "");
     const tombolKombinasi = isMac ? e.metaKey : e.ctrlKey;
@@ -888,6 +978,9 @@ export function initPencarianGlobal(opsi = {}) {
 
   if (input) {
     input.oninput = () => {
+      // Simpan kueri terkini segera agar menutup dialog sebelum jeda debounce
+      // tetap mencatat kata kunci yang baru diketik.
+      kueriAktif = input.value.trim();
       if (timerDebouncePencarian) clearTimeout(timerDebouncePencarian);
       timerDebouncePencarian = setTimeout(() => {
         jalankanPencarian(input.value);
@@ -901,6 +994,21 @@ export function initPencarianGlobal(opsi = {}) {
     resultsRegion.onclick = (e) => {
       const targetEl = e.target instanceof Element ? e.target : null;
       if (!targetEl) return;
+
+      if (targetEl.closest("[data-search-hapus-riwayat]")) {
+        hapusRiwayatPencarian();
+        renderStatusAwal();
+        return;
+      }
+
+      const btnRiwayat = targetEl.closest("button[data-search-riwayat]");
+      if (btnRiwayat && input) {
+        const kueri = btnRiwayat.getAttribute("data-search-riwayat") || "";
+        input.value = kueri;
+        input.focus();
+        jalankanPencarian(kueri);
+        return;
+      }
 
       const btnSearchServer = targetEl.closest("#btn-search-all-server");
       if (btnSearchServer) {
@@ -937,7 +1045,8 @@ export function initPencarianGlobal(opsi = {}) {
  * Membersihkan status pencarian global saat pengguna keluar (logout).
  */
 export function bersihkanPencarianGlobal() {
-  tutupPencarianGlobal(false);
+  // Jangan simpan kueri yang masih terbuka saat logout sebagai riwayat.
+  tutupPencarianGlobal(false, false);
   dataLengkapSemua = null;
   sedangMemuatDataLengkap = false;
   penyediaData = {
