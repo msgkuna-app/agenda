@@ -3,14 +3,12 @@
  * (Tahap 2c: dipindah dari js/auth.js tanpa perubahan logika)
  * - Firebase Auth murni untuk identitas pengguna dan keamanan aturan Firestore.
  * - GIS Token Client untuk hak akses Google Drive (scope: drive.file).
- * - GIS Token Client kedua (diminta terpisah) untuk membaca metrik pemakaian Firestore
- *   lewat Cloud Monitoring API (scope: monitoring.read).
  * - Token disimpan HANYA di memori modul, membersihkan sisa sessionStorage lama saat startup.
- * - Memiliki fungsi mintaTokenDrive({ senyap }) dan mintaTokenMonitoring({ senyap }) dengan lazy refresh (margin 2 menit).
+ * - Memiliki fungsi mintaTokenDrive({ senyap }) dengan lazy refresh (margin 2 menit).
  * - Memvalidasi kepemilikan akun tunggal (AUTHORIZED_EMAIL) dan mencabut token jika tidak cocok.
  */
-import { AUTHORIZED_EMAIL, DRIVE_SCOPE, MONITORING_SCOPE, STORAGE_TOKEN_KEY_LAMA, STORAGE_TOKEN_TS_KEY_LAMA, MARGIN_KEDALUWARSA_MS, GOOGLE_USERINFO_URL, KUNCI_STORAGE_IZIN_MONITORING } from "../config/constants.js";
-export { AUTHORIZED_EMAIL, DRIVE_SCOPE, MONITORING_SCOPE };
+import { AUTHORIZED_EMAIL, DRIVE_SCOPE, STORAGE_TOKEN_KEY_LAMA, STORAGE_TOKEN_TS_KEY_LAMA, MARGIN_KEDALUWARSA_MS, GOOGLE_USERINFO_URL } from "../config/constants.js";
+export { AUTHORIZED_EMAIL, DRIVE_SCOPE };
 import {
   GoogleAuthProvider,
   signInWithPopup,
@@ -28,25 +26,20 @@ try {
 // Penyimpanan token eksklusif HANYA di memori modul
 let driveAccessToken = null;
 let driveTokenExpiresAt = 0; // Epoch milliseconds waktu kedaluwarsa nyata
-let monitoringAccessToken = null;
-let monitoringTokenExpiresAt = 0;
 let currentUser = null;
 let lastAuthErrorMessage = "";
 let authListenerUnsub = null;
 
 let janjiMuatGis = null;
 let janjiMintaTokenAktif = null;
-let janjiMintaMonitoringAktif = null;
 
 /**
- * Mengosongkan seluruh token GIS di memori (Drive & Monitoring).
+ * Mengosongkan token GIS di memori.
  * Dipakai saat keluar sesi atau saat akun tidak sah.
  */
 function kosongkanSemuaToken() {
   driveAccessToken = null;
   driveTokenExpiresAt = 0;
-  monitoringAccessToken = null;
-  monitoringTokenExpiresAt = 0;
 }
 
 /**
@@ -317,92 +310,6 @@ export async function mintaTokenDrive(opsi = { senyap: false }) {
 }
 
 /**
- * Mengambil access token Cloud Monitoring dari memori jika masih berlaku.
- * @returns {string | null}
- */
-export function getMonitoringAccessToken() {
-  if (isMonitoringTokenExpired()) {
-    return null;
-  }
-  return monitoringAccessToken;
-}
-
-/**
- * Memeriksa apakah token Cloud Monitoring kedaluwarsa atau belum ada.
- * @returns {boolean}
- */
-export function isMonitoringTokenExpired() {
-  if (!monitoringAccessToken || !monitoringTokenExpiresAt) {
-    return true;
-  }
-  return Date.now() >= monitoringTokenExpiresAt - MARGIN_KEDALUWARSA_MS;
-}
-
-/**
- * Memeriksa apakah pengguna pernah memberi izin baca metrik Cloud Monitoring
- * pada peramban ini. Dipakai agar permintaan senyap tidak pernah memunculkan
- * dialog persetujuan tanpa aksi pengguna.
- * @returns {boolean}
- */
-export function apakahIzinMonitoringPernahDiberikan() {
-  try {
-    return localStorage.getItem(KUNCI_STORAGE_IZIN_MONITORING) === "1";
-  } catch (_e) {
-    return false;
-  }
-}
-
-/** Menandai bahwa izin baca metrik Cloud Monitoring sudah diberikan. */
-function tandaiIzinMonitoringDiberikan() {
-  try {
-    localStorage.setItem(KUNCI_STORAGE_IZIN_MONITORING, "1");
-  } catch (_e) {}
-}
-
-/**
- * Meminta token akses Cloud Monitoring (cakupan monitoring.read) lewat GIS Token Client.
- * Panggilan pertama biasanya memunculkan layar persetujuan tambahan karena cakupan berbeda
- * dari Drive; setelah disetujui, permintaan senyap berikutnya berjalan tanpa dialog.
- *
- * @param {{ senyap?: boolean }} opsi
- * @returns {Promise<{ token: string, expires_in: number }>}
- */
-export async function mintaTokenMonitoring(opsi = { senyap: false }) {
-  if (!isMonitoringTokenExpired() && monitoringAccessToken) {
-    const sisaDetik = Math.max(0, Math.floor((monitoringTokenExpiresAt - Date.now()) / 1000));
-    return { token: monitoringAccessToken, expires_in: sisaDetik };
-  }
-
-  if (janjiMintaMonitoringAktif) {
-    return janjiMintaMonitoringAktif;
-  }
-
-  janjiMintaMonitoringAktif = (async () => {
-    try {
-      const hasil = await mintaTokenCakupan({
-        scope: MONITORING_SCOPE,
-        senyap: Boolean(opsi.senyap),
-        labelIzin: "pemakaian Firestore",
-      });
-      monitoringAccessToken = hasil.token;
-      monitoringTokenExpiresAt = Date.now() + hasil.expires_in * 1000;
-      tandaiIzinMonitoringDiberikan();
-      return hasil;
-    } catch (err) {
-      monitoringAccessToken = null;
-      monitoringTokenExpiresAt = 0;
-      throw err;
-    }
-  })();
-
-  try {
-    return await janjiMintaMonitoringAktif;
-  } finally {
-    janjiMintaMonitoringAktif = null;
-  }
-}
-
-/**
  * Memulai pemantau status login Firebase.
  * Scope Drive tidak lagi diminta lewat provider Firebase Auth.
  * @param {(user: import("https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js").User | null, token: string | null) => void} callback
@@ -495,7 +402,7 @@ export async function logoutUser() {
   const auth = getFirebaseAuth();
   currentUser = null;
 
-  const tokenUntukDicabut = [driveAccessToken, monitoringAccessToken].filter(
+  const tokenUntukDicabut = [driveAccessToken].filter(
     (t) => typeof t === "string" && t.length > 0
   );
   kosongkanSemuaToken();

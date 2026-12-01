@@ -5,7 +5,7 @@
  *
  * Aturan: tidak memasang event listener dan tidak menulis state.
  */
-import { VERSI_CADANGAN_SW, KUOTA_FIRESTORE_SPARK, KUOTA_FIRESTORE_SPARK_ANGKA, URL_PEMAKAIAN_FIRESTORE_CONSOLE, URL_AKTIFKAN_PENAGIHAN } from "../../config/constants.js";
+import { VERSI_CADANGAN_SW, KUOTA_FIRESTORE_SPARK, KUOTA_FIRESTORE_SPARK_ANGKA } from "../../config/constants.js";
 import { getCurrentUser, isDriveTokenExpired } from "../../services/authService.js";
 import { getPreferensiTema, terapkanTema } from "../../tema.js";
 import { parseTanggal, tanggalLokal } from "../../util-tanggal.js";
@@ -370,41 +370,8 @@ export function pastikanKerangkaHalamanPengaturan() {
             </div>
           </dl>
           <p class="field-hint-text">
-            Angka di atas adalah batas paket, bukan sisa. Pemakaian nyata di bawah ini dibaca langsung dari Google Cloud Monitoring API.
+            Angka di atas adalah batas paket, bukan sisa. Perkiraan pemakaian di bawah ini dihitung dari perangkat ini.
           </p>
-
-          <h5 class="sub-card-title sub-card-title-kecil">Pemakaian hari ini (sejak reset kuota Pasifik)</h5>
-          <dl class="detail-meta-grid">
-            <div class="detail-meta-row">
-              <dt>Dokumen dibaca</dt>
-              <dd id="settings-firestore-read">Belum dimuat</dd>
-            </div>
-            <div class="detail-meta-row">
-              <dt>Dokumen ditulis</dt>
-              <dd id="settings-firestore-write">Belum dimuat</dd>
-            </div>
-            <div class="detail-meta-row">
-              <dt>Dokumen dihapus</dt>
-              <dd id="settings-firestore-delete">Belum dimuat</dd>
-            </div>
-            <div class="detail-meta-row">
-              <dt>Penyimpanan terpakai</dt>
-              <dd id="settings-firestore-storage">Belum dimuat</dd>
-            </div>
-          </dl>
-          <div id="settings-firestore-chart" class="firestore-usage-chart" hidden aria-hidden="true"></div>
-          <p id="settings-firestore-note" class="field-hint-text" role="status" aria-live="polite">
-            Tekan &ldquo;Muat pemakaian Firestore&rdquo; untuk membaca pemakaian sebenarnya. Pemuatan pertama akan meminta izin baca metrik Google Cloud (cakupan tambahan, hanya baca).
-          </p>
-          <p id="settings-firestore-billing-help" class="field-hint-text" hidden>
-            <a href="${URL_AKTIFKAN_PENAGIHAN}" target="_blank" rel="noopener noreferrer">Cek/aktifkan penagihan (Blaze)</a>
-            &middot;
-            <a href="${URL_PEMAKAIAN_FIRESTORE_CONSOLE}" target="_blank" rel="noopener noreferrer">Lihat pemakaian di Firebase Console</a>
-          </p>
-          <button type="button" id="btn-settings-refresh-firestore" class="btn-secondary btn-sm-touch settings-firestore-btn">
-            ${IKON_SEGAR}
-            <span>Muat pemakaian Firestore</span>
-          </button>
 
           <h5 class="sub-card-title sub-card-title-kecil" style="margin-top: 18px;">Perkiraan pemakaian dari perangkat ini</h5>
           <dl class="detail-meta-grid">
@@ -424,33 +391,8 @@ export function pastikanKerangkaHalamanPengaturan() {
           <p id="settings-firestore-local-note" class="field-hint-text" role="status" aria-live="polite">
             Penghitung harian disimpan di perangkat dan direset mengikuti tengah malam zona waktu Pasifik;
             angka sesi berjalan ditampilkan di samping setiap baris. Angka ini hanya perkiraan untuk
-            peringatan dini, sedangkan angka resmi tetap dari Cloud Monitoring API di atas. Baca dari cache
-            tidak dihitung.
+            peringatan dini, bukan angka resmi Firebase. Baca dari cache tidak dihitung.
           </p>
-
-          <details class="settings-guide">
-            <summary>Tentang sumber data pemakaian Firestore</summary>
-            <ol class="settings-guide-steps">
-              <li>
-                <strong>Dari mana angkanya.</strong> Nilai pemakaian diambil dari Google Cloud Monitoring API
-                (metrik <code>firestore.googleapis.com/document/read_ops_count</code>, <code>document/write_ops_count</code>,
-                <code>document/delete_ops_count</code>, dan <code>storage/data_and_index_storage_bytes</code>) memakai izin baca-saja
-                <code>https://www.googleapis.com/auth/monitoring.read</code>. Izin ini terpisah dari izin Google Drive,
-                jadi layar persetujuan tambahan hanya muncul sekali. Nama metrik cadangan <code>…_count</code> otomatis dipakai bila nama utama belum tersedia pada proyek.
-              </li>
-              <li>
-                <strong>Pemeriksaan manual bila perlu.</strong> Buka
-                <a href="https://console.cloud.google.com/monitoring/metrics-explorer?project=msgkuna-app-85dfb" target="_blank" rel="noopener noreferrer">Metrics Explorer</a>
-                untuk melihat grafik resmi metrik yang sama, atau
-                <a href="${URL_PEMAKAIAN_FIRESTORE_CONSOLE}" target="_blank" rel="noopener noreferrer">Firebase Console &rarr; Firestore &rarr; Usage</a>
-                sebagai pembanding.
-              </li>
-              <li>
-                <strong>Batasan yang perlu diketahui.</strong> Monitoring API menyediakan <em>pemakaian</em>, bukan sisa kuota; batas paket tetap seperti tabel di atas.
-                Data metrik tertunda beberapa menit, angka penyimpanan adalah perkiraan ukuran basis data, dan jendela harian dihitung sejak tengah malam zona waktu Pasifik — bukan tengah malam WIB.
-              </li>
-            </ol>
-          </details>
         </div>
       </details>
 
@@ -1090,15 +1032,6 @@ function formatAngkaPemakaian(angka) {
     .replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 }
 
-/** Memformat stempel waktu ISO menjadi "YYYY-MM-DD HH:MM" waktu lokal perangkat. */
-function formatWaktuPemakaian(isoTimestamp) {
-  const d = new Date(String(isoTimestamp || ""));
-  if (Number.isNaN(d.getTime())) return "-";
-  const jam = String(d.getHours()).padStart(2, "0");
-  const menit = String(d.getMinutes()).padStart(2, "0");
-  return `${tanggalLokal(d)} ${jam}:${menit}`;
-}
-
 /**
  * Memformat satu baris pemakaian operasi beserta persentase terhadap kuota harian Spark.
  * @param {number} nilai
@@ -1109,92 +1042,6 @@ function formatBarisPemakaian(nilai, batas) {
   const persen = batas > 0 ? (angka / batas) * 100 : 0;
   const persenTeks = persen > 0 && persen < 0.1 ? "<0,1" : String(Math.round(persen * 10) / 10).replace(".", ",");
   return `${formatAngkaPemakaian(angka)} (${persenTeks}% dari kuota harian)`;
-}
-
-/** Menggambar grafik batang sederhana pemakaian per jam. */
-function renderGrafikPemakaianFirestore(deret, waktuDeret, labelAkses) {
-  const wadah = document.getElementById("settings-firestore-chart");
-  if (!wadah) return;
-
-  const nilai = Array.isArray(deret) ? deret.map((n) => Math.max(0, Number(n) || 0)) : [];
-  if (nilai.length === 0) {
-    wadah.hidden = true;
-    wadah.innerHTML = "";
-    return;
-  }
-
-  const waktu = Array.isArray(waktuDeret) ? waktuDeret : [];
-  const maks = Math.max(...nilai);
-  const batang = nilai
-    .map((n, i) => {
-      const tinggi = maks > 0 ? Math.max(2, Math.round((n / maks) * 100)) : 2;
-      const jam = formatWaktuPemakaian(waktu[i]);
-      return `<span class="firestore-usage-bar" style="height:${tinggi}%" title="${escapeHtml(`${jam} · ${formatAngkaPemakaian(n)} baca`)}"></span>`;
-    })
-    .join("");
-
-  wadah.innerHTML = `<div class="firestore-usage-bars">${batang}</div>
-    <p class="firestore-usage-caption">${escapeHtml(labelAkses)}</p>`;
-  wadah.hidden = false;
-}
-
-/**
- * Menampilkan pemakaian Firestore nyata (hasil Cloud Monitoring API) pada kartu Kapasitas Layanan.
- * @param {{ baca: object, tulis: object, hapus: object, penyimpananByte: number, mulaiJendela: string, diperbaruiPada: string } | null} data
- * @param {string} [pesanGalat]
- * @param {{ tampilkanBantuanPenagihan?: boolean }} [opsi]
- */
-export function tampilkanPemakaianFirestore(data, pesanGalat = "", opsi = {}) {
-  const bacaEl = document.getElementById("settings-firestore-read");
-  const tulisEl = document.getElementById("settings-firestore-write");
-  const hapusEl = document.getElementById("settings-firestore-delete");
-  const simpanEl = document.getElementById("settings-firestore-storage");
-  const catatanEl = document.getElementById("settings-firestore-note");
-  const bantuanEl = document.getElementById("settings-firestore-billing-help");
-
-  if (bantuanEl) bantuanEl.hidden = !opsi.tampilkanBantuanPenagihan;
-
-  if (pesanGalat || !data) {
-    const pesan =
-      pesanGalat ||
-      "Pemakaian Firestore belum dimuat. Tekan “Muat pemakaian Firestore” untuk membacanya dari Cloud Monitoring API.";
-    if (bacaEl) bacaEl.textContent = "Belum dimuat";
-    if (tulisEl) tulisEl.textContent = "Belum dimuat";
-    if (hapusEl) hapusEl.textContent = "Belum dimuat";
-    if (simpanEl) simpanEl.textContent = "Belum dimuat";
-    if (catatanEl) catatanEl.textContent = pesan;
-    renderGrafikPemakaianFirestore([], [], "");
-    return;
-  }
-
-  const totalBaca = Number(data.baca?.total) || 0;
-  const totalTulis = Number(data.tulis?.total) || 0;
-  const totalHapus = Number(data.hapus?.total) || 0;
-  const penyimpananByte = Number(data.penyimpananByte);
-
-  if (bacaEl) bacaEl.textContent = formatBarisPemakaian(totalBaca, KUOTA_FIRESTORE_SPARK_ANGKA.bacaPerHari);
-  if (tulisEl) tulisEl.textContent = formatBarisPemakaian(totalTulis, KUOTA_FIRESTORE_SPARK_ANGKA.tulisPerHari);
-  if (hapusEl) hapusEl.textContent = formatBarisPemakaian(totalHapus, KUOTA_FIRESTORE_SPARK_ANGKA.hapusPerHari);
-  if (simpanEl) {
-    if (!Number.isFinite(penyimpananByte) || penyimpananByte < 0) {
-      simpanEl.textContent = "Tidak tersedia";
-    } else {
-      const persen = (penyimpananByte / KUOTA_FIRESTORE_SPARK_ANGKA.penyimpananByte) * 100;
-      const persenTeks = persen > 0 && persen < 0.1 ? "<0,1" : String(Math.round(persen * 10) / 10).replace(".", ",");
-      simpanEl.textContent = `${formatUkuranKapasitas(penyimpananByte)} (${persenTeks}% dari 1 GiB)`;
-    }
-  }
-
-  if (catatanEl) {
-    const mulai = data.mulaiJendela ? `sejak ${formatWaktuPemakaian(data.mulaiJendela)}` : "hari ini";
-    catatanEl.textContent = `Terakhir diperbarui ${formatWaktuPemakaian(data.diperbaruiPada)} · dihitung ${mulai} (reset kuota waktu Pasifik). Metrik Google dapat tertunda beberapa menit.`;
-  }
-
-  renderGrafikPemakaianFirestore(
-    data.baca?.nilaiPerPeriode,
-    data.baca?.waktuPerPeriode,
-    "Jumlah dokumen dibaca per jam (sejak reset kuota)"
-  );
 }
 
 /**
@@ -1219,7 +1066,7 @@ export function tampilkanPemakaianLokal(data) {
     noteEl.textContent =
       `Tanggal kuota Pasifik: ${data?.tanggal || "-"}. Penghitung harian disimpan di perangkat; ` +
       "angka sesi berjalan ditampilkan di samping setiap baris. Baca dari cache tidak dihitung; " +
-      "angka resmi tetap dari Cloud Monitoring API.";
+      "angka ini hanya perkiraan, bukan angka resmi Firebase.";
   }
 }
 
