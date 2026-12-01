@@ -4,7 +4,7 @@
 > Firestore / Google Cloud Console, serta langkah-langkah bila kepemilikan aplikasi
 > dialihkan ke pemilik (akun Google) lain.
 >
-> Diperbarui: 2026-12-01 — versi aplikasi **v1.8.78**
+> Diperbarui: 2026-12-01 — versi aplikasi **v1.8.81** (sintaks terverifikasi, sudah di-commit `8fd8c01`, di-deploy 2026-12-01, dan uji browser produksi berhasil)
 
 ---
 
@@ -22,7 +22,7 @@
 | Laporan | Google Sheets API v4 |
 | Autentikasi | Firebase Authentication (Google) + Google Identity Services (token Drive) |
 | Izin | Hanya **satu akun Google** yang boleh masuk; email & UID diperiksa dua lapis |
-| Offline | Service worker (`public/sw.js`), precache daftar `APP_SHELL` |
+| Offline | Service worker (`public/sw.js`) + precache `APP_SHELL`; sejak v1.8.79 data Firestore memakai cache persisten IndexedDB (`persistentLocalCache`) |
 | Sesi | keluar otomatis setelah **30 menit** tanpa aktivitas (peringatan 2 menit sebelumnya); modal yang terbuka menunda keluar (sejak v1.8.77) |
 
 Catatan: aplikasi **tidak memakai** Firebase Storage, Cloud Functions, Analytics, maupun
@@ -44,7 +44,7 @@ C:\agenda-arsip\
   PANDUAN-PEMILIK.md       dokumen ini
   public\
     index.html             seluruh kerangka layar, section, dan modal (satu berkas)
-    manifest.webmanifest   metadata PWA (nama, ikon, pintasan)
+    manifest.webmanifest   metadata PWA (nama, ikon, pintasan, share_target v1.8.81)
     sw.js                  service worker; VERSION + APP_SHELL
     css\style.css          seluruh gaya (termasuk tema terang/gelap; token warna memakai light-dark())
     icons\                 7 berkas ikon (SVG + PNG 32/192/512/maskable/apple-touch)
@@ -60,6 +60,7 @@ C:\agenda-arsip\
       services\
         firestoreService.js  inisialisasi App/Auth/Firestore + pesan galat (tidak lagi me-re-export SDK)
         firestoreRepository.js  satu-satunya pemuat SDK Firestore + CRUD bermakna untuk semua modul
+        pemakaianLokalFirestore.js  penghitung perkiraan baca/tulis/hapus Firestore di perangkat (v1.8.79)
         authService.js       Firebase Auth + token GIS Drive (scope drive.file)
         driveService.js      seluruh Google Drive API v3 (folder, unggah, thumbnail, sampah)
         sheetsService.js     Google Sheets API v4 (pembuatan laporan)
@@ -74,9 +75,12 @@ C:\agenda-arsip\
         laporan\            inti | sumber | penyusun | penyusun-rekap | penyusun-jenis | opsi-kategori | riwayat | state | format | view | controller | index
         kategori\           format | state | view | controller | index
         sampah\             format | normalisasi | state | view | controller | index
-        pengaturan\         state | view | controller | index
+        pengaturan\         state | pemeriksa-kesehatan (v1.8.79) | view | controller | index
       jadwal.js             kalender bulanan + agenda (memakai view modul kegiatan/dokumen)
-      pencarian-global.js   pencarian lintas koleksi (Ctrl+K, "/")
+      pencarian-global.js   pencarian lintas koleksi (Ctrl+K, "/") + riwayat lima kueri (v1.8.80)
+      bantuan-pintasan.js   modal bantuan pintasan keyboard, tombol header, dan tombol "?" (v1.8.80)
+      lencana-aplikasi.js   lencana ikon PWA dari jumlah kegiatan hari ini (v1.8.81)
+      share-target.js       penerima payload Web Share Target untuk form Catatan Singkat (v1.8.81)
       sidebar.js            menu, drawer mobile, indikator koneksi header
       pwa.js                registrasi & pembaruan service worker
       keluar-otomatis.js    pengawas diam pengguna; keluar setelah 30 menit tanpa aktivitas (v1.8.77)
@@ -153,6 +157,41 @@ Setiap modul mengikuti pola yang sama:
    bila ada status yang berubah. Saat aplikasi sedang di latar belakang pemeriksaan ditunda agar pesannya
    tidak terbuang; status tetap disesuaikan begitu aplikasi dibuka kembali.
 7. Token Drive tidak diminta otomatis kecuali izinnya sudah pernah diberikan (tanpa dialog mengagetkan).
+
+### 2.6 Fitur operasional v1.8.79–v1.8.81
+
+- **Cache luring Firestore (v1.8.79).** Data yang pernah dimuat dapat dibaca lagi setelah
+  aplikasi ditutup atau muat ulang tanpa sinyal. Penulisan saat luring diantrekan Firestore
+  dan dikirim ketika koneksi pulih; karena data cache bisa tertinggal, angka di layar dapat
+  berbeda dari server sampai sinkronisasi selesai.
+- **Penghitung kuota lokal (v1.8.79).** Kartu Kapasitas Layanan di Pengaturan menampilkan
+  perkiraan baca/tulis/hapus harian (reset tengah malam Pasifik) dan sesi berjalan. Ini
+  **bukan** angka resmi Firebase; baca dari cache tidak dihitung. Snapshot server pertama
+  untuk setiap langganan dihitung sebesar seluruh dokumen pada kueri (attach awal), sedangkan
+  pembaruan berikutnya hanya menghitung dokumen baru/berubah.
+- **Pemeriksa kesehatan data (v1.8.79).** Tombol **Periksa Data** di Pengaturan memindai data
+  yang sudah dimuat: tanggal/rentang tidak sah, kategori tak dikenal, judul ganda, kaitan
+  kegiatan yatim, induk di Tempat Sampah, dan tanggal lampiran di luar rentang. Kartu hasil
+  terbuka otomatis. Perbaikan otomatis hanya melepas kaitan `kegiatanId` pada catatan/dokumen
+  setelah konfirmasi; sebelum menulis, data dan kegiatan induk diperiksa ulang agar perubahan
+  dari tab/perangkat lain tidak ikut terhapus. Temuan foto hanya dilaporkan karena foto wajib
+  memiliki kegiatan. Verifikasi induk ke server dibatasi 40 ID unik dan dilewati saat
+  luring/galat agar tidak salah lapor. Memulai pemeriksaan baru membuang hasil lama lebih
+  dulu, sehingga temuan usang tidak dapat diperbaiki.
+- **Riwayat pencarian & bantuan pintasan (v1.8.80).** Pencarian global menyimpan lima kueri
+  terakhir di perangkat. Dialog bantuan dapat dibuka dari tombol keyboard di header atau
+  tombol **?** saat fokus bukan di kolom isian; isinya Ctrl/Cmd+K, `/`, ↑/↓, Enter, Esc, dan `?`.
+  Tombol `/` dan `?` tidak aktif saat mengetik di kolom isian; tombol panah dan Enter berlaku
+  di dalam dialog pencarian. Dialog ditutup saat sesi berakhir agar tidak menutupi layar masuk.
+- **Lencana ikon PWA (v1.8.81).** Ikon aplikasi menampilkan jumlah kegiatan hari ini yang tidak
+  dibatalkan melalui `navigator.setAppBadge`; peramban yang tidak mendukung API ini tetap
+  berjalan tanpa lencana.
+- **Web Share Target (v1.8.81).** Pada PWA yang terpasang, teks/tautan dari aplikasi lain dapat
+  dibagikan ke Agenda & Arsip. Service worker menyimpan payload sementara, lalu membuka form
+  **Catatan Singkat** dengan judul/isi terisi sebagai teks biasa; pemilik tetap meninjau dan
+  menekan Simpan sebelum data masuk Firestore. Tautan tetap disisakan ruang bila teks yang
+  dibagikan panjang, dan titipan lama dibersihkan saat aplikasi dibuka tanpa aksi bagikan agar
+  teks yang pernah dibagikan tidak tertinggal di perangkat.
 
 ---
 
@@ -312,11 +351,16 @@ salin indeks itu ke berkas ini agar ikut ter-deploy.
 | Hapus dokumen | 20.000 / hari |
 | Transfer keluar | 10 GiB / bulan |
 
-Angka pemakaian **tidak** dapat dibaca dari aplikasi: Google Cloud Monitoring API mewajibkan
-proyek berpenagihan aktif, sehingga pada paket Spark selalu ditolak (403 *"This API method
-requires billing to be enabled"*). Lihat pemakaian di
+Angka pemakaian resmi **tidak** dapat dibaca dari aplikasi: Google Cloud Monitoring API
+mewajibkan proyek berpenagihan aktif, sehingga pada paket Spark selalu ditolak (403 *"This API
+method requires billing to be enabled"*). Lihat pemakaian resmi di
 **Firebase Console → Firestore → Usage**:
 `https://console.firebase.google.com/project/msgkuna-app-85dfb/firestore/usage`
+
+Sejak v1.8.79 aplikasi menghitung **perkiraan** operasi Firestore yang dijalankannya sendiri
+(baca/tulis/hapus) di perangkat. Angka ini hanya peringatan dini: baca dari cache tidak
+dihitung, kegagalan tulis yang sudah tercatat tidak dikoreksi, dan angka resmi tetap berasal
+dari Firebase Console/Cloud Monitoring.
 
 Kuota harian dihitung mengikuti zona waktu Pasifik, bukan tengah malam WIB.
 
