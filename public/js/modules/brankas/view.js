@@ -1,0 +1,180 @@
+/**
+ * Tampilan Modul Brankas (v2.2.0)
+ * Merender panel #section-brankas menurut tiga keadaan: belum disiapkan,
+ * terkunci, dan terbuka. Aturan: tidak memasang event listener dan tidak
+ * menulis state; hanya membaca dari inti.js.
+ */
+import { escapeHtml } from "../../util-html.js";
+import {
+  isBrankasSudahDisetel,
+  isBrankasTerbuka,
+  getDaftarBrankas,
+  getJumlahEntriBrankas,
+} from "./inti.js";
+
+const IKON_GEMBOK = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
+
+function barisEntri(item) {
+  const id = escapeHtml(item.id);
+  const catatan = item.catatan
+    ? `<p class="brankas-item-catatan">${escapeHtml(item.catatan)}</p>`
+    : "";
+  const tautan = item.tautan
+    ? `<p class="brankas-item-tautan"><a href="${escapeHtml(item.tautan)}" target="_blank" rel="noopener">${escapeHtml(item.tautan)}</a></p>`
+    : "";
+  return `
+    <li class="brankas-item" data-id="${id}">
+      <div class="brankas-item-utama">
+        <div class="brankas-item-teks">
+          <span class="brankas-item-nama">${escapeHtml(item.nama)}</span>
+          ${item.username ? `<span class="brankas-item-username">${escapeHtml(item.username)}</span>` : ""}
+          <span class="brankas-item-sandi">
+            <span class="brankas-sandi-mask" data-peran="mask">••••••••</span>
+            <span class="brankas-sandi-nilai" data-peran="nilai" hidden>${escapeHtml(item.sandi)}</span>
+          </span>
+        </div>
+        <div class="brankas-item-aksi">
+          <button type="button" class="btn-ikon" data-action="brankas-lihat" data-id="${id}" title="Lihat/sembunyikan sandi">Lihat</button>
+          <button type="button" class="btn-ikon" data-action="brankas-salin" data-id="${id}" title="Salin sandi">Salin</button>
+          <button type="button" class="btn-ikon" data-action="brankas-ubah" data-id="${id}" title="Ubah">Ubah</button>
+          <button type="button" class="btn-ikon btn-ikon-bahaya" data-action="brankas-hapus" data-id="${id}" title="Hapus">Hapus</button>
+        </div>
+      </div>
+      ${catatan}
+      ${tautan}
+    </li>`;
+}
+
+function formulirEntri(entriUbah) {
+  const ubah = entriUbah || {};
+  return `
+    <form id="brankas-form" class="brankas-form" autocomplete="off">
+      <input type="hidden" id="brankas-edit-id" value="${ubah.id ? escapeHtml(ubah.id) : ""}" />
+      <div class="form-field">
+        <label for="brankas-nama-input" class="form-label">Nama / Layanan</label>
+        <input type="text" id="brankas-nama-input" class="form-input" maxlength="80" required value="${ubah.nama ? escapeHtml(ubah.nama) : ""}" placeholder="mis. Email Kantor" />
+      </div>
+      <div class="form-field">
+        <label for="brankas-username-input" class="form-label">Nama Pengguna</label>
+        <input type="text" id="brankas-username-input" class="form-input" maxlength="120" value="${ubah.username ? escapeHtml(ubah.username) : ""}" placeholder="mis. nama@contoh.com" />
+      </div>
+      <div class="form-field">
+        <label for="brankas-sandi-input" class="form-label">Kata Sandi</label>
+        <input type="text" id="brankas-sandi-input" class="form-input" maxlength="200" required value="${ubah.sandi ? escapeHtml(ubah.sandi) : ""}" placeholder="Kata sandi" />
+      </div>
+      <div class="form-field">
+        <label for="brankas-tautan-input" class="form-label">Tautan (opsional)</label>
+        <input type="url" id="brankas-tautan-input" class="form-input" maxlength="300" value="${ubah.tautan ? escapeHtml(ubah.tautan) : ""}" placeholder="https://..." />
+      </div>
+      <div class="form-field">
+        <label for="brankas-catatan-input" class="form-label">Catatan (opsional)</label>
+        <textarea id="brankas-catatan-input" class="form-textarea" rows="2" placeholder="Catatan tambahan">${ubah.catatan ? escapeHtml(ubah.catatan) : ""}</textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="submit" class="btn-primary">${ubah.id ? "Simpan Perubahan" : "Tambah Kata Sandi"}</button>
+        ${ubah.id ? `<button type="button" id="brankas-batal-ubah" class="btn-secondary">Batal</button>` : ""}
+      </div>
+    </form>`;
+}
+
+/** Merender isi panel Brankas. */
+export function renderHalamanBrankas(opsi = {}) {
+  const panel = document.getElementById("section-brankas");
+  if (!panel) return;
+
+  const pesan = opsi.pesan
+    ? `<div class="alert-box alert-box-warning" role="status"><span>${escapeHtml(opsi.pesan)}</span></div>`
+    : "";
+
+  if (!isBrankasSudahDisetel()) {
+    panel.innerHTML = `<div class="page-stack">
+      <div class="section-header-bar">
+        <div class="section-heading-group">
+          <h2 class="section-heading-title">Brankas Kata Sandi</h2>
+          <p class="section-heading-subtitle">Simpan kata sandi terenkripsi. Sandi utama tidak pernah disimpan dan kunci dibuang saat keluar.</p>
+        </div>
+      </div>
+      ${pesan}
+      <section class="dash-card">
+        <div class="dash-card-header"><div class="dash-card-heading-group">
+          <h3 class="dash-card-title">Buat Sandi Utama</h3>
+          <span class="dash-card-caption">Minimal 6 karakter. Ingat baik-baik: tanpa sandi ini, isi brankas tidak dapat dibuka.</span>
+        </div></div>
+        <div class="dash-card-body">
+          <form id="brankas-setup-form" class="brankas-form" autocomplete="off">
+            <div class="form-field">
+              <label for="brankas-sandi-utama" class="form-label">Sandi Utama</label>
+              <input type="password" id="brankas-sandi-utama" class="form-input" minlength="6" required />
+            </div>
+            <div class="form-field">
+              <label for="brankas-sandi-utama-ulang" class="form-label">Ulangi Sandi Utama</label>
+              <input type="password" id="brankas-sandi-utama-ulang" class="form-input" minlength="6" required />
+            </div>
+            <div class="modal-actions"><button type="submit" class="btn-primary">Buat Brankas</button></div>
+          </form>
+        </div>
+      </section>
+    </div>`;
+    return;
+  }
+
+  if (!isBrankasTerbuka()) {
+    panel.innerHTML = `<div class="page-stack">
+      <div class="section-header-bar">
+        <div class="section-heading-group">
+          <h2 class="section-heading-title">Brankas Kata Sandi</h2>
+          <p class="section-heading-subtitle">Brankas terkunci. Masukkan sandi utama untuk membuka.</p>
+        </div>
+      </div>
+      ${pesan}
+      <section class="dash-card">
+        <div class="dash-card-header"><div class="dash-card-heading-group">
+          <h3 class="dash-card-title">${IKON_GEMBOK} Brankas Terkunci</h3>
+          <span class="dash-card-caption">${getJumlahEntriBrankas()} entri tersimpan (terenkripsi).</span>
+        </div></div>
+        <div class="dash-card-body">
+          <form id="brankas-buka-form" class="brankas-form" autocomplete="off">
+            <div class="form-field">
+              <label for="brankas-sandi-buka" class="form-label">Sandi Utama</label>
+              <input type="password" id="brankas-sandi-buka" class="form-input" required autofocus />
+            </div>
+            <div class="modal-actions"><button type="submit" class="btn-primary">Buka Brankas</button></div>
+          </form>
+        </div>
+      </section>
+    </div>`;
+    return;
+  }
+
+  const daftar = getDaftarBrankas();
+  const entriUbah = opsi.editId ? daftar.find((item) => item.id === opsi.editId) || null : null;
+  const daftarHtml = daftar.length
+    ? `<ul class="brankas-daftar">${daftar.map(barisEntri).join("")}</ul>`
+    : `<p class="field-hint-text">Belum ada kata sandi tersimpan.</p>`;
+
+  panel.innerHTML = `<div class="page-stack">
+    <div class="section-header-bar">
+      <div class="section-heading-group">
+        <h2 class="section-heading-title">Brankas Kata Sandi</h2>
+        <p class="section-heading-subtitle">${daftar.length} entri tersimpan. Isi terdekripsi hanya selama sesi ini.</p>
+      </div>
+      <div class="section-header-actions">
+        <button type="button" id="brankas-kunci-btn" class="btn-secondary">Kunci Brankas</button>
+      </div>
+    </div>
+    ${pesan}
+    <section class="dash-card">
+      <div class="dash-card-header"><div class="dash-card-heading-group">
+        <h3 class="dash-card-title">Daftar Kata Sandi</h3>
+        <span class="dash-card-caption">Terenkripsi AES-GCM; kunci diturunkan dari sandi utama.</span>
+      </div></div>
+      <div class="dash-card-body">${daftarHtml}</div>
+    </section>
+    <section class="dash-card">
+      <div class="dash-card-header"><div class="dash-card-heading-group">
+        <h3 class="dash-card-title">${entriUbah ? "Ubah Kata Sandi" : "Tambah Kata Sandi"}</h3>
+      </div></div>
+      <div class="dash-card-body">${formulirEntri(entriUbah)}</div>
+    </section>
+  </div>`;
+}
