@@ -159,3 +159,27 @@ export function tautanLokasiPeta(lokasi) {
   const kueri = ekstrakKoordinatLokasi(bersih) || bersih;
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(kueri)}`;
 }
+
+/**
+ * Menyusun nilai kolom Lokasi dari sebuah pintasan (v2.8.1). Bila `isi` pintasan
+ * HANYA berupa koordinat, nama pintasan ditambahkan di depan ("Nama (lat,lng)")
+ * sehingga kartu menampilkan nama dan tautan peta mengacu ke koordinat. Bila
+ * `isi` sudah memuat teks lain (mis. alamat), dipakai apa adala.
+ * @param {string} nama - Nama pintasan
+ * @param {string} isi - Isi lokasi (alamat/koordinat)
+ * @returns {string} nilai untuk diisikan ke kolom Lokasi
+ */
+export function susunLokasiDariPintasan(nama, isi) {
+  const namaBersih = String(nama || "").trim();
+  const isiBersih = String(isi || "").trim();
+  if (!isiBersih) return namaBersih;
+  const koordinat = ekstrakKoordinatLokasi(isiBersih);
+  if (!koordinat || !namaBersih) return isiBersih;
+  const sisa = isiBersih
+    .replace(POLA_KOORDINAT, " ")
+    .replace(/[（(]\s*[)）]/g, " ")
+    .replace(/[\s,]+/g, " ")
+    .trim();
+  if (sisa) return isiBersih;
+  return `${namaBersih} (${koordinat})`;
+}
