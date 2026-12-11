@@ -8,36 +8,30 @@ import { isSandiRahasiaSudahDisetel, isRahasiaTerbuka } from "./inti.js";
 let sudahRenderModal = false;
 
 const HTML_MODAL_BUKA = `
-  <div id="rahasia-unlock-modal" class="modal-backdrop" hidden data-modal="rahasia">
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="rahasia-unlock-title">
-      <div class="modal-head">
-        <h3 id="rahasia-unlock-title" class="modal-title">Buka Item Rahasia</h3>
-        <button type="button" class="modal-close" data-action="rahasia-tutup-modal" aria-label="Tutup">×</button>
-      </div>
+  <div id="rahasia-unlock-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="rahasia-unlock-title" hidden>
+    <div class="modal-dialog">
+      <h2 id="rahasia-unlock-title" class="modal-title">Buka Item Rahasia</h2>
+      <p class="modal-desc">Konten ini dirahasiakan. Masukkan sandi rahasia untuk membuka seluruh item rahasia pada sesi ini.</p>
       <form id="rahasia-unlock-form" class="brankas-form" autocomplete="off">
-        <p class="field-hint-text">Konten ini dirahasiakan. Masukkan sandi rahasia untuk membuka seluruh item rahasia pada sesi ini.</p>
         <div class="form-field">
           <label for="rahasia-sandi-input" class="form-label">Sandi Rahasia</label>
           <input type="password" id="rahasia-sandi-input" class="form-input" minlength="4" required autofocus />
         </div>
         <p id="rahasia-unlock-error" class="field-hint-text settings-status-danger" hidden></p>
         <div class="modal-actions">
-          <button type="submit" class="btn-primary">Buka</button>
           <button type="button" class="btn-secondary" data-action="rahasia-tutup-modal">Batal</button>
+          <button type="submit" class="btn-primary">Buka</button>
         </div>
       </form>
     </div>
   </div>`;
 
 const HTML_MODAL_BUAT = `
-  <div id="rahasia-buat-modal" class="modal-backdrop" hidden data-modal="rahasia">
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="rahasia-buat-title">
-      <div class="modal-head">
-        <h3 id="rahasia-buat-title" class="modal-title">Buat Sandi Rahasia</h3>
-        <button type="button" class="modal-close" data-action="rahasia-tutup-modal" aria-label="Tutup">×</button>
-      </div>
+  <div id="rahasia-buat-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="rahasia-buat-title" hidden>
+    <div class="modal-dialog">
+      <h2 id="rahasia-buat-title" class="modal-title">Buat Sandi Rahasia</h2>
+      <p class="modal-desc">Belum ada sandi rahasia. Tentukan sandi minimal 4 karakter untuk mengunci item rahasia. Sandi tidak disimpan; hanya verifikasinya yang tersimpan.</p>
       <form id="rahasia-buat-form" class="brankas-form" autocomplete="off">
-        <p class="field-hint-text">Belum ada sandi rahasia. Tentukan sandi minimal 4 karakter untuk mengunci item rahasia. Sandi tidak disimpan; hanya verifikasinya yang tersimpan.</p>
         <div class="form-field">
           <label for="rahasia-buat-input" class="form-label">Sandi Rahasia</label>
           <input type="password" id="rahasia-buat-input" class="form-input" minlength="4" required />
@@ -48,8 +42,8 @@ const HTML_MODAL_BUAT = `
         </div>
         <p id="rahasia-buat-error" class="field-hint-text settings-status-danger" hidden></p>
         <div class="modal-actions">
-          <button type="submit" class="btn-primary">Simpan & Buka</button>
           <button type="button" class="btn-secondary" data-action="rahasia-tutup-modal">Batal</button>
+          <button type="submit" class="btn-primary">Simpan &amp; Buka</button>
         </div>
       </form>
     </div>

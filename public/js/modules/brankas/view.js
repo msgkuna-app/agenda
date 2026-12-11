@@ -13,6 +13,10 @@ import {
 } from "./inti.js";
 
 const IKON_GEMBOK = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
+const IKON_LIHAT = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
+const IKON_SALIN = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+const IKON_UBAH = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`;
+const IKON_HAPUS = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
 
 function barisEntri(item) {
   const id = escapeHtml(item.id);
@@ -34,10 +38,10 @@ function barisEntri(item) {
           </span>
         </div>
         <div class="brankas-item-aksi">
-          <button type="button" class="btn-ikon" data-action="brankas-lihat" data-id="${id}" title="Lihat/sembunyikan sandi">Lihat</button>
-          <button type="button" class="btn-ikon" data-action="brankas-salin" data-id="${id}" title="Salin sandi">Salin</button>
-          <button type="button" class="btn-ikon" data-action="brankas-ubah" data-id="${id}" title="Ubah">Ubah</button>
-          <button type="button" class="btn-ikon btn-ikon-bahaya" data-action="brankas-hapus" data-id="${id}" title="Hapus">Hapus</button>
+          <button type="button" class="btn-ikon" data-action="brankas-lihat" data-id="${id}" title="Lihat/sembunyikan sandi" aria-label="Lihat/sembunyikan sandi">${IKON_LIHAT}</button>
+          <button type="button" class="btn-ikon" data-action="brankas-salin" data-id="${id}" title="Salin sandi" aria-label="Salin sandi">${IKON_SALIN}</button>
+          <button type="button" class="btn-ikon" data-action="brankas-ubah" data-id="${id}" title="Ubah" aria-label="Ubah">${IKON_UBAH}</button>
+          <button type="button" class="btn-ikon btn-ikon-bahaya" data-action="brankas-hapus" data-id="${id}" title="Hapus" aria-label="Hapus">${IKON_HAPUS}</button>
         </div>
       </div>
       ${catatan}
