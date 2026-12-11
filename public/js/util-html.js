@@ -101,13 +101,61 @@ export const NAMA_BULAN_PENDEK = [
 ];
 
 /**
- * Tautan pencarian lokasi pada Google Maps (v1.8.77). Nama tempat diketik apa
- * adanya ke kotak pencarian Maps; koordinat juga bekerja ("-6.2,106.8").
+ * Pola pasangan koordinat desimal "lintang, bujur" di dalam teks lokasi,
+ * mis. "-6.2000,106.8166" atau "(-6.2000, 106.8166)".
+ */
+const POLA_KOORDINAT = /(-?\d{1,3}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)/;
+
+/**
+ * Mengambil koordinat "lintang,bujur" yang sah dari teks lokasi, atau null.
+ * Wajib ada minimal satu angka desimal agar alamat seperti "Ruang 3, 5"
+ * tidak salah dibaca sebagai koordinat.
+ * @param {string} lokasi
+ * @returns {string|null} "lat,lng" ternormalisasi, atau null
+ */
+export function ekstrakKoordinatLokasi(lokasi) {
+  const bersih = String(lokasi || "").trim();
+  if (!bersih) return null;
+  const cocok = bersih.match(POLA_KOORDINAT);
+  if (!cocok) return null;
+  if (!cocok[1].includes(".") && !cocok[2].includes(".")) return null;
+  const lat = Number.parseFloat(cocok[1]);
+  const lng = Number.parseFloat(cocok[2]);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
+  return `${lat},${lng}`;
+}
+
+/**
+ * Teks lokasi untuk DITAMPILKAN: bagian koordinat dibuang sehingga yang
+ * terlihat hanya nama lokasi. Bila tidak memuat koordinat, dikembalikan apa adanya.
+ * @param {string} lokasi
+ * @returns {string}
+ */
+export function namaTampilLokasi(lokasi) {
+  const bersih = String(lokasi || "").trim();
+  if (!bersih || !ekstrakKoordinatLokasi(bersih)) return bersih;
+  const hasil = bersih
+    .replace(POLA_KOORDINAT, " ")
+    .replace(/[（(]\s*[)）]/g, " ")
+    .replace(/(\s*,\s*)+$/g, "")
+    .replace(/\s*,\s*(?=,)/g, "")
+    .replace(/\s*,\s*/g, ", ")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+  return hasil || bersih;
+}
+
+/**
+ * Tautan lokasi pada Google Maps (v1.8.77; koordinat sejak v2.8.0). Bila teks
+ * lokasi memuat koordinat (mis. "Kantor Pusat (-6.2,106.8)"), tautan mengacu ke
+ * KOORDINAT itu; bila tidak, teks dipakai sebagai kueri pencarian seperti dulu.
  * @param {string} lokasi
  * @returns {string} URL, atau "" bila lokasi kosong
  */
 export function tautanLokasiPeta(lokasi) {
   const bersih = String(lokasi || "").trim();
   if (!bersih) return "";
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(bersih)}`;
+  const kueri = ekstrakKoordinatLokasi(bersih) || bersih;
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(kueri)}`;
 }

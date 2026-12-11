@@ -10,7 +10,7 @@ import { formatPesanGalatFirestore } from "./services/firestoreService.js";
 import { MAKS_HARI_RENTANG, SATU_HARI_MS } from "./config/constants.js";
 import { tanggalLokal, hariIni, tambahHari, parseTanggal, akhiriRentang, jumlahHariRentang, rentangBersinggungan } from "./util-tanggal.js";
 import { pindahKeBagian } from "./sidebar.js";
-import { escapeHtml, svgIkon, NAMA_HARI, NAMA_BULAN, NAMA_BULAN_PENDEK, tautanLokasiPeta } from "./util-html.js";
+import { escapeHtml, svgIkon, NAMA_HARI, NAMA_BULAN, NAMA_BULAN_PENDEK, tautanLokasiPeta, namaTampilLokasi } from "./util-html.js";
 import {
   DAFTAR_STATUS_KEGIATAN,
   manajerKategoriKegiatan,
@@ -296,7 +296,7 @@ function renderKartuItemJadwal(item) {
     <div class="kegiatan-meta-list">
       <span class="kegiatan-meta-item">${IKON_JAM}<span>${escapeHtml(rentangWaktu)}</span></span>
       ${infoRentangHtml}
-      ${item.lokasi ? `<a class="kegiatan-meta-item kegiatan-meta-lokasi" href="${escapeHtml(tautanLokasiPeta(item.lokasi))}" target="_blank" rel="noopener noreferrer" title="Buka lokasi di Google Maps">${IKON_LOKASI}<span>${escapeHtml(item.lokasi)}</span></a>` : ""}
+      ${item.lokasi ? `<a class="kegiatan-meta-item kegiatan-meta-lokasi" href="${escapeHtml(tautanLokasiPeta(item.lokasi))}" target="_blank" rel="noopener noreferrer" title="Buka lokasi di Google Maps">${IKON_LOKASI}<span>${escapeHtml(namaTampilLokasi(item.lokasi))}</span></a>` : ""}
       ${metaCatatanHtml}
     </div>
     ${item.catatan ? `<p class="kegiatan-card-note">${escapeHtml(item.catatan)}</p>` : ""}
@@ -678,7 +678,7 @@ function segarkanIsiDialogDetailKegiatan() {
   <dl class="detail-meta-grid">
     <div class="detail-meta-row"><dt>Tanggal</dt><dd>${escapeHtml(formatRentangTanggal(item))}</dd></div>
     <div class="detail-meta-row"><dt>Waktu</dt><dd>${escapeHtml(rentangWaktu)}</dd></div>
-    ${item.lokasi ? `<div class="detail-meta-row"><dt>Lokasi</dt><dd><a class="detail-lokasi-link" href="${escapeHtml(tautanLokasiPeta(item.lokasi))}" target="_blank" rel="noopener noreferrer" title="Buka lokasi di Google Maps">${escapeHtml(item.lokasi)}</a></dd></div>` : ""}
+    ${item.lokasi ? `<div class="detail-meta-row"><dt>Lokasi</dt><dd><a class="detail-lokasi-link" href="${escapeHtml(tautanLokasiPeta(item.lokasi))}" target="_blank" rel="noopener noreferrer" title="Buka lokasi di Google Maps">${escapeHtml(namaTampilLokasi(item.lokasi))}</a></dd></div>` : ""}
   </dl>
   ${item.catatan ? `<div class="detail-note-wrap"><span class="form-label">Catatan</span><p class="kegiatan-card-note">${escapeHtml(item.catatan)}</p></div>` : ""}
   <div class="form-field">

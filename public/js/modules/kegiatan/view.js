@@ -6,7 +6,7 @@
  * memengaruhi tampilan.
  */
 import { DAFTAR_STATUS_KEGIATAN, MAKS_HARI_RENTANG, TAHUN_ARSIP_TERSEDIA } from "../../config/constants.js";
-import { escapeHtml, svgIkon, NAMA_HARI, NAMA_BULAN, tautanLokasiPeta } from "../../util-html.js";
+import { escapeHtml, svgIkon, NAMA_HARI, NAMA_BULAN, tautanLokasiPeta, namaTampilLokasi } from "../../util-html.js";
 import { TANPA_KATEGORI_INFO } from "../kategori/index.js";
 import { initFilterPanel } from "../../filter-panel.js";
 import { parseTanggal, jumlahHariRentang, akhiriRentang, geserTanggal } from "../../util-tanggal.js";
@@ -432,7 +432,7 @@ function renderKartuKegiatan(item, sedangOnline) {
     <div class="kegiatan-meta-list">
       <span class="kegiatan-meta-item">${IKON_KALENDER_META}<span>${escapeHtml(formatRentangTanggal(item))}</span></span>
       ${rentangWaktu ? `<span class="kegiatan-meta-item">${IKON_JAM_META}<span>${escapeHtml(rentangWaktu)}</span></span>` : ""}
-      ${item.lokasi ? `<a class="kegiatan-meta-item kegiatan-meta-lokasi" href="${escapeHtml(tautanLokasiPeta(item.lokasi))}" target="_blank" rel="noopener noreferrer" title="Buka lokasi di Google Maps">${IKON_LOKASI_META}<span>${escapeHtml(item.lokasi)}</span></a>` : ""}
+      ${item.lokasi ? `<a class="kegiatan-meta-item kegiatan-meta-lokasi" href="${escapeHtml(tautanLokasiPeta(item.lokasi))}" target="_blank" rel="noopener noreferrer" title="Buka lokasi di Google Maps">${IKON_LOKASI_META}<span>${escapeHtml(namaTampilLokasi(item.lokasi))}</span></a>` : ""}
       ${catatanTerkait.length > 0 ? `<span class="kegiatan-meta-item">${IKON_CATATAN_META}<span>${catatanTerkait.length} catatan terkait</span></span>` : ""}
     </div>
     ${item.catatan ? `<p class="kegiatan-card-note">${escapeHtml(item.catatan)}</p>` : ""}

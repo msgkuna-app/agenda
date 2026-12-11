@@ -16,7 +16,7 @@ import { pindahKeBagian } from "./sidebar.js";
 import { ambilSemuaKegiatanSekaliPakai } from "./modules/kegiatan/index.js";
 import { ambilSemuaCatatanSekaliPakai } from "./modules/catatan/index.js";
 import { ambilSemuaDokumenSekaliPakai } from "./modules/dokumen/index.js";
-import { escapeHtml, svgIkon } from "./util-html.js";
+import { escapeHtml, svgIkon, namaTampilLokasi } from "./util-html.js";
 import { akhiriRentang } from "./util-tanggal.js";
 import { apakahRahasiaTerbuka } from "./modules/rahasia/index.js";
 
@@ -257,7 +257,7 @@ export function cariGlobal(kueri, sumber = {}) {
     const skorJudul = jumlahDiJudul === kataKueri.length ? 2 : jumlahDiJudul > 0 ? 1 : 0;
     const waktuUrut = String(item.updatedAt || item.tanggal || item.createdAt || "");
 
-    const teksCuplikanSumber = catatan || lokasi || judul;
+    const teksCuplikanSumber = catatan || namaTampilLokasi(lokasi) || judul;
     const cuplikan = buatCuplikan(teksCuplikanSumber, kataKueri);
 
     hasilKeg.push({
@@ -570,7 +570,7 @@ function renderHasil(hasil, kataKueri) {
         const tglLabel = akhirStr && akhirStr !== item.tanggal
           ? `${tglStr} – ${formatTanggalSingkat(akhirStr)}`
           : tglStr;
-        const sub = [tglLabel, item.status, item.lokasi].filter(Boolean).join(" • ");
+        const sub = [tglLabel, item.status, namaTampilLokasi(item.lokasi)].filter(Boolean).join(" • ");
 
         return `
           <div

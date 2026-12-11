@@ -15,6 +15,7 @@ import {
   getDaftarKegiatan
 } from "../kegiatan/index.js";
 import { rentangBersinggungan, akhiriRentang } from "../../util-tanggal.js";
+import { namaTampilLokasi } from "../../util-html.js";
 import { formatTanggalSetempat } from "./format.js";
 import {
   ambilInfoJenisLaporan,
@@ -143,7 +144,7 @@ function susunLaporanKegiatan(konteks) {
       String(item.judul || ""),
       infoKat.nama,
       st,
-      String(item.lokasi || "-"),
+      namaTampilLokasi(item.lokasi) || "-",
       String(item.catatan || "-")
     ];
   });

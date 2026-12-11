@@ -8,7 +8,7 @@
  * Sesuai panduan: ES modules, murni tanpa framework, WCAG AA, SVG inline.
  */
 
-import { escapeHtml } from "./util-html.js";
+import { escapeHtml, namaTampilLokasi } from "./util-html.js";
 export { escapeHtml };
 
 /**
@@ -361,8 +361,9 @@ export function renderTimelineHarian(wadah, daftarKegiatan, opsi = {}) {
     const durasiMenit = ev.selesaiMenit - ev.mulaiMenit;
     const isBlokPendek = durasiMenit < 45;
 
-    const ariaLabel = `${item.judul}, ${jamMulaiStr} sampai ${jamSelesaiStr}${item.lokasi ? `, lokasi ${item.lokasi}` : ""}`;
-    const titleAttr = `${item.judul}\n${rentangWaktuStr} • ${namaKat}${item.lokasi ? `\nLokasi: ${item.lokasi}` : ""}${item.status ? `\nStatus: ${item.status}` : ""}`;
+    const namaLokasi = namaTampilLokasi(item.lokasi);
+    const ariaLabel = `${item.judul}, ${jamMulaiStr} sampai ${jamSelesaiStr}${namaLokasi ? `, lokasi ${namaLokasi}` : ""}`;
+    const titleAttr = `${item.judul}\n${rentangWaktuStr} • ${namaKat}${namaLokasi ? `\nLokasi: ${namaLokasi}` : ""}${item.status ? `\nStatus: ${item.status}` : ""}`;
 
     htmlBlokKegiatan += `
       <button
@@ -379,7 +380,7 @@ export function renderTimelineHarian(wadah, daftarKegiatan, opsi = {}) {
             <span class="tl-event-title">${escapeHtml(item.judul)}</span>
           </div>
           <span class="tl-event-time">${escapeHtml(rentangWaktuStr)}</span>
-          ${!isBlokPendek && item.lokasi ? `<span class="tl-event-location">${IKON_LOKASI}<span>${escapeHtml(item.lokasi)}</span></span>` : ""}
+          ${!isBlokPendek && namaLokasi ? `<span class="tl-event-location">${IKON_LOKASI}<span>${escapeHtml(namaLokasi)}</span></span>` : ""}
         </div>
       </button>`;
   }

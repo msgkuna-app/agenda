@@ -9,6 +9,7 @@
 import { hariIni, parseTanggal } from "./util-tanggal.js";
 import {
   escapeHtml,
+  namaTampilLokasi,
   NAMA_HARI_LENGKAP,
   NAMA_BULAN_LENGKAP,
 } from "./util-html.js";
@@ -160,7 +161,7 @@ export function bangunHtmlTemplatDokumen(parameter) {
     : "[Isi waktu rapat]";
   const waktuAman = escapeHtml(waktuRapatMentah);
 
-  const tempatMentah = String(kegiatan?.lokasi || "").trim() || "[Isi tempat / ruang rapat]";
+  const tempatMentah = namaTampilLokasi(kegiatan?.lokasi) || "[Isi tempat / ruang rapat]";
   const tempatAman = escapeHtml(tempatMentah);
 
   const catatanKegiatanMentah = String(kegiatan?.catatan || "").trim();
