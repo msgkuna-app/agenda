@@ -107,6 +107,13 @@ export const AMBANG_KOMPRESI_FOTO_BYTES = 350 * 1024;
 // salah isian (mis. tanggal selesai bertahun-tahun) tidak membebani antarmuka.
 export const MAKS_HARI_RENTANG = 120;
 
+// Kriptografi brankas kata sandi & sandi rahasia (v2.2.0).
+// Kunci AES-GCM diturunkan dari sandi utama via PBKDF2-SHA256; sandi utama
+// TIDAK pernah disimpan, hanya hash verifikasinya (garam + turunan PBKDF2).
+export const ITERASI_PBKDF2 = 210000;
+export const PANJANG_GARAM_BYTES = 16;
+export const PANJANG_IV_BYTES = 12;
+
 // Pencarian global
 export const DEBOUNCE_DELAY_MS = 120;
 export const BATAS_HASIL_PER_KELOMPOK = 5;
@@ -131,12 +138,16 @@ export const KOLEKSI = Object.freeze({
   CATATAN: "catatan",
   LAPORAN: "laporan",
   PENGATURAN: "pengaturan",
-  FOTO: "foto"
+  FOTO: "foto",
+  LOKASI: "lokasi",
+  KATA_SANDI: "kataSandi"
 });
 export const DOK_PENGATURAN = Object.freeze({
   CADANGAN: "cadangan",
   DRIVE: "drive",
-  HARI_LIBUR: "hariLibur"
+  HARI_LIBUR: "hariLibur",
+  BRANKAS: "brankas",
+  RAHASIA: "rahasia"
 });
 
 // Koleksi yang memakai hapus lunak (dihapusAt) beserta label tampilannya.
@@ -152,7 +163,7 @@ export const KOLEKSI_HAPUS_LUNAK = Object.freeze([
 ]);
 
 // Versi cadangan bila sw.js tidak terbaca. WAJIB sama dengan VERSION di sw.js (skrip klasik, tidak bisa mengimpor).
-export const VERSI_CADANGAN_SW = "agenda-arsip-v1.8.83";
+export const VERSI_CADANGAN_SW = "agenda-arsip-v2.0.0";
 
 // Batas paket gratis Firestore (Spark). Nilai teks dipakai pada kartu "Kapasitas Layanan"
 // di Pengaturan; nilai angka dipakai untuk menghitung persentase perkiraan pemakaian lokal.
