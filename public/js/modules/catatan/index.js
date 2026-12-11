@@ -31,7 +31,8 @@ export {
 
 export {
   sorotCatatanDiHalaman,
-  perbaruiStatusJaringanCatatan
+  perbaruiStatusJaringanCatatan,
+  renderDaftarCatatan
 } from "./view.js";
 
 export {

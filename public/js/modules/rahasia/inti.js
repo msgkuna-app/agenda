@@ -85,6 +85,32 @@ export async function bukaRahasia(sandi) {
   beritahuPerubahanRahasiaSesi();
 }
 
+/** Mengganti sandi rahasia; sandi lama wajib benar, item rahasia tetap terbuka. */
+export async function gantiSandiRahasia(sandiLama, sandiBaru) {
+  if (!isSandiRahasiaSudahDisetel()) {
+    throw new Error("Sandi rahasia belum disiapkan.");
+  }
+  const lama = String(sandiLama || "");
+  const verifikasiLama = await hashVerifikasi(lama, pengaturanRahasia.garam);
+  if (verifikasiLama !== pengaturanRahasia.verifikasi) {
+    throw new Error("Sandi rahasia lama salah.");
+  }
+  const baru = String(sandiBaru || "");
+  if (baru.length < 4) {
+    throw new Error("Sandi rahasia baru minimal 4 karakter.");
+  }
+  const garam = acakGaram();
+  const verifikasi = await hashVerifikasi(baru, garam);
+  await simpanItem(KOLEKSI.PENGATURAN, DOK_PENGATURAN.RAHASIA, {
+    garam,
+    verifikasi,
+    updatedAt: new Date().toISOString(),
+  });
+  pengaturanRahasia = { garam, verifikasi };
+  terbuka = true;
+  beritahuPerubahanRahasiaSesi();
+}
+
 /** Mengunci kembali item rahasia (tanpa keluar aplikasi). */
 export function kunciRahasia() {
   terbuka = false;
@@ -95,4 +121,5 @@ export function kunciRahasia() {
 export function resetRahasiaSesi() {
   terbuka = false;
   pengaturanRahasia = null;
+  beritahuPerubahanRahasiaSesi();
 }

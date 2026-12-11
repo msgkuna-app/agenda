@@ -6,10 +6,16 @@
  */
 import { tampilkanToast } from "../../shared/toast.js";
 import { formatPesanGalatFirestore } from "../../services/firestoreService.js";
-import { renderHalamanBrankas } from "./view.js";
+import {
+  renderHalamanBrankas,
+  tampilkanModalGantiBrankas,
+  tutupModalGantiBrankas,
+  tampilkanPesanErrorGantiBrankas,
+} from "./view.js";
 import {
   setelSandiUtama,
   bukaBrankas,
+  gantiSandiUtama,
   kunciBrankas,
   tambahEntriBrankas,
   ubahEntriBrankas,
@@ -24,6 +30,7 @@ import {
 
 let sudahDipasang = false;
 let idSedangDiubah = "";
+let tabBrankas = "daftar"; // "daftar" | "tambah"
 
 function nilaiInput(id) {
   const el = document.getElementById(id);
@@ -35,7 +42,18 @@ function panelBrankas() {
 }
 
 function tampilkanPesan(pesan) {
-  renderHalamanBrankas({ pesan, editId: idSedangDiubah });
+  renderHalamanBrankas({ pesan, editId: idSedangDiubah, tab: tabBrankas });
+}
+
+/** Merender ulang panel dengan keadaan tab + entri yang sedang diubah. */
+function renderPanel() {
+  renderHalamanBrankas({ editId: idSedangDiubah, tab: tabBrankas });
+}
+
+function keModeDaftar() {
+  idSedangDiubah = "";
+  tabBrankas = "daftar";
+  renderPanel();
 }
 
 async function tanganiSetup(form) {
@@ -48,6 +66,7 @@ async function tanganiSetup(form) {
   try {
     await setelSandiUtama(sandi);
     idSedangDiubah = "";
+    tabBrankas = "daftar";
     tampilkanToast("Brankas dibuat. Jangan lupa sandi utamanya.", "success");
     renderHalamanBrankas({});
   } catch (err) {
@@ -60,6 +79,7 @@ async function tanganiBuka(form) {
   try {
     await bukaBrankas(sandi);
     idSedangDiubah = "";
+    tabBrankas = "daftar";
     renderHalamanBrankas({});
   } catch (err) {
     tampilkanPesan(err instanceof Error ? err.message : "Gagal membuka brankas.");
@@ -88,7 +108,8 @@ async function tanganiEntri(form) {
       tampilkanToast("Kata sandi ditambahkan.", "success");
     }
     idSedangDiubah = "";
-    renderHalamanBrankas({});
+    tabBrankas = "daftar";
+    renderPanel();
   } catch (err) {
     tampilkanPesan(formatPesanGalatFirestore(err));
   }
@@ -129,7 +150,8 @@ async function tanganiKlik(tombol) {
   }
   if (aksi === "brankas-ubah") {
     idSedangDiubah = id;
-    renderHalamanBrankas({ editId: id });
+    tabBrankas = "tambah";
+    renderPanel();
     return;
   }
   if (aksi === "brankas-hapus") {
@@ -138,10 +160,31 @@ async function tanganiKlik(tombol) {
       await hapusEntriBrankas(id);
       if (idSedangDiubah === id) idSedangDiubah = "";
       tampilkanToast("Kata sandi dihapus.", "info");
-      renderHalamanBrankas({});
+      renderPanel();
     } catch (err) {
       tampilkanPesan(formatPesanGalatFirestore(err));
     }
+  }
+}
+
+async function tanganiGantiSandiUtama(form) {
+  const lama = nilaiInput("brankas-ganti-lama");
+  const baru = nilaiInput("brankas-ganti-baru");
+  const ulang = nilaiInput("brankas-ganti-ulang");
+  if (baru !== ulang) {
+    tampilkanPesanErrorGantiBrankas("Sandi baru dan ulangannya tidak sama.");
+    return;
+  }
+  try {
+    await gantiSandiUtama(lama, baru);
+    tutupModalGantiBrankas();
+    form.reset();
+    tampilkanToast("Sandi utama brankas berhasil diganti.", "success");
+    renderPanel();
+  } catch (err) {
+    tampilkanPesanErrorGantiBrankas(
+      err instanceof Error ? err.message : "Gagal mengganti sandi utama brankas.",
+    );
   }
 }
 
@@ -151,29 +194,52 @@ export function initBrankas() {
   sudahDipasang = true;
 
   document.addEventListener("click", (e) => {
+    if (!(e.target instanceof Element)) return;
+
+    if (e.target.closest("[data-action='brankas-tutup-ganti']")) {
+      tutupModalGantiBrankas();
+      return;
+    }
+
     const panel = panelBrankas();
-    if (!panel || !(e.target instanceof Element) || !panel.contains(e.target)) return;
+    if (!panel || !panel.contains(e.target)) return;
 
     const tombolAksi = e.target.closest("button[data-action^='brankas-']");
     if (tombolAksi) {
       tanganiKlik(tombolAksi);
       return;
     }
+    const tombolTab = e.target.closest("button[data-brankas-tab]");
+    if (tombolTab) {
+      const tab = tombolTab.getAttribute("data-brankas-tab");
+      if (tab === "daftar" || tab === "tambah") {
+        tabBrankas = tab;
+        renderPanel();
+      }
+      return;
+    }
+    if (e.target.closest("#brankas-ganti-btn")) {
+      tampilkanModalGantiBrankas();
+      return;
+    }
     if (e.target.closest("#brankas-kunci-btn")) {
       kunciBrankas();
-      idSedangDiubah = "";
-      renderHalamanBrankas({});
+      keModeDaftar();
       return;
     }
     if (e.target.closest("#brankas-batal-ubah")) {
-      idSedangDiubah = "";
-      renderHalamanBrankas({});
+      keModeDaftar();
     }
   });
 
   document.addEventListener("submit", (e) => {
     const form = e.target;
     if (!(form instanceof HTMLFormElement)) return;
+    if (form.id === "brankas-ganti-form") {
+      e.preventDefault();
+      tanganiGantiSandiUtama(form);
+      return;
+    }
     if (!panelBrankas() || !panelBrankas().contains(form)) return;
     if (form.id === "brankas-setup-form") {
       e.preventDefault();
@@ -187,15 +253,15 @@ export function initBrankas() {
     }
   });
 
-  onPerubahanBrankas(() => renderHalamanBrankas({ editId: idSedangDiubah }));
+  onPerubahanBrankas(renderPanel);
 }
 
 /** Memuat pengaturan sandi utama lalu berlangganan entri; merender panel. */
 export async function subscribeBrankas() {
-  renderHalamanBrankas({});
-  langgananBrankas({ onData: () => renderHalamanBrankas({ editId: idSedangDiubah }) });
+  renderHalamanBrankas({ tab: tabBrankas });
+  langgananBrankas({ onData: renderPanel });
   await muatPengaturanBrankas();
-  renderHalamanBrankas({ editId: idSedangDiubah });
+  renderPanel();
 }
 
 /** Melepas langganan dan mereset sesi brankas (dipanggil saat keluar). */
@@ -203,6 +269,7 @@ export function lepasBrankas() {
   lepasLanggananBrankas();
   resetBrankasSesi();
   idSedangDiubah = "";
+  tabBrankas = "daftar";
   renderHalamanBrankas({});
 }
 

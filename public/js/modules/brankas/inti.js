@@ -149,6 +149,61 @@ export function kunciBrankas() {
   beritahuPerubahanBrankas();
 }
 
+/**
+ * Mengganti sandi utama brankas: verifikasi sandi lama, turunkan kunci baru
+ * dari garam baru, enkripsi ulang SELURUH entri (termasuk yang dihapus lunak)
+ * dengan kunci baru, lalu simpan pengaturan baru. Sesi tetap terbuka.
+ */
+export async function gantiSandiUtama(sandiLama, sandiBaru) {
+  if (!isBrankasSudahDisetel()) {
+    throw new Error("Brankas belum disiapkan.");
+  }
+  if (!isBrankasTerbuka()) {
+    throw new Error("Brankas terkunci. Buka dengan sandi utama lama terlebih dahulu.");
+  }
+  const lama = String(sandiLama || "");
+  const verifikasiLama = await hashVerifikasi(lama, pengaturanBrankas.garam);
+  if (verifikasiLama !== pengaturanBrankas.verifikasi) {
+    throw new Error("Sandi utama lama salah.");
+  }
+  const baru = String(sandiBaru || "");
+  if (baru.length < 6) {
+    throw new Error("Sandi utama baru minimal 6 karakter.");
+  }
+
+  const kunciLama = kunciAktif;
+  const garam = acakGaram();
+  const kunciBaru = await turunkanKunciDariSandi(baru, garam);
+  const verifikasi = await hashVerifikasi(baru, garam);
+  const sekarang = new Date().toISOString();
+
+  // Enkripsi ulang seluruh entri (aktif maupun terhapus lunak) dengan kunci baru.
+  for (const mentah of petaTerenkripsi.values()) {
+    try {
+      const json = await dekripsi(mentah.data, mentah.iv, kunciLama);
+      const hasil = await enkripsi(json, kunciBaru);
+      await perbaruiItem(KOLEKSI.KATA_SANDI, mentah.id, {
+        data: hasil.data,
+        iv: hasil.iv,
+        updatedAt: sekarang,
+      });
+    } catch (_err) {
+      console.warn("Gagal mengenkripsi ulang satu entri brankas:", mentah.id);
+    }
+  }
+
+  await simpanItem(KOLEKSI.PENGATURAN, DOK_PENGATURAN.BRANKAS, {
+    garam,
+    verifikasi,
+    updatedAt: sekarang,
+  });
+  pengaturanBrankas = { garam, verifikasi };
+  kunciAktif = kunciBaru;
+  terbuka = true;
+  await segarkanEntriTerbuka();
+  beritahuPerubahanBrankas();
+}
+
 /** Mereset seluruh state sesi brankas (dipanggil saat keluar aplikasi). */
 export function resetBrankasSesi() {
   kunciAktif = null;

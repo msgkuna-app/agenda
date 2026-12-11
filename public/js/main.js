@@ -55,6 +55,7 @@ import {
   bukaModalFormKegiatan,
   daftarkanPembukaDetailKegiatan,
   periksaDanBeritahuStatusKegiatan,
+  renderDaftarKegiatan,
 } from "./modules/kegiatan/index.js";
 import {
   initHalamanJadwal,
@@ -68,6 +69,7 @@ import {
   unsubscribeDokumen,
   getDaftarDokumen,
   perbaruiStatusJaringanDokumen,
+  renderDaftarDokumen,
 } from "./modules/dokumen/index.js";
 import {
   JENIS_CATATAN_GDOC,
@@ -81,6 +83,7 @@ import {
   perbaruiStatusJaringanCatatan,
   daftarkanPembukaDetailKegiatanCatatan,
   bukaModalCatatanSingkat,
+  renderDaftarCatatan,
 } from "./modules/catatan/index.js";
 import {
   initHalamanLaporan,
@@ -698,11 +701,14 @@ function mulaiAplikasi() {
     segarkanTampilanPengaturan();
   });
 
-  // Saat sesi item rahasia dibuka/dikunci, segarkan tampilan yang sedang terlihat
-  // agar kartu rahasia langsung tersamar atau terbuka.
+  // Saat sesi item rahasia dibuka/dikunci, segarkan SEMUA permukaan yang bisa
+  // menampilkan item rahasia agar kartu langsung tersamar atau terbuka.
   onPerubahanRahasiaSesi(() => {
     renderDashboard();
     renderHalamanJadwal();
+    renderDaftarKegiatan();
+    renderDaftarCatatan();
+    renderDaftarDokumen();
     pindahKeBagian(getActiveSectionId());
   });
 

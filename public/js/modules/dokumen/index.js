@@ -27,7 +27,7 @@ export {
 } from "./format.js";
 
 // --- View --------------------------------------------------------------------
-export { perbaruiStatusJaringanDokumen } from "./view.js";
+export { perbaruiStatusJaringanDokumen, renderDaftarDokumen } from "./view.js";
 
 // --- Controller --------------------------------------------------------------
 export {

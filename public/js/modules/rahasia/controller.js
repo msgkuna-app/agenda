@@ -10,14 +10,17 @@ import { formatPesanGalatFirestore } from "../../services/firestoreService.js";
 import {
   pastikanModalRahasiaTerpasang,
   tampilkanModalBukaRahasia,
+  tampilkanModalKelolaRahasia,
   tutupModalRahasia,
   tampilkanPesanErrorBuka,
   tampilkanPesanErrorBuat,
+  tampilkanPesanErrorGanti,
   isRahasiaTerbuka,
 } from "./view.js";
 import {
   setelSandiRahasia,
   bukaRahasia,
+  gantiSandiRahasia,
   kunciRahasia,
   muatPengaturanRahasia,
   onPerubahanRahasiaSesi,
@@ -93,6 +96,42 @@ async function tanganiBuat(form) {
   }
 }
 
+async function tanganiGanti(form) {
+  const lama = nilaiInput("rahasia-lama-input");
+  const baru = nilaiInput("rahasia-baru-input");
+  const ulang = nilaiInput("rahasia-baru-ulang");
+  if (baru !== ulang) {
+    tampilkanPesanErrorGanti("Sandi baru dan ulangannya tidak sama.");
+    return;
+  }
+  try {
+    await gantiSandiRahasia(lama, baru);
+    tutupModalRahasia();
+    form.reset();
+    tampilkanToast("Sandi rahasia berhasil diganti.", "success");
+  } catch (err) {
+    tampilkanPesanErrorGanti(
+      err instanceof Error ? err.message : "Gagal mengganti sandi rahasia.",
+    );
+  }
+}
+
+/** Menyelaraskan tombol gembok di header dengan keadaan sesi rahasia. */
+function perbaruiTombolHeaderRahasia() {
+  const btn = document.getElementById("header-rahasia-btn");
+  if (!btn) return;
+  const disetel = isSandiRahasiaSudahDisetel();
+  btn.hidden = !disetel;
+  const terbuka = isRahasiaTerbuka();
+  btn.classList.toggle("is-active", terbuka);
+  btn.setAttribute("aria-pressed", terbuka ? "true" : "false");
+  const label = terbuka
+    ? "Item rahasia terbuka. Klik untuk mengunci atau mengganti sandi."
+    : "Item rahasia terkunci. Klik untuk membuka atau mengganti sandi.";
+  btn.title = label;
+  btn.setAttribute("aria-label", label);
+}
+
 /** Memasang delegasi event modal rahasia + penerima perubahan sesi. */
 export function initRahasia() {
   if (sudahDipasang) return;
@@ -100,10 +139,26 @@ export function initRahasia() {
 
   document.addEventListener("click", (e) => {
     if (!(e.target instanceof Element)) return;
-    const tombol = e.target.closest("button[data-action='rahasia-tutup-modal']");
-    if (tombol) {
+
+    if (e.target.closest("button[data-action='rahasia-tutup-modal']")) {
       tutupModalRahasia();
       selesaikanPeminta(false);
+      return;
+    }
+
+    if (e.target.closest("#header-rahasia-btn")) {
+      if (isSandiRahasiaSudahDisetel()) {
+        tampilkanModalKelolaRahasia();
+      } else {
+        mintaBukaRahasia();
+      }
+      return;
+    }
+
+    if (e.target.closest("#rahasia-kunci-btn")) {
+      kunciRahasia();
+      tutupModalRahasia();
+      tampilkanToast("Item rahasia dikunci kembali.", "info");
     }
   });
 
@@ -116,8 +171,14 @@ export function initRahasia() {
     } else if (form.id === "rahasia-buat-form") {
       e.preventDefault();
       tanganiBuat(form);
+    } else if (form.id === "rahasia-ganti-form") {
+      e.preventDefault();
+      tanganiGanti(form);
     }
   });
+
+  onPerubahanRahasiaSesi(perbaruiTombolHeaderRahasia);
+  perbaruiTombolHeaderRahasia();
 }
 
 /** Memuat pengaturan sandi rahasia dari server (saat login). */

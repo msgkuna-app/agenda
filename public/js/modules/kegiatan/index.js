@@ -36,7 +36,7 @@ export {
   unsubscribeKegiatan,
 } from "./controller.js";
 
-export { kelasBadgeStatus } from "./view.js";
+export { kelasBadgeStatus, renderDaftarKegiatan } from "./view.js";
 
 // Pembantu format rentang tanggal (Tahap 8a) untuk konsumen di luar modul.
 export { formatRentangTanggal, formatRentangTanggalSingkat } from "./format.js";

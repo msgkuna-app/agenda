@@ -13,6 +13,18 @@ const IKON_TURUN = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" 
 const IKON_UBAH = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`;
 const IKON_HAPUS = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
 
+const HTML_PANDUAN_KOORDINAT = `
+    <details class="lokasi-panduan">
+      <summary>Cara mendapat titik koordinat (Google Maps)</summary>
+      <ol class="lokasi-panduan-langkah">
+        <li>Buka <strong>Google Maps</strong> di ponsel atau komputer.</li>
+        <li>Cari alamat, atau <strong>tekan lama</strong> titik tujuan di peta sampai muncul pin.</li>
+        <li>Salin koordinat yang muncul (angka desimal), mis. <code>-6.2000, 106.8166</code>.</li>
+        <li>Tempel ke kolom <strong>Isi Lokasi</strong> di atas, boleh ditambah nama tempat.</li>
+      </ol>
+      <p class="field-hint-text">Format koordinat: <strong>lintang, bujur</strong> (desimal). Contoh Jakarta: <code>-6.2000,106.8166</code>. Tautan Google Maps pada kartu kegiatan otomatis tepat sasaran saat isinya memuat koordinat.</p>
+    </details>`;
+
 function barisPintasan(item, indeks, jumlah) {
   const id = escapeHtml(item.id);
   return `
@@ -61,6 +73,7 @@ export function renderKartuLokasi(opsi = {}) {
 
   wadah.innerHTML = `
     <p class="settings-desc-text">Pintasan mengisi kolom <strong>Lokasi</strong> pada form kegiatan. Isi boleh berupa alamat lengkap atau <strong>koordinat</strong> (mis. <code>-6.2000,106.8166</code>) agar tautan Google Maps tepat.</p>
+    ${HTML_PANDUAN_KOORDINAT}
     ${pesan}
     ${daftarHtml}
     <form id="lokasi-form" class="lokasi-form" autocomplete="off">

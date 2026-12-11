@@ -18,6 +18,69 @@ const IKON_SALIN = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" 
 const IKON_UBAH = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`;
 const IKON_HAPUS = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
 
+const HTML_MODAL_GANTI = `
+  <div id="brankas-ganti-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="brankas-ganti-title" hidden>
+    <div class="modal-dialog">
+      <h2 id="brankas-ganti-title" class="modal-title">Ganti Sandi Utama</h2>
+      <p class="modal-desc">Seluruh entri brankas akan dienkripsi ulang dengan sandi utama baru. Masukkan sandi utama lama untuk konfirmasi.</p>
+      <form id="brankas-ganti-form" class="brankas-form" autocomplete="off">
+        <div class="form-field">
+          <label for="brankas-ganti-lama" class="form-label">Sandi Utama Lama</label>
+          <input type="password" id="brankas-ganti-lama" class="form-input" minlength="6" required />
+        </div>
+        <div class="form-field">
+          <label for="brankas-ganti-baru" class="form-label">Sandi Utama Baru</label>
+          <input type="password" id="brankas-ganti-baru" class="form-input" minlength="6" required />
+        </div>
+        <div class="form-field">
+          <label for="brankas-ganti-ulang" class="form-label">Ulangi Sandi Utama Baru</label>
+          <input type="password" id="brankas-ganti-ulang" class="form-input" minlength="6" required />
+        </div>
+        <p id="brankas-ganti-error" class="field-hint-text settings-status-danger" hidden></p>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" data-action="brankas-tutup-ganti">Batal</button>
+          <button type="submit" class="btn-primary">Ganti Sandi Utama</button>
+        </div>
+      </form>
+    </div>
+  </div>`;
+
+let sudahRenderModalGanti = false;
+
+function tampilkan(id, tampil) {
+  const el = document.getElementById(id);
+  if (el) el.hidden = !tampil;
+}
+
+/** Menyuntikkan modal ganti sandi utama ke <body> sekali saja, lalu menampilkannya. */
+export function tampilkanModalGantiBrankas() {
+  if (!sudahRenderModalGanti) {
+    sudahRenderModalGanti = true;
+    const wadah = document.createElement("div");
+    wadah.id = "brankas-ganti-modal-root";
+    wadah.innerHTML = HTML_MODAL_GANTI;
+    document.body.appendChild(wadah);
+  }
+  tampilkanPesanErrorGantiBrankas("");
+  tampilkan("brankas-ganti-modal", true);
+}
+
+export function tutupModalGantiBrankas() {
+  tampilkan("brankas-ganti-modal", false);
+  tampilkanPesanErrorGantiBrankas("");
+}
+
+export function tampilkanPesanErrorGantiBrankas(pesan) {
+  const el = document.getElementById("brankas-ganti-error");
+  if (!el) return;
+  if (pesan) {
+    el.textContent = pesan;
+    el.hidden = false;
+  } else {
+    el.hidden = true;
+  }
+}
+
 function barisEntri(item) {
   const id = escapeHtml(item.id);
   const catatan = item.catatan
@@ -79,6 +142,17 @@ function formulirEntri(entriUbah) {
         ${ubah.id ? `<button type="button" id="brankas-batal-ubah" class="btn-secondary">Batal</button>` : ""}
       </div>
     </form>`;
+}
+
+/** Tab segmen Daftar/Tambah untuk brankas terbuka. */
+function tabsBrankas(tabAktif) {
+  const aktifDaftar = tabAktif === "daftar";
+  const aktifTambah = tabAktif === "tambah";
+  return `
+    <div class="segmented-control brankas-tabs" role="tablist" aria-label="Bagian Brankas">
+      <button type="button" class="segmented-btn${aktifDaftar ? " is-active" : ""}" data-brankas-tab="daftar" role="tab" aria-selected="${aktifDaftar}">Daftar Kata Sandi</button>
+      <button type="button" class="segmented-btn${aktifTambah ? " is-active" : ""}" data-brankas-tab="tambah" role="tab" aria-selected="${aktifTambah}">Tambah Kata Sandi</button>
+    </div>`;
 }
 
 /** Merender isi panel Brankas. */
@@ -152,6 +226,7 @@ export function renderHalamanBrankas(opsi = {}) {
 
   const daftar = getDaftarBrankas();
   const entriUbah = opsi.editId ? daftar.find((item) => item.id === opsi.editId) || null : null;
+  const tabAktif = opsi.tab === "tambah" ? "tambah" : "daftar";
   const daftarHtml = daftar.length
     ? `<ul class="brankas-daftar">${daftar.map(barisEntri).join("")}</ul>`
     : `<p class="field-hint-text">Belum ada kata sandi tersimpan.</p>`;
@@ -163,18 +238,20 @@ export function renderHalamanBrankas(opsi = {}) {
         <p class="section-heading-subtitle">${daftar.length} entri tersimpan. Isi terdekripsi hanya selama sesi ini.</p>
       </div>
       <div class="section-header-actions">
+        <button type="button" id="brankas-ganti-btn" class="btn-secondary">Ganti Sandi Utama</button>
         <button type="button" id="brankas-kunci-btn" class="btn-secondary">Kunci Brankas</button>
       </div>
     </div>
     ${pesan}
-    <section class="dash-card">
+    ${tabsBrankas(tabAktif)}
+    <section class="dash-card" id="brankas-panel-daftar" ${tabAktif === "daftar" ? "" : "hidden"}>
       <div class="dash-card-header"><div class="dash-card-heading-group">
         <h3 class="dash-card-title">Daftar Kata Sandi</h3>
         <span class="dash-card-caption">Terenkripsi AES-GCM; kunci diturunkan dari sandi utama.</span>
       </div></div>
       <div class="dash-card-body">${daftarHtml}</div>
     </section>
-    <section class="dash-card">
+    <section class="dash-card" id="brankas-panel-tambah" ${tabAktif === "tambah" ? "" : "hidden"}>
       <div class="dash-card-header"><div class="dash-card-heading-group">
         <h3 class="dash-card-title">${entriUbah ? "Ubah Kata Sandi" : "Tambah Kata Sandi"}</h3>
       </div></div>
