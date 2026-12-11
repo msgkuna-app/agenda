@@ -273,6 +273,22 @@ export function pastikanKerangkaHalamanPengaturan() {
         </div>
       </section>
 
+      <!-- B4c. Pintasan Lokasi (v2.1.0) -->
+      <details id="settings-lokasi-card" class="dash-card dash-card-lipat" aria-labelledby="settings-lokasi-heading" style="grid-column: 1 / -1;">
+        <summary class="dash-card-header dash-card-summary">
+          <div class="dash-card-heading-group">
+            <h3 id="settings-lokasi-heading" class="dash-card-title">Pintasan Lokasi</h3>
+            <span class="dash-card-caption">Nama pendek berisi alamat &amp; koordinat, sekali klik mengisi kolom Lokasi kegiatan</span>
+          </div>
+          <span class="dash-card-chevron" aria-hidden="true">${IKON_CHEVRON}</span>
+        </summary>
+        <div class="dash-card-body">
+          <div id="settings-lokasi-body">
+            <p class="field-hint-text">Memuat pintasan lokasi...</p>
+          </div>
+        </div>
+      </details>
+
       <!-- B4b. Teknologi yang Digunakan (kartu terlipat) -->
       <details class="dash-card dash-card-lipat" aria-labelledby="settings-tech-heading" style="grid-column: 1 / -1;">
         <summary class="dash-card-header dash-card-summary">

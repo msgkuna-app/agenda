@@ -103,6 +103,7 @@ export function petakanCatatan(d) {
     kegiatanId: String(data.kegiatanId || ""),
     disematkan: Boolean(data.disematkan),
     tanggal: String(data.tanggal || ""),
+    rahasia: data.rahasia === true,
     createdAt: String(data.createdAt || ""),
     updatedAt: String(data.updatedAt || ""),
     dihapusAt: data.dihapusAt || null,

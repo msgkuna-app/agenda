@@ -31,6 +31,7 @@ import {
 import { formatPesanGalatFirestore } from "../../services/firestoreService.js";
 import { kompresFoto } from "./kompresi.js";
 import { formatUkuranBerkas } from "../dokumen/format.js";
+import { mintaBukaRahasia } from "../rahasia/index.js";
 
 let sudahDipasang = false;
 let sedangUnggah = false;
@@ -110,7 +111,7 @@ function tutupModalUnggahFoto(kembalikanFokus = true) {
   fokusSebelumModal = null;
 }
 
-async function unggahBerkasTerpilih(kegiatanId, berkas, tanggalLampiran = "") {
+async function unggahBerkasTerpilih(kegiatanId, berkas, tanggalLampiran = "", rahasia = false) {
   const daftar = Array.from(berkas || []);
   if (!daftar.length) {
     setPesanGalatModal("Pilih satu atau lebih berkas foto terlebih dahulu.");
@@ -168,6 +169,7 @@ async function unggahBerkasTerpilih(kegiatanId, berkas, tanggalLampiran = "") {
       await simpanMetadataFoto({
         kegiatanId,
         tanggal: tanggalTersimpan,
+        rahasia: rahasia === true,
         driveFileId: hasil.id,
         namaFile: hasil.name || berkasUnggah.name,
         tautan: hasil.webViewLink || "",
@@ -256,7 +258,7 @@ export function initFoto() {
   sudahDipasang = true;
 
   // --- Tombol unggah foto pada kartu kegiatan (delegasi dokumen) ---
-  document.addEventListener("click", (evt) => {
+  document.addEventListener("click", async (evt) => {
     const target = evt.target instanceof Element ? evt.target : null;
     if (!target) return;
 
@@ -267,6 +269,15 @@ export function initFoto() {
         tombolUnggah.getAttribute("data-id"),
         tombolUnggah.getAttribute("data-tanggal") || ""
       );
+      return;
+    }
+
+    const tombolBukaRahasia = target.closest('[data-action="buka-rahasia-foto"]');
+    if (tombolBukaRahasia) {
+      evt.preventDefault();
+      // Saat berhasil dibuka, onPerubahanRahasiaSesi (inti rahasia) sudah memicu
+      // render ulang kartu kegiatan (termasuk blok foto) lewat main.js.
+      await mintaBukaRahasia();
       return;
     }
 
@@ -292,7 +303,8 @@ export function initFoto() {
     unggahBerkasTerpilih(
       kegiatanIdSaatIni,
       inputBerkas?.files,
-      ambilTanggalLampiranTerpilih("foto-upload-hari")
+      ambilTanggalLampiranTerpilih("foto-upload-hari"),
+      Boolean(document.getElementById("foto-upload-rahasia")?.checked)
     );
   });
 
@@ -334,7 +346,8 @@ export function initFoto() {
     unggahBerkasTerpilih(
       kegiatanIdSaatIni,
       [berkas],
-      ambilTanggalLampiranTerpilih("foto-upload-hari")
+      ambilTanggalLampiranTerpilih("foto-upload-hari"),
+      Boolean(document.getElementById("foto-upload-rahasia")?.checked)
     );
   });
 

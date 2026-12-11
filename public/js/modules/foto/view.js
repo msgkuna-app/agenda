@@ -6,10 +6,12 @@
 import { escapeHtml, svgIkon } from "../../util-html.js";
 import { labelTanggalLampiran } from "../../lampiran-hari.js";
 import { jumlahHariRentang } from "../../util-tanggal.js";
+import { apakahRahasiaTerbuka } from "../rahasia/index.js";
 
 const IKON_GAMBAR = '<rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>';
 const IKON_HAPUS = '<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>';
 const IKON_KAMERA = '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>';
+const IKON_GEMBOK_FOTO = '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>';
 
 function formatUkuran(bytes) {
   const n = Number(bytes) || 0;
@@ -30,6 +32,17 @@ function lencanaHariHtml(item, kegiatan) {
 }
 
 function kartuFotoHtml(f, kegiatan) {
+  const terkunciRahasia = f.rahasia === true && !apakahRahasiaTerbuka();
+  if (terkunciRahasia) {
+    return `<figure class="foto-kartu foto-kartu-rahasia" data-id-foto="${escapeHtml(f.id)}">
+      <span class="foto-kartu-gambar foto-kartu-gambar-rahasia" aria-hidden="true">${svgIkon(IKON_GEMBOK_FOTO, 28)}<span class="foto-rahasia-mask-label">Foto rahasia</span></span>
+      ${lencanaHariHtml(f, kegiatan)}
+      <figcaption class="foto-kartu-meta">
+        <span class="foto-kartu-badge-rahasia">Rahasia</span>
+        <button type="button" class="btn-secondary btn-sm-touch" data-action="buka-rahasia-foto" title="Kuncinya dibuka sandi rahasia">Buka</button>
+      </figcaption>
+    </figure>`;
+  }
   const tautan = f.tautan || (f.driveFileId ? `https://drive.google.com/file/d/${encodeURIComponent(f.driveFileId)}/view` : "#");
   const lencana = lencanaHariHtml(f, kegiatan);
   return `<figure class="foto-kartu" data-id-foto="${escapeHtml(f.id)}">
@@ -96,8 +109,10 @@ export function bersihkanFormUnggahFoto() {
   const input = document.getElementById("foto-upload-file");
   const info = document.getElementById("foto-upload-file-info");
   const inputKamera = document.getElementById("foto-capture-file");
+  const inputRahasia = document.getElementById("foto-upload-rahasia");
   if (input instanceof HTMLInputElement) input.value = "";
   if (inputKamera instanceof HTMLInputElement) inputKamera.value = "";
+  if (inputRahasia instanceof HTMLInputElement) inputRahasia.checked = false;
   if (info) info.textContent = "Pilih satu atau lebih foto dari perangkat Anda.";
   const pratinjau = document.getElementById("foto-upload-pratinjau");
   if (pratinjau) pratinjau.innerHTML = "";

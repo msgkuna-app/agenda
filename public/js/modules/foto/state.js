@@ -34,6 +34,7 @@ function petakanFoto(d) {
     mimeType: String(data.mimeType || ""),
     ukuran: Number.isFinite(Number(data.ukuran)) ? Number(data.ukuran) : 0,
     catatan: String(data.catatan || ""),
+    rahasia: data.rahasia === true,
     createdAt: String(data.createdAt || ""),
     updatedAt: String(data.updatedAt || ""),
     dihapusAt: data.dihapusAt || null,
@@ -91,6 +92,7 @@ export async function simpanMetadataFoto(data) {
     mimeType: String(data.mimeType || ""),
     ukuran: Number(data.ukuran) || 0,
     catatan: String(data.catatan || ""),
+    rahasia: data.rahasia === true,
     createdAt: sekarang,
     updatedAt: sekarang,
     // Foto baru wajib memuat dihapusAt = null: kueri aktif memakai

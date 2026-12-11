@@ -41,6 +41,7 @@ import {
   perbaruiStatusKoneksiSidebar,
   tutupDrawerMobile,
   pindahKeBagian,
+  getActiveSectionId,
 } from "./sidebar.js";
 import { tampilkanToast } from "./shared/toast.js";
 import { NAMA_HARI, NAMA_BULAN } from "./util-html.js";
@@ -110,6 +111,24 @@ import {
   initPencarianGlobal,
   bersihkanPencarianGlobal,
 } from "./pencarian-global.js";
+import {
+  initLokasi,
+  subscribeLokasi,
+  lepasLokasi,
+  renderKartuLokasi,
+} from "./modules/lokasi/index.js";
+import {
+  initBrankas,
+  subscribeBrankas,
+  lepasBrankas,
+  renderHalamanBrankas,
+} from "./modules/brankas/index.js";
+import {
+  initRahasia,
+  subscribeRahasia,
+  lepasRahasia,
+  onPerubahanRahasiaSesi,
+} from "./modules/rahasia/index.js";
 
 import {
   initHalamanDashboard,
@@ -195,6 +214,9 @@ export function hentikanSemuaLanggananData() {
   unsubscribeCatatan();
   unsubscribeLaporan();
   unsubscribeSampah();
+  lepasLokasi();
+  lepasBrankas();
+  lepasRahasia();
   resetCacheDrive();
   resetHalamanJadwalSaatKeluar();
   resetHalamanPengaturanSaatKeluar();
@@ -562,6 +584,7 @@ function pasangEventListenerAntarmuka() {
       renderDashboard();
       renderHalamanJadwal();
       segarkanTampilanPengaturan();
+      renderKartuLokasi();
       // Jadwal bisa berubah selagi aplikasi di latar belakang.
       jadwalkanPemeriksaanStatusKegiatan();
     }
@@ -656,8 +679,11 @@ function mulaiAplikasi() {
     onSectionChange: (sectionId) => {
       if (sectionId === "pengaturan") {
         segarkanTampilanPengaturan();
+        renderKartuLokasi();
       } else if (sectionId === "sampah") {
         renderHalamanSampah();
+      } else if (sectionId === "brankas") {
+        renderHalamanBrankas();
       }
     },
   });
@@ -672,6 +698,14 @@ function mulaiAplikasi() {
     segarkanTampilanPengaturan();
   });
 
+  // Saat sesi item rahasia dibuka/dikunci, segarkan tampilan yang sedang terlihat
+  // agar kartu rahasia langsung tersamar atau terbuka.
+  onPerubahanRahasiaSesi(() => {
+    renderDashboard();
+    renderHalamanJadwal();
+    pindahKeBagian(getActiveSectionId());
+  });
+
   initHalamanKegiatan();
   initHalamanJadwal();
   initHalamanDokumen();
@@ -681,6 +715,9 @@ function mulaiAplikasi() {
   initHalamanPengaturan();
   initHalamanSampah();
   initHalamanDashboard();
+  initLokasi();
+  initBrankas();
+  initRahasia();
   initBantuanPintasan();
   onPerubahanKegiatan(() => perbaruiLencanaAplikasi());
   pasangEventListenerAntarmuka();
@@ -733,6 +770,9 @@ function mulaiAplikasi() {
         unsubSampah,
         unsubFoto,
       );
+      subscribeLokasi();
+      subscribeBrankas();
+      subscribeRahasia();
       mulaiPemeriksaStatusKegiatan();
       perbaruiLencanaAplikasi();
       initPencarianGlobal({

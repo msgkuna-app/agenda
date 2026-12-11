@@ -43,6 +43,12 @@ import {
   bersihkanTimelineHarian,
 } from "../../timeline-harian.js";
 import { modeTampilanHariIni } from "./state.js";
+import { apakahRahasiaTerbuka } from "../rahasia/index.js";
+
+/** Item rahasia disembunyikan sama sekali dari dashboard saat sesi rahasia terkunci. */
+function lolosFilterRahasia(item) {
+  return !(item.rahasia === true && !apakahRahasiaTerbuka());
+}
 
 /**
  * HTML kotak status kosong seragam untuk kartu dashboard.
@@ -212,7 +218,7 @@ export function renderKartuDokumenDashboard() {
     return;
   }
 
-  const semuaDokumen = getDaftarDokumen();
+  const semuaDokumen = getDaftarDokumen().filter(lolosFilterRahasia);
   if (countDokumen) countDokumen.textContent = String(semuaDokumen.length);
 
   if (semuaDokumen.length === 0) {
@@ -307,7 +313,7 @@ export function renderKartuCatatanDashboard() {
     return;
   }
 
-  const semuaCatatan = getDaftarCatatan();
+  const semuaCatatan = getDaftarCatatan().filter(lolosFilterRahasia);
   if (countCatatan) countCatatan.textContent = String(semuaCatatan.length);
 
   const ikonSingkat = svgIkon(
@@ -523,7 +529,7 @@ export function renderDashboard(opsi = {}) {
     return;
   }
 
-  const semuaKegiatan = getDaftarKegiatan();
+  const semuaKegiatan = getDaftarKegiatan().filter(lolosFilterRahasia);
 
   const kegiatanHariIni = urutkanKegiatanKronologis(
     semuaKegiatan.filter(

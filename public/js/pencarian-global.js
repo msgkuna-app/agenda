@@ -18,6 +18,7 @@ import { ambilSemuaCatatanSekaliPakai } from "./modules/catatan/index.js";
 import { ambilSemuaDokumenSekaliPakai } from "./modules/dokumen/index.js";
 import { escapeHtml, svgIkon } from "./util-html.js";
 import { akhiriRentang } from "./util-tanggal.js";
+import { apakahRahasiaTerbuka } from "./modules/rahasia/index.js";
 
 export { escapeHtml };
 
@@ -227,9 +228,15 @@ export function cariGlobal(kueri, sumber = {}) {
     return hasilKosong;
   }
 
-  const daftarKeg = Array.isArray(sumber.kegiatan) ? sumber.kegiatan : [];
-  const daftarCat = Array.isArray(sumber.catatan) ? sumber.catatan : [];
-  const daftarDok = Array.isArray(sumber.dokumen) ? sumber.dokumen : [];
+  const daftarKeg = (Array.isArray(sumber.kegiatan) ? sumber.kegiatan : []).filter(
+    (it) => !(it.rahasia === true && !apakahRahasiaTerbuka())
+  );
+  const daftarCat = (Array.isArray(sumber.catatan) ? sumber.catatan : []).filter(
+    (it) => !(it.rahasia === true && !apakahRahasiaTerbuka())
+  );
+  const daftarDok = (Array.isArray(sumber.dokumen) ? sumber.dokumen : []).filter(
+    (it) => !(it.rahasia === true && !apakahRahasiaTerbuka())
+  );
 
   // 1. Saring & Urutkan Kegiatan
   const hasilKeg = [];

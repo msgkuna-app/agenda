@@ -25,6 +25,7 @@ export function normalkanKegiatan(d) {
     lokasi: String(data.lokasi || ""),
     kategoriId: String(data.kategoriId || ""),
     status: data.status || "Rencana",
+    rahasia: data.rahasia === true,
     createdAt: data.createdAt || "",
     updatedAt: data.updatedAt || "",
     dihapusAt: data.dihapusAt || null
@@ -49,6 +50,7 @@ export function normalkanCatatan(d) {
     driveDiSampah: Boolean(data.driveDiSampah),
     disematkan: Boolean(data.disematkan),
     tanggal: String(data.tanggal || ""),
+    rahasia: data.rahasia === true,
     createdAt: data.createdAt || "",
     updatedAt: data.updatedAt || "",
     dihapusAt: data.dihapusAt || null
@@ -72,6 +74,7 @@ export function normalkanDokumen(d) {
     tanggalLampiran: String(data.tanggal || ""),
     catatan: String(data.catatan || ""),
     tanggal: String(data.tanggalUnggah || data.createdAt || ""),
+    rahasia: data.rahasia === true,
     createdAt: data.createdAt || "",
     updatedAt: data.updatedAt || "",
     dihapusAt: data.dihapusAt || null
@@ -92,6 +95,7 @@ export function normalkanFoto(d) {
     ukuran: Number.isFinite(Number(data.ukuran)) ? Number(data.ukuran) : 0,
     catatan: String(data.catatan || ""),
     tanggal: String(data.createdAt || ""),
+    rahasia: data.rahasia === true,
     createdAt: data.createdAt || "",
     updatedAt: data.updatedAt || "",
     dihapusAt: data.dihapusAt || null

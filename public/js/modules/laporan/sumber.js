@@ -20,6 +20,7 @@ import {
 } from "../catatan/index.js";
 import { geserTanggal } from "../../util-tanggal.js";
 import { MAKS_HARI_RENTANG } from "../../config/constants.js";
+import { apakahRahasiaTerbuka } from "../rahasia/index.js";
 
 let cacheKegiatanLaporan = null;
 let rentangTerakhirKegiatan = "";
@@ -114,10 +115,17 @@ export function cariJudulKegiatanTerkait(kegiatanId) {
   const idBersih = String(kegiatanId || "").trim();
   if (!idBersih) return "-";
   const ketemu = getDaftarKegiatan().find((k) => k.id === idBersih);
-  if (ketemu) return ketemu.judul;
+  if (ketemu) {
+    // Judul kegiatan rahasia tidak boleh bocor lewat kolom kegiatan terkait.
+    if (ketemu.rahasia === true && !apakahRahasiaTerbuka()) return "(Rahasia)";
+    return ketemu.judul;
+  }
   if (cacheKegiatanLaporan) {
     const ketemuCache = cacheKegiatanLaporan.find((k) => k.id === idBersih);
-    if (ketemuCache) return ketemuCache.judul;
+    if (ketemuCache) {
+      if (ketemuCache.rahasia === true && !apakahRahasiaTerbuka()) return "(Rahasia)";
+      return ketemuCache.judul;
+    }
   }
   return "Kegiatan tidak ditemukan";
 }

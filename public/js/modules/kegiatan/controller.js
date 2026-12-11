@@ -53,6 +53,7 @@ import {
 import { periksaStatusKegiatanOtomatis } from "./otomatis.js";
 import { validJamOpsional, formatTanggalTampilan } from "./format.js";
 import { onPerubahanDokumen } from "../dokumen/state.js";
+import { getDaftarLokasi, htmlTombolPintasanKegiatan } from "../lokasi/index.js";
 import {
   IKON_CATATAN_META,
   IKON_GDOC_MINI,
@@ -248,6 +249,7 @@ export function bukaModalFormKegiatan(kegiatanEdit = null, tanggalAwal = null) {
   const kategoriSelect = document.getElementById("kegiatan-kategori-select");
   const statusSelect = document.getElementById("kegiatan-status-select");
   const catatanInput = document.getElementById("kegiatan-catatan-input");
+  const rahasiaInput = document.getElementById("kegiatan-rahasia-input");
   const submitBtn = document.getElementById("kegiatan-form-submit-btn");
   if (!modal) return;
 
@@ -273,6 +275,7 @@ export function bukaModalFormKegiatan(kegiatanEdit = null, tanggalAwal = null) {
       statusSelect.value = DAFTAR_STATUS_KEGIATAN.includes(kegiatanEdit.status) ? kegiatanEdit.status : "Rencana";
     }
     if (catatanInput) catatanInput.value = kegiatanEdit.catatan || "";
+    if (rahasiaInput) rahasiaInput.checked = kegiatanEdit.rahasia === true;
   } else {
     const tanggalTerpilihValid =
       typeof tanggalAwal === "string" && parseTanggal(tanggalAwal) ? tanggalAwal.trim() : hariIni();
@@ -297,9 +300,11 @@ export function bukaModalFormKegiatan(kegiatanEdit = null, tanggalAwal = null) {
     }
     if (statusSelect instanceof HTMLSelectElement) statusSelect.value = "Rencana";
     if (catatanInput) catatanInput.value = "";
+    if (rahasiaInput) rahasiaInput.checked = false;
   }
 
   renderSaranLokasi(lokasiInput instanceof HTMLInputElement ? lokasiInput.value : "");
+  renderPintasanLokasi();
 
   if (tanggalInput) {
     perbaruiPetunjukHariLiburForm(tanggalInput.value);
@@ -354,7 +359,10 @@ export function bukaModalDuplikatKegiatan(kegiatanId) {
   isiNilai("kegiatan-selesai-input", asal.waktuSelesai || "");
   isiNilai("kegiatan-lokasi-input", asal.lokasi || "");
   renderSaranLokasi(asal.lokasi || "");
+  renderPintasanLokasi();
   isiNilai("kegiatan-catatan-input", asal.catatan || "");
+  const rahasiaSalinan = document.getElementById("kegiatan-rahasia-input");
+  if (rahasiaSalinan instanceof HTMLInputElement) rahasiaSalinan.checked = asal.rahasia === true;
 
   const infoKat = manajerKategoriKegiatan.cariInfoKategori(asal.kategoriId);
   isiNilai("kegiatan-kategori-select", infoKat.tetap ? "" : infoKat.id);
@@ -495,6 +503,19 @@ function renderSaranLokasi(nilaiSaatIni = "") {
   wadah.hidden = false;
 }
 
+/**
+ * Merender tombol pintasan lokasi tersimpan di bawah isian Lokasi (v2.1.0).
+ * Wadah disembunyikan bila belum ada pintasan.
+ */
+function renderPintasanLokasi() {
+  const wadah = document.getElementById("kegiatan-lokasi-pintasan");
+  const daftar = document.getElementById("kegiatan-lokasi-pintasan-daftar");
+  if (!wadah || !daftar) return;
+  const html = htmlTombolPintasanKegiatan(getDaftarLokasi());
+  daftar.innerHTML = html;
+  wadah.hidden = !html;
+}
+
 function ambilDanValidasiDataForm() {
   const judul = String(document.getElementById("kegiatan-judul-input")?.value || "").trim();
   const tanggal = String(document.getElementById("kegiatan-tanggal-input")?.value || "").trim();
@@ -505,6 +526,7 @@ function ambilDanValidasiDataForm() {
   const kategoriId = String(document.getElementById("kegiatan-kategori-select")?.value || "").trim();
   const statusMentah = String(document.getElementById("kegiatan-status-select")?.value || "Rencana").trim();
   const catatan = String(document.getElementById("kegiatan-catatan-input")?.value || "").trim();
+  const rahasia = Boolean(document.getElementById("kegiatan-rahasia-input")?.checked);
 
   if (!judul) throw new Error("Judul kegiatan wajib diisi.");
   if (!tanggal || !parseTanggal(tanggal)) {
@@ -527,7 +549,7 @@ function ambilDanValidasiDataForm() {
   }
 
   const status = DAFTAR_STATUS_KEGIATAN.includes(statusMentah) ? statusMentah : "Rencana";
-  return { judul, catatan, tanggal, tanggalSelesai, waktuMulai, waktuSelesai, lokasi, kategoriId, status };
+  return { judul, catatan, tanggal, tanggalSelesai, waktuMulai, waktuSelesai, lokasi, kategoriId, status, rahasia };
 }
 
 // --- Pintasan filter dari modul lain -------------------------------------------
@@ -894,6 +916,22 @@ export function initHalamanKegiatan() {
       input.focus();
       try {
         input.setSelectionRange(lokasi.length, lokasi.length);
+      } catch (_e) {}
+    });
+  }
+
+  const lokasiPintasanDaftar = document.getElementById("kegiatan-lokasi-pintasan-daftar");
+  if (lokasiPintasanDaftar) {
+    lokasiPintasanDaftar.addEventListener("click", (e) => {
+      const tombol = e.target instanceof Element ? e.target.closest("button[data-action='pakai-pintasan-lokasi']") : null;
+      if (!tombol) return;
+      const input = document.getElementById("kegiatan-lokasi-input");
+      if (!(input instanceof HTMLInputElement)) return;
+      const isi = tombol.getAttribute("data-isi") || "";
+      input.value = isi;
+      input.focus();
+      try {
+        input.setSelectionRange(isi.length, isi.length);
       } catch (_e) {}
     });
   }

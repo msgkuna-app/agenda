@@ -55,6 +55,7 @@ import {
   lepasAntarmukaCatatan
 } from "./view.js";
 import { formatTanggalCatatan, uraiInputTag } from "./format.js";
+import { mintaBukaRahasia } from "../rahasia/index.js";
 
 let antarmukaSudahDiikat = false;
 
@@ -117,6 +118,7 @@ export function bukaModalCatatanSingkat(catatanEdit = null, opsiAwal = {}) {
   const tagInput = document.getElementById("catatan-singkat-tag");
   const kegSelect = document.getElementById("catatan-singkat-kegiatan");
   const pinInput = document.getElementById("catatan-singkat-pin");
+  const rahasiaInput = document.getElementById("catatan-singkat-rahasia");
   const submitBtn = document.getElementById("catatan-singkat-submit-btn");
   if (!modal) return;
 
@@ -141,6 +143,7 @@ export function bukaModalCatatanSingkat(catatanEdit = null, opsiAwal = {}) {
       kegSelect.value = cariKegiatanId(idKeg) ? idKeg : "";
     }
     if (pinInput instanceof HTMLInputElement) pinInput.checked = Boolean(catatanEdit.disematkan);
+    if (rahasiaInput instanceof HTMLInputElement) rahasiaInput.checked = catatanEdit.rahasia === true;
   } else {
     const tglAwal = typeof opsiAwal?.tanggal === "string" && parseTanggal(opsiAwal.tanggal) ? opsiAwal.tanggal.trim() : hariIni();
     const kegAwal = String(opsiAwal?.kegiatanId || "").trim();
@@ -156,6 +159,7 @@ export function bukaModalCatatanSingkat(catatanEdit = null, opsiAwal = {}) {
     if (tagInput) tagInput.value = "";
     if (kegSelect instanceof HTMLSelectElement) kegSelect.value = cariKegiatanId(kegAwal) ? kegAwal : "";
     if (pinInput instanceof HTMLInputElement) pinInput.checked = false;
+    if (rahasiaInput instanceof HTMLInputElement) rahasiaInput.checked = false;
   }
 
   singkatModalTerbuka = true;
@@ -187,6 +191,7 @@ async function simpanFormCatatanSingkat(e) {
   const tag = uraiInputTag(document.getElementById("catatan-singkat-tag")?.value || "");
   const kegiatanId = String(document.getElementById("catatan-singkat-kegiatan")?.value || "").trim();
   const disematkan = Boolean(document.getElementById("catatan-singkat-pin")?.checked);
+  const rahasia = Boolean(document.getElementById("catatan-singkat-rahasia")?.checked);
 
   if (!judul) { setGalatModalSingkat("Judul catatan wajib diisi."); return; }
   if (!tanggal || !parseTanggal(tanggal)) { setGalatModalSingkat("Tanggal wajib diisi dengan benar."); return; }
@@ -197,7 +202,7 @@ async function simpanFormCatatanSingkat(e) {
   if (submitBtn instanceof HTMLButtonElement) submitBtn.disabled = true;
   try {
     if (idEdit) {
-      const perubahan = { judul, tanggal, kategori, tag, kegiatanId, disematkan, updatedAt: sekarang };
+      const perubahan = { judul, tanggal, kategori, tag, kegiatanId, disematkan, rahasia, updatedAt: sekarang };
       if (jenisEdit === JENIS_CATATAN_SINGKAT) perubahan.isi = isi;
       await perbaruiItem(KOLEKSI.CATATAN, idEdit, perubahan);
     } else {
@@ -211,6 +216,7 @@ async function simpanFormCatatanSingkat(e) {
         kegiatanId,
         disematkan,
         tanggal,
+        rahasia,
         dihapusAt: null,
         createdAt: sekarang,
         updatedAt: sekarang
@@ -276,6 +282,7 @@ export function bukaModalBuatCatatanGdoc(opsiAwal = {}) {
   const katInput = document.getElementById("catatan-gdoc-kategori");
   const tagInput = document.getElementById("catatan-gdoc-tag");
   const pinInput = document.getElementById("catatan-gdoc-pin");
+  const rahasiaInput = document.getElementById("catatan-gdoc-rahasia");
   const progWrap = document.getElementById("catatan-gdoc-progress-wrap");
   if (!modal) return;
 
@@ -299,6 +306,7 @@ export function bukaModalBuatCatatanGdoc(opsiAwal = {}) {
   if (katInput instanceof HTMLInputElement) katInput.value = infoTpl.id === "notulensi" && kegObj ? "Notulensi" : "";
   if (tagInput instanceof HTMLInputElement) tagInput.value = "";
   if (pinInput instanceof HTMLInputElement) pinInput.checked = false;
+  if (rahasiaInput instanceof HTMLInputElement) rahasiaInput.checked = false;
   if (progWrap) progWrap.hidden = true;
 
   judulOtomatisGdocTerakhir = "";
@@ -343,6 +351,7 @@ async function kirimFormGdoc(e) {
   const kategori = String(document.getElementById("catatan-gdoc-kategori")?.value || "").trim().slice(0, 40);
   const tag = uraiInputTag(document.getElementById("catatan-gdoc-tag")?.value || "");
   const disematkan = Boolean(document.getElementById("catatan-gdoc-pin")?.checked);
+  const rahasia = Boolean(document.getElementById("catatan-gdoc-rahasia")?.checked);
 
   if (!judul) { setGalatModalGdoc("Judul catatan Google Docs wajib diisi.", false); return; }
   if (!tanggal || !parseTanggal(tanggal)) { setGalatModalGdoc("Tanggal wajib diisi dengan benar.", false); return; }
@@ -379,6 +388,7 @@ async function kirimFormGdoc(e) {
       templat: infoTpl.id,
       docId: hasilDrive.id,
       tautan: hasilDrive.webViewLink,
+      rahasia,
       dihapusAt: null,
       createdAt: sekarang,
       updatedAt: sekarang
@@ -614,6 +624,10 @@ function ikatDaftarCatatan() {
     if (aksi === "lihat-kegiatan") {
       const kegId = btn.getAttribute("data-kegiatan-id") || "";
       if (kegId && typeof pembukaDetailKegiatanEksternal === "function") pembukaDetailKegiatanEksternal(kegId);
+      return;
+    }
+    if (aksi === "buka-rahasia") {
+      await mintaBukaRahasia();
       return;
     }
 

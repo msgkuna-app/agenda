@@ -49,11 +49,12 @@ service cloud.firestore {
     function validKegiatan(d) {
       return d.keys().hasOnly([
         'judul', 'catatan', 'tanggal', 'tanggalSelesai', 'waktuMulai', 'waktuSelesai',
-        'lokasi', 'kategoriId', 'status', 'createdAt', 'updatedAt', 'dihapusAt'
+        'lokasi', 'kategoriId', 'status', 'rahasia', 'createdAt', 'updatedAt', 'dihapusAt'
       ])
       && d.judul is string && d.judul.size() >= 1 && d.judul.size() <= 160
       && d.tanggal is string && d.tanggal.size() == 10
       && d.status is string && (d.status in ['Rencana', 'Berjalan', 'Selesai', 'Dibatalkan'])
+      && (!('rahasia' in d) || d.rahasia is bool)
       && strOps(d, 'tanggalSelesai', 10)
       && strOps(d, 'catatan', 5000)
       && strOps(d, 'waktuMulai', 10)
@@ -69,17 +70,66 @@ service cloud.firestore {
       let u = d.diff(resource.data).affectedKeys();
       return u.hasOnly([
         'judul', 'catatan', 'tanggal', 'tanggalSelesai', 'waktuMulai', 'waktuSelesai',
-        'lokasi', 'kategoriId', 'status', 'createdAt', 'updatedAt', 'dihapusAt'
+        'lokasi', 'kategoriId', 'status', 'rahasia', 'createdAt', 'updatedAt', 'dihapusAt'
       ])
       && (!u.hasAny(['judul']) || (d.judul is string && d.judul.size() >= 1 && d.judul.size() <= 160))
       && (!u.hasAny(['tanggal']) || (d.tanggal is string && d.tanggal.size() == 10))
       && (!u.hasAny(['status']) || (d.status is string && (d.status in ['Rencana', 'Berjalan', 'Selesai', 'Dibatalkan'])))
+      && boolUbah(d, u, 'rahasia')
       && strUbah(d, u, 'tanggalSelesai', 10)
       && strUbah(d, u, 'catatan', 5000)
       && strUbah(d, u, 'waktuMulai', 10)
       && strUbah(d, u, 'waktuSelesai', 10)
       && strUbah(d, u, 'lokasi', 140)
       && strUbah(d, u, 'kategoriId', 100)
+      && strUbah(d, u, 'createdAt', 50)
+      && strUbah(d, u, 'updatedAt', 50)
+      && dihapusAtUbah(d, u);
+    }
+
+    // =========================================================================
+    // PINTASAN LOKASI (v2.1.0)
+    // =========================================================================
+
+    function validLokasi(d) {
+      return d.keys().hasOnly(['nama', 'isi', 'urutan', 'createdAt', 'updatedAt', 'dihapusAt'])
+      && d.nama is string && d.nama.size() >= 1 && d.nama.size() <= 60
+      && d.isi is string && d.isi.size() >= 1 && d.isi.size() <= 140
+      && (!('urutan' in d) || (d.urutan is number && d.urutan >= 0))
+      && strOps(d, 'createdAt', 50)
+      && strOps(d, 'updatedAt', 50)
+      && (!('dihapusAt' in d) || d.dihapusAt == null || (d.dihapusAt is string && d.dihapusAt.size() <= 50));
+    }
+
+    function validLokasiUbah(d) {
+      let u = d.diff(resource.data).affectedKeys();
+      return u.hasOnly(['nama', 'isi', 'urutan', 'createdAt', 'updatedAt', 'dihapusAt'])
+      && (!u.hasAny(['nama']) || (d.nama is string && d.nama.size() >= 1 && d.nama.size() <= 60))
+      && (!u.hasAny(['isi']) || (d.isi is string && d.isi.size() >= 1 && d.isi.size() <= 140))
+      && angkaUbah(d, u, 'urutan')
+      && strUbah(d, u, 'createdAt', 50)
+      && strUbah(d, u, 'updatedAt', 50)
+      && dihapusAtUbah(d, u);
+    }
+
+    // =========================================================================
+    // BRANKAS KATA SANDI (v2.2.0) — isi terenkripsi, hanya blob + iv
+    // =========================================================================
+
+    function validKataSandi(d) {
+      return d.keys().hasOnly(['data', 'iv', 'createdAt', 'updatedAt', 'dihapusAt'])
+      && d.data is string && d.data.size() >= 1 && d.data.size() <= 20000
+      && d.iv is string && d.iv.size() >= 1 && d.iv.size() <= 64
+      && strOps(d, 'createdAt', 50)
+      && strOps(d, 'updatedAt', 50)
+      && (!('dihapusAt' in d) || d.dihapusAt == null || (d.dihapusAt is string && d.dihapusAt.size() <= 50));
+    }
+
+    function validKataSandiUbah(d) {
+      let u = d.diff(resource.data).affectedKeys();
+      return u.hasOnly(['data', 'iv', 'createdAt', 'updatedAt', 'dihapusAt'])
+      && (!u.hasAny(['data']) || (d.data is string && d.data.size() >= 1 && d.data.size() <= 20000))
+      && (!u.hasAny(['iv']) || (d.iv is string && d.iv.size() >= 1 && d.iv.size() <= 64))
       && strUbah(d, u, 'createdAt', 50)
       && strUbah(d, u, 'updatedAt', 50)
       && dihapusAtUbah(d, u);
@@ -143,10 +193,11 @@ service cloud.firestore {
       return d.keys().hasOnly([
         'namaTampilan', 'namaFile', 'driveFileId', 'tautan', 'mimeType',
         'ukuran', 'kategoriId', 'kegiatanId', 'tanggal', 'catatan', 'tanggalUnggah',
-        'createdAt', 'updatedAt', 'dihapusAt'
+        'rahasia', 'createdAt', 'updatedAt', 'dihapusAt'
       ])
       && d.namaTampilan is string && d.namaTampilan.size() >= 1 && d.namaTampilan.size() <= 160
       && d.namaFile is string && d.namaFile.size() >= 1 && d.namaFile.size() <= 255
+      && (!('rahasia' in d) || d.rahasia is bool)
       && strOps(d, 'driveFileId', 100)
       && strOps(d, 'tautan', 1000)
       && strOps(d, 'mimeType', 150)
@@ -166,10 +217,11 @@ service cloud.firestore {
       return u.hasOnly([
         'namaTampilan', 'namaFile', 'driveFileId', 'tautan', 'mimeType',
         'ukuran', 'kategoriId', 'kegiatanId', 'tanggal', 'catatan', 'tanggalUnggah',
-        'createdAt', 'updatedAt', 'dihapusAt'
+        'rahasia', 'createdAt', 'updatedAt', 'dihapusAt'
       ])
       && (!u.hasAny(['namaTampilan']) || (d.namaTampilan is string && d.namaTampilan.size() >= 1 && d.namaTampilan.size() <= 160))
       && (!u.hasAny(['namaFile']) || (d.namaFile is string && d.namaFile.size() >= 1 && d.namaFile.size() <= 255))
+      && boolUbah(d, u, 'rahasia')
       && strUbah(d, u, 'driveFileId', 100)
       && strUbah(d, u, 'tautan', 1000)
       && strUbah(d, u, 'mimeType', 150)
@@ -191,7 +243,7 @@ service cloud.firestore {
     function validFoto(d) {
       return d.keys().hasOnly([
         'kegiatanId', 'tanggal', 'driveFileId', 'namaFile', 'tautan', 'thumbnailLink', 'mimeType',
-        'ukuran', 'catatan', 'createdAt', 'updatedAt', 'dihapusAt'
+        'ukuran', 'catatan', 'rahasia', 'createdAt', 'updatedAt', 'dihapusAt'
       ])
       && d.kegiatanId is string && d.kegiatanId.size() >= 1 && d.kegiatanId.size() <= 100
       && strOps(d, 'tanggal', 10)
@@ -202,6 +254,7 @@ service cloud.firestore {
       && strOps(d, 'mimeType', 150)
       && (!('ukuran' in d) || (d.ukuran is number && d.ukuran >= 0))
       && strOps(d, 'catatan', 5000)
+      && (!('rahasia' in d) || d.rahasia is bool)
       && strOps(d, 'createdAt', 50)
       && strOps(d, 'updatedAt', 50)
       && (!('dihapusAt' in d) || d.dihapusAt == null || (d.dihapusAt is string && d.dihapusAt.size() <= 50));
@@ -211,7 +264,7 @@ service cloud.firestore {
       let u = d.diff(resource.data).affectedKeys();
       return u.hasOnly([
         'kegiatanId', 'tanggal', 'driveFileId', 'namaFile', 'tautan', 'thumbnailLink', 'mimeType',
-        'ukuran', 'catatan', 'createdAt', 'updatedAt', 'dihapusAt'
+        'ukuran', 'catatan', 'rahasia', 'createdAt', 'updatedAt', 'dihapusAt'
       ])
       && strUbah(d, u, 'kegiatanId', 100)
       && strUbah(d, u, 'tanggal', 10)
@@ -222,6 +275,7 @@ service cloud.firestore {
       && strUbah(d, u, 'mimeType', 150)
       && angkaUbah(d, u, 'ukuran')
       && strUbah(d, u, 'catatan', 5000)
+      && boolUbah(d, u, 'rahasia')
       && strUbah(d, u, 'createdAt', 50)
       && strUbah(d, u, 'updatedAt', 50)
       && dihapusAtUbah(d, u);
@@ -234,7 +288,7 @@ service cloud.firestore {
     function validCatatan(d) {
       return d.keys().hasOnly([
         'jenis', 'judul', 'isi', 'kategori', 'tag', 'kegiatanId',
-        'disematkan', 'tanggal', 'createdAt', 'updatedAt',
+        'disematkan', 'tanggal', 'rahasia', 'createdAt', 'updatedAt',
         'templat', 'docId', 'tautan', 'dihapusAt', 'driveDiSampah'
       ])
       && d.jenis is string && (d.jenis == 'singkat' || d.jenis == 'gdoc')
@@ -245,6 +299,7 @@ service cloud.firestore {
       && (!('tag' in d) || (d.tag is list && d.tag.size() <= 20))
       && strOps(d, 'kegiatanId', 100)
       && (!('disematkan' in d) || d.disematkan is bool)
+      && (!('rahasia' in d) || d.rahasia is bool)
       && strOps(d, 'templat', 50)
       && strOps(d, 'docId', 100)
       && strOps(d, 'tautan', 1000)
@@ -258,7 +313,7 @@ service cloud.firestore {
       let u = d.diff(resource.data).affectedKeys();
       return u.hasOnly([
         'jenis', 'judul', 'isi', 'kategori', 'tag', 'kegiatanId',
-        'disematkan', 'tanggal', 'createdAt', 'updatedAt',
+        'disematkan', 'tanggal', 'rahasia', 'createdAt', 'updatedAt',
         'templat', 'docId', 'tautan', 'dihapusAt', 'driveDiSampah'
       ])
       && (!u.hasAny(['jenis']) || (d.jenis is string && (d.jenis == 'singkat' || d.jenis == 'gdoc')))
@@ -269,6 +324,7 @@ service cloud.firestore {
       && (!u.hasAny(['tag']) || (d.tag is list && d.tag.size() <= 20))
       && strUbah(d, u, 'kegiatanId', 100)
       && boolUbah(d, u, 'disematkan')
+      && boolUbah(d, u, 'rahasia')
       && strUbah(d, u, 'templat', 50)
       && strUbah(d, u, 'docId', 100)
       && strUbah(d, u, 'tautan', 1000)
@@ -353,10 +409,19 @@ service cloud.firestore {
       && strOps(d, 'updatedAt', 50);
     }
 
+    // Brankas kata sandi & sandi rahasia (v2.2.0/2.3.0): hanya garam & hash verifikasi,
+    // TIDAK sandi itu sendiri.
+    function validPengaturanBrankas(d) {
+      return d.keys().hasOnly(['garam', 'verifikasi', 'createdAt', 'updatedAt'])
+      && strOps(d, 'garam', 200)
+      && strOps(d, 'verifikasi', 200)
+      && strOps(d, 'createdAt', 50)
+      && strOps(d, 'updatedAt', 50);
+    }
+
     function validPengaturanUbah(id, d) {
       let u = d.diff(resource.data).affectedKeys();
       return (id == 'cadangan'
-          && u.hasOnly(['intervalHari', 'terakhirEksporAt', 'createdAt', 'updatedAt'])
           && (!u.hasAny(['intervalHari']) || (d.intervalHari is number && d.intervalHari >= 0 && d.intervalHari <= 365))
           && strUbah(d, u, 'terakhirEksporAt', 50)
           && strUbah(d, u, 'createdAt', 50)
@@ -368,7 +433,9 @@ service cloud.firestore {
           && strUbah(d, u, 'fotoFolderId', 100)
           && strUbah(d, u, 'createdAt', 50)
           && strUbah(d, u, 'updatedAt', 50))
-        || (id == 'hariLibur' && validPengaturanHariLibur(d));
+        || (id == 'hariLibur' && validPengaturanHariLibur(d))
+        || (id == 'brankas' && validPengaturanBrankas(d))
+        || (id == 'rahasia' && validPengaturanBrankas(d));
     }
 
     // =========================================================================
@@ -388,6 +455,20 @@ service cloud.firestore {
       allow read: if isOwner();
       allow create: if isOwner() && validKategoriKegiatan(request.resource.data);
       allow update: if isOwner() && validKategoriKegiatanUbah(request.resource.data);
+      allow delete: if isOwner();
+    }
+
+    match /lokasi/{id} {
+      allow read: if isOwner();
+      allow create: if isOwner() && validLokasi(request.resource.data);
+      allow update: if isOwner() && validLokasiUbah(request.resource.data);
+      allow delete: if isOwner();
+    }
+
+    match /kataSandi/{id} {
+      allow read: if isOwner();
+      allow create: if isOwner() && validKataSandi(request.resource.data);
+      allow update: if isOwner() && validKataSandiUbah(request.resource.data);
       allow delete: if isOwner();
     }
 
@@ -431,7 +512,9 @@ service cloud.firestore {
       allow create: if isOwner() && (
         (id == 'cadangan' && validPengaturanCadangan(request.resource.data)) ||
         (id == 'drive' && validPengaturanDrive(request.resource.data)) ||
-        (id == 'hariLibur' && validPengaturanHariLibur(request.resource.data))
+        (id == 'hariLibur' && validPengaturanHariLibur(request.resource.data)) ||
+        (id == 'brankas' && validPengaturanBrankas(request.resource.data)) ||
+        (id == 'rahasia' && validPengaturanBrankas(request.resource.data))
       );
       allow update: if isOwner() && validPengaturanUbah(id, request.resource.data);
       allow delete: if isOwner();

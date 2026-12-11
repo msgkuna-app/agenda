@@ -16,7 +16,8 @@ import {
   getJenisAktif,
   getFilterKategori,
   cocokFilterKategoriTerstruktur,
-  beritahuSumberSiap
+  beritahuSumberSiap,
+  lolosFilterRahasia
 } from "./inti.js";
 import {
   pastikanDataLaporanTersedia,
@@ -42,7 +43,7 @@ export function susunLaporanRekapStatus(konteks) {
     return buatPaketSedangMemuat([], infoJenis, rentangLabel);
   }
 
-  const sumberKegiatan = getCacheKegiatanLaporan() || getDaftarKegiatan();
+  const sumberKegiatan = (getCacheKegiatanLaporan() || getDaftarKegiatan()).filter(lolosFilterRahasia);
   const kegiatanPeriode = sumberKegiatan.filter((k) => {
     if (!rentangBersinggungan(k, tanggalDari, tanggalSampai)) return false;
     return cocokFilterKategoriTerstruktur(k.kategoriId, manajerKategoriKegiatan);

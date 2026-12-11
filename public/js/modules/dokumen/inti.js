@@ -58,6 +58,7 @@ export function petakanDokumen(d) {
     tanggal: String(data.tanggal || ""),
     catatan: String(data.catatan || ""),
     tanggalUnggah: String(data.tanggalUnggah || data.createdAt || ""),
+    rahasia: data.rahasia === true,
     createdAt: String(data.createdAt || ""),
     updatedAt: String(data.updatedAt || ""),
     dihapusAt: data.dihapusAt || null,

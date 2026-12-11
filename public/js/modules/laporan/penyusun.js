@@ -23,7 +23,8 @@ import {
   getTanggalSampai,
   validasiRentangTanggal,
   cocokFilterKategoriTerstruktur,
-  beritahuSumberSiap
+  beritahuSumberSiap,
+  lolosFilterRahasia
 } from "./inti.js";
 import {
   pastikanDataLaporanTersedia,
@@ -110,7 +111,7 @@ function susunLaporanKegiatan(konteks) {
     return buatPaketSedangMemuat([], infoJenis, rentangLabel);
   }
 
-  const sumberKegiatan = getCacheKegiatanLaporan() || getDaftarKegiatan();
+  const sumberKegiatan = (getCacheKegiatanLaporan() || getDaftarKegiatan()).filter(lolosFilterRahasia);
   const tersaring = sumberKegiatan
     .filter((k) => {
       if (!rentangBersinggungan(k, tanggalDari, tanggalSampai)) return false;

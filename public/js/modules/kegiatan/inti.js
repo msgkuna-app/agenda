@@ -66,6 +66,7 @@ export function petakanKegiatan(d) {
     lokasi: String(data.lokasi || ""),
     kategoriId: String(data.kategoriId || ""),
     status: DAFTAR_STATUS_KEGIATAN.includes(data.status) ? data.status : "Rencana",
+    rahasia: data.rahasia === true,
     createdAt: data.createdAt || "",
     updatedAt: data.updatedAt || "",
     dihapusAt: data.dihapusAt || null

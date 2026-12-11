@@ -25,6 +25,7 @@ import {
   getSedangMuatLebihKegiatan
 } from "./state.js";
 import { formatRentangTanggal } from "./format.js";
+import { apakahRahasiaTerbuka } from "../rahasia/index.js";
 
 export const IKON_KALENDER_META = svgIkon('<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>', 15);
 export const IKON_JAM_META = svgIkon('<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>', 15);
@@ -33,6 +34,7 @@ export const IKON_CATATAN_META = svgIkon('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 
 export const IKON_GDOC_MINI = svgIkon('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="15.5" x2="16" y2="15.5"/>', 16);
 export const IKON_TAB_BARU = svgIkon('<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>', 14);
 const IKON_FILTER = svgIkon('<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>', 16);
+const IKON_GEMBOK_RAHASIA = svgIkon('<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>', 14);
 
 // --- State filter (hanya memengaruhi tampilan) -------------------------------
 
@@ -374,6 +376,24 @@ function kembangkanKartuPerHari(daftarKegiatan) {
 
 /** Satu kartu kegiatan (satu hari bila kegiatan berturutan). */
 function renderKartuKegiatan(item, sedangOnline) {
+  // Item rahasia saat terkunci: tampilkan kartu tersamar dengan gembok.
+  if (item.rahasia === true && !apakahRahasiaTerbuka()) {
+    return `<article class="kegiatan-card kegiatan-card-rahasia" data-id="${escapeHtml(item.id)}">
+      <div class="kegiatan-card-top">
+        <div class="kegiatan-badges-row">
+          <span class="badge-rahasia">${IKON_GEMBOK_RAHASIA}<span>Rahasia</span></span>
+        </div>
+      </div>
+      <h3 class="kegiatan-card-title">
+        <button type="button" class="event-title-trigger" data-action="detail-kegiatan" data-id="${escapeHtml(item.id)}">Kegiatan rahasia</button>
+      </h3>
+      <p class="kegiatan-card-note">Konten ini dirahasiakan. Tekan Rincian lalu masukkan sandi rahasia untuk membuka.</p>
+      <div class="kegiatan-card-footer kegiatan-card-footer-wrap">
+        <button type="button" class="btn-secondary btn-sm-touch" data-action="detail-kegiatan" data-id="${escapeHtml(item.id)}">Buka</button>
+      </div>
+    </article>`;
+  }
+
   const infoKat = manajerKategoriKegiatan.cariInfoKategori(item.kategoriId);
   const rentangWaktu = item.waktuMulai
     ? item.waktuSelesai ? `${item.waktuMulai} – ${item.waktuSelesai}` : item.waktuMulai

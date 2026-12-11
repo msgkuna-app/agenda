@@ -23,7 +23,7 @@ import {
 } from "../catatan/index.js";
 import { parseTanggal } from "../../util-tanggal.js";
 import { formatTanggalSetempat, ekstrakTanggalYmdDariIso } from "./format.js";
-import { cocokFilterKategoriTerstruktur, cocokFilterKategoriCatatan, beritahuSumberSiap } from "./inti.js";
+import { cocokFilterKategoriTerstruktur, cocokFilterKategoriCatatan, beritahuSumberSiap, lolosFilterRahasia } from "./inti.js";
 import {
   pastikanDataLaporanTersedia,
   cariJudulKegiatanTerkait,
@@ -40,7 +40,7 @@ export function susunLaporanDokumen(konteks) {
       beritahuSumberSiap();
     });
   }
-  const sumberDokumen = getCacheDokumenLaporan() || getDaftarDokumen();
+  const sumberDokumen = (getCacheDokumenLaporan() || getDaftarDokumen()).filter(lolosFilterRahasia);
   const tersaring = sumberDokumen
     .map((d) => ({
       ...d,
@@ -125,7 +125,7 @@ export function susunLaporanCatatan(konteks) {
       beritahuSumberSiap();
     });
   }
-  const sumberCatatan = getCacheCatatanLaporan() || getDaftarCatatan();
+  const sumberCatatan = (getCacheCatatanLaporan() || getDaftarCatatan()).filter(lolosFilterRahasia);
   const tersaring = sumberCatatan
     .filter((c) => {
       if (!parseTanggal(c.tanggal)) return false;

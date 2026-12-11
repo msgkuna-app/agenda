@@ -1220,6 +1220,165 @@ html[data-drawer="open"] .app-sidebar {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* Kartu Pintasan Lokasi di halaman Pengaturan (v2.1.0) */
+.lokasi-daftar {
+  list-style: none;
+  margin: var(--space-3) 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.lokasi-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+}
+.lokasi-item-teks {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+.lokasi-item-nama {
+  font-weight: 600;
+  color: var(--color-text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lokasi-item-isi {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lokasi-item-aksi {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.btn-ikon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface, #fff);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  transition:
+    background var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+.btn-ikon:hover,
+.btn-ikon:focus-visible {
+  background: var(--color-bg-hover);
+  border-color: var(--color-border-strong);
+  color: var(--color-text-primary);
+}
+.btn-ikon:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.btn-ikon-bahaya:hover,
+.btn-ikon-bahaya:focus-visible {
+  color: var(--color-danger-text);
+  border-color: var(--color-danger-text);
+}
+.lokasi-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+/* Brankas kata sandi (v2.2.0) */
+.brankas-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.brankas-daftar {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.brankas-item {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+}
+.brankas-item-utama {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.brankas-item-teks {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+.brankas-item-nama {
+  font-weight: 600;
+  color: var(--color-text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.brankas-item-username {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.brankas-item-sandi {
+  font-family: var(--font-mono, monospace);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  word-break: break-all;
+}
+.brankas-sandi-mask {
+  letter-spacing: 2px;
+}
+.brankas-item-aksi {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.brankas-item-catatan {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  white-space: pre-wrap;
+}
+.brankas-item-tautan {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .settings-status-danger {
   color: var(--color-danger-text);
 }
@@ -6092,4 +6251,91 @@ html[data-drawer="open"] .sw-update-banner {
     opacity: 1;
   }
 }
+
+/* ==========================================================================
+   Fitur Rahasia (v2.3.0) — penanda item rahasia & penyamaran sesi terkunci
+   ========================================================================== */
+.badge-rahasia {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  background: var(--color-warning-bg);
+  border: 1px solid var(--color-warning-border);
+  color: var(--color-warning-text);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+/* Kartu kegiatan rahasia (halaman Kegiatan) saat terkunci */
+.kegiatan-card-rahasia .kegiatan-card-top {
+  align-items: center;
+  gap: var(--space-2);
+}
+.kegiatan-card-rahasia .kegiatan-card-title {
+  color: var(--color-text-muted);
+}
+.kegiatan-rahasia-buka-btn {
+  margin-top: var(--space-2);
+}
+
+/* Kartu catatan rahasia saat terkunci */
+.catatan-card-rahasia .catatan-card-top {
+  align-items: center;
+  gap: var(--space-2);
+}
+.catatan-card-rahasia .catatan-card-title {
+  color: var(--color-text-muted);
+}
+.catatan-icon-rahasia {
+  color: var(--color-warning-text);
+}
+.catatan-rahasia-buka-btn {
+  margin-top: var(--space-2);
+}
+
+/* Chip/baris jadwal rahasia saat terkunci */
+.cal-event-chip.is-rahasia {
+  opacity: 0.75;
+}
+.cal-event-chip.is-rahasia .cal-event-chip-text {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+/* Baris dokumen & kartu foto rahasia saat terkunci (blok tambahan) */
+.doc-rahasia-mask-title {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+.doc-rahasia-buka-btn,
+.foto-rahasia-buka-btn {
+  padding: var(--space-1) var(--space-3);
+  font-size: 0.8rem;
+}
+.foto-kartu-rahasia .foto-kartu-gambar-rahasia {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  flex-direction: column;
+  min-height: 120px;
+  background: var(--color-warning-bg);
+  border: 1px dashed var(--color-warning-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-warning-text);
+}
+.foto-rahasia-mask-label {
+  font-size: 0.8rem;
+}
+.foto-kartu-badge-rahasia {
+  font-size: 0.72rem;
+}
+.foto-kartu-rahasia .tombol-hapus-foto {
+  display: none;
+}
+
 

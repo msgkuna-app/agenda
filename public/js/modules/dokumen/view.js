@@ -17,8 +17,10 @@ import {
 } from "./state.js";
 import { formatTanggalDokumenLokal, formatUkuranBerkas, infoJenisBerkasMime } from "./format.js";
 import { akhiriRentang } from "../../util-tanggal.js";
+import { apakahRahasiaTerbuka } from "../rahasia/index.js";
 
 const IKON_FILTER = svgIkon('<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>', 16);
+const IKON_GEMBOK_DOKUMEN = svgIkon('<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>', 16);
 
 // State filter tampilan
 let kataKunciCari = "";
@@ -353,6 +355,21 @@ export function renderDaftarDokumen() {
 
   const barisHtml = potong
     .map((item) => {
+      const terkunciRahasia = item.rahasia === true && !apakahRahasiaTerbuka();
+      if (terkunciRahasia) {
+        return `<div class="doc-list-row" role="listitem" data-id="${escapeHtml(item.id)}">
+          <div class="doc-col-name">
+            <span class="doc-type-icon" aria-hidden="true">${IKON_GEMBOK_DOKUMEN}</span>
+            <div class="doc-title-block">
+              <div class="doc-title-line">
+                <span class="doc-rahasia-mask-title">Dokumen rahasia</span>
+                <span class="badge-rahasia">Rahasia</span>
+              </div>
+              <button type="button" class="doc-rahasia-buka-btn" data-doc-action="buka-rahasia">Buka untuk melihat</button>
+            </div>
+          </div>
+        </div>`;
+      }
       const infoKat = manajerKategoriDokumen.cariInfoKategori(item.kategoriId);
       const jenis = infoJenisBerkasMime(item.mimeType, item.namaFile);
       const namaUtama = item.namaTampilan || item.namaFile || "Dokumen Tanpa Nama";

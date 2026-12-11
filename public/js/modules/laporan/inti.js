@@ -11,6 +11,7 @@
  */
 import { hariIni, parseTanggal } from "../../util-tanggal.js";
 import { hitungAwalBulanIni } from "./format.js";
+import { apakahRahasiaTerbuka } from "../rahasia/index.js";
 
 export const DAFTAR_JENIS_LAPORAN = [
   {
@@ -139,4 +140,13 @@ export function cocokFilterKategoriCatatan(kategoriTeks) {
     return bersih.toLowerCase() === target;
   }
   return true;
+}
+
+/**
+ * Filter item rahasia agar tidak sampai bocor ke laporan saat sesi rahasia
+ * terkunci. Item rahasia (kegiatan/dokumen/catatan) disembunyikan penuh
+ * (judul pun tidak ditampilkan) sampai sesi dibuka.
+ */
+export function lolosFilterRahasia(item) {
+  return !(item && item.rahasia === true && !apakahRahasiaTerbuka());
 }

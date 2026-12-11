@@ -202,5 +202,7 @@ export const KOLEKSI_CADANGAN = [
   { key: "kategoriDokumen", label: "Kategori Dokumen" },
   { key: "dokumen", label: "Dokumen (Metadata Drive)" },
   { key: "catatan", label: "Catatan & Metadata Google Docs" },
-  { key: "laporan", label: "Riwayat Laporan (Metadata Sheets)" }
+  { key: "laporan", label: "Riwayat Laporan (Metadata Sheets)" },
+  { key: "lokasi", label: "Pintasan Lokasi" },
+  { key: "kataSandi", label: "Brankas Kata Sandi (Terenkripsi)" }
 ];

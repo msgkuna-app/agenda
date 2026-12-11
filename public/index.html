@@ -1084,6 +1084,10 @@
                 <span class="lokasi-saran-label">Sering dipakai:</span>
                 <span id="kegiatan-lokasi-saran-daftar"></span>
               </div>
+              <div id="kegiatan-lokasi-pintasan" class="lokasi-saran" hidden>
+                <span class="lokasi-saran-label">Pintasan:</span>
+                <span id="kegiatan-lokasi-pintasan-daftar"></span>
+              </div>
             </div>
           </div>
 
@@ -1097,6 +1101,13 @@
               rows="3"
               placeholder="Rincian agenda, tautan pendukung, atau hal yang perlu disiapkan..."
             ></textarea>
+          </div>
+
+          <div class="form-field">
+            <label class="form-checkbox-label">
+              <input type="checkbox" id="kegiatan-rahasia-input" class="form-checkbox" />
+              <span>Tandai sebagai item rahasia (butuh sandi rahasia untuk dibuka)</span>
+            </label>
           </div>
 
           <div class="modal-actions modal-actions-sticky">
@@ -1378,6 +1389,11 @@
             ></textarea>
           </div>
 
+          <label class="checkbox-row-touch" for="dokumen-upload-rahasia">
+            <input type="checkbox" id="dokumen-upload-rahasia" />
+            <span>Tandai sebagai item rahasia (butuh sandi rahasia untuk dibuka)</span>
+          </label>
+
           <div
             id="dokumen-upload-progress-wrap"
             class="upload-progress-card"
@@ -1529,6 +1545,11 @@
           </div>
 
           <div id="foto-upload-pratinjau" class="kisi-pratinjau-foto"></div>
+
+          <label class="checkbox-row-touch" for="foto-upload-rahasia">
+            <input type="checkbox" id="foto-upload-rahasia" />
+            <span>Tandai foto ini rahasia (butuh sandi rahasia untuk melihat)</span>
+          </label>
 
           <div class="modal-actions modal-actions-sticky">
             <button type="button" id="foto-upload-cancel-btn" class="btn-secondary">
@@ -1728,6 +1749,11 @@
               placeholder="Catatan tambahan mengenai dokumen ini..."
             ></textarea>
           </div>
+
+          <label class="checkbox-row-touch" for="dokumen-edit-rahasia">
+            <input type="checkbox" id="dokumen-edit-rahasia" />
+            <span>Tandai sebagai item rahasia (butuh sandi rahasia untuk dibuka)</span>
+          </label>
 
           <div class="modal-actions modal-actions-sticky">
             <button
@@ -2079,6 +2105,11 @@
             <span>Sematkan catatan ini agar selalu tampil paling atas</span>
           </label>
 
+          <label class="checkbox-row-touch" for="catatan-singkat-rahasia">
+            <input type="checkbox" id="catatan-singkat-rahasia" />
+            <span>Tandai sebagai item rahasia (butuh sandi rahasia untuk dibuka)</span>
+          </label>
+
           <div class="modal-actions modal-actions-sticky">
             <button
               type="button"
@@ -2263,6 +2294,11 @@
           <label class="checkbox-row-touch" for="catatan-gdoc-pin">
             <input type="checkbox" id="catatan-gdoc-pin" />
             <span>Sematkan catatan Google Docs ini di bagian atas daftar</span>
+          </label>
+
+          <label class="checkbox-row-touch" for="catatan-gdoc-rahasia">
+            <input type="checkbox" id="catatan-gdoc-rahasia" />
+            <span>Tandai sebagai item rahasia (butuh sandi rahasia untuk dibuka)</span>
           </label>
 
           <div

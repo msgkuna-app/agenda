@@ -15,6 +15,7 @@ import {
 } from "../../config/constants.js";
 import {
   ambilDaftar,
+  ambilSatu,
   hitungItem,
   jalankanBatch,
   simpanItem,
@@ -65,6 +66,11 @@ import {
   ambilSemuaCatatanSekaliPakai,
 } from "../../modules/catatan/index.js";
 import { getDaftarLaporan } from "../../modules/laporan/index.js";
+import { getDaftarLokasi } from "../../modules/lokasi/index.js";
+import {
+  getPengaturanBrankasCadangan,
+  getDaftarEntriTerenkripsi,
+} from "../../modules/brankas/index.js";
 import { ambilKonfigurasiAktif } from "../../hari-libur.js";
 import { escapeHtml } from "../../util-html.js";
 import {
@@ -540,6 +546,31 @@ async function susunDataCadangan() {
     createdAt: l.createdAt || ""
   }));
 
+  const lokasi = getDaftarLokasi().map((l) => ({
+    id: l.id,
+    nama: l.nama,
+    isi: l.isi,
+    urutan: Number.isFinite(Number(l.urutan)) ? Number(l.urutan) : 0,
+    createdAt: l.createdAt || "",
+    updatedAt: l.updatedAt || ""
+  }));
+
+  // Brankas kata sandi (v2.2.0): garam & verifikasi sandi utama + entri terenkripsi
+  // apa adanya. Tidak ada sandi utama; isi tetap tidak terbaca tanpa sandi.
+  const brankas = getPengaturanBrankasCadangan() || {};
+  const kataSandi = getDaftarEntriTerenkripsi().map((e) => ({
+    id: e.id,
+    data: e.data,
+    iv: e.iv,
+    createdAt: e.createdAt,
+    updatedAt: e.updatedAt,
+    dihapusAt: e.dihapusAt
+  }));
+  const pengaturanBrankasCadangan = {
+    garam: brankas.garam || "",
+    verifikasi: brankas.verifikasi || ""
+  };
+
   const tglBerkas = hariIni();
   const versi = await bacaVersiDariSwJs();
   const payload = {
@@ -557,7 +588,10 @@ async function susunDataCadangan() {
       dokumen,
       kategoriDokumen,
       catatan,
-      laporan
+      laporan,
+      lokasi,
+      kataSandi,
+      pengaturanBrankas: pengaturanBrankasCadangan
     }
   };
 
@@ -874,6 +908,41 @@ function sanitasiItemKoleksi(namaKoleksi, mentah, indeks) {
     };
   }
 
+  if (namaKoleksi === "lokasi") {
+    const nama = String(mentah.nama || "").trim().slice(0, 60);
+    const isi = String(mentah.isi || "").trim().slice(0, 140);
+    if (!nama || !isi) return null;
+    return {
+      id: idBersih,
+      data: {
+        nama,
+        isi,
+        urutan: Number.isFinite(Number(mentah.urutan)) ? Number(mentah.urutan) : indeks,
+        dihapusAt: null,
+        createdAt: String(mentah.createdAt || sekarang),
+        updatedAt: String(mentah.updatedAt || sekarang)
+      }
+    };
+  }
+
+  if (namaKoleksi === "kataSandi") {
+    // Entri brankas: blob terenkripsi apa adala. Tanpa sandi utama, isi tak
+    // terbaca; cadangan cukup memuat data+iv agar dapat dipulihkan utuh.
+    const data = String(mentah.data || "").slice(0, 20000);
+    const iv = String(mentah.iv || "").slice(0, 64);
+    if (!data || !iv) return null;
+    return {
+      id: idBersih,
+      data: {
+        data,
+        iv,
+        dihapusAt: null,
+        createdAt: String(mentah.createdAt || sekarang),
+        updatedAt: String(mentah.updatedAt || sekarang)
+      }
+    };
+  }
+
   if (namaKoleksi === "kegiatan") {
     const judul = String(mentah.judul || "").trim().slice(0, 160);
     if (!judul) return null;
@@ -899,6 +968,7 @@ function sanitasiItemKoleksi(namaKoleksi, mentah, indeks) {
         lokasi: String(mentah.lokasi || "").trim().slice(0, 140),
         kategoriId: String(mentah.kategoriId || "").trim(),
         status,
+        rahasia: mentah.rahasia === true,
         dihapusAt: null,
         createdAt: String(mentah.createdAt || sekarang),
         updatedAt: String(mentah.updatedAt || sekarang)
@@ -925,6 +995,7 @@ function sanitasiItemKoleksi(namaKoleksi, mentah, indeks) {
         tanggal: parseTanggal(String(mentah.tanggal || "").trim()) ? String(mentah.tanggal).trim() : "",
         catatan: String(mentah.catatan || ""),
         tanggalUnggah: String(mentah.tanggalUnggah || mentah.createdAt || sekarang),
+        rahasia: mentah.rahasia === true,
         // Wajib ada sejak Tahap D: kueri aktif memakai where("dihapusAt", "==", null),
         // yang TIDAK cocok untuk dokumen tanpa field ini. Berkas cadangan lama yang
         // belum memuat dihapusAt tetap dapat diimpor dan langsung tampil sebagai aktif.
@@ -953,6 +1024,7 @@ function sanitasiItemKoleksi(namaKoleksi, mentah, indeks) {
       kegiatanId: String(mentah.kegiatanId || "").trim(),
       disematkan: Boolean(mentah.disematkan),
       tanggal,
+      rahasia: mentah.rahasia === true,
       dihapusAt: null,
       createdAt: String(mentah.createdAt || sekarang),
       updatedAt: String(mentah.updatedAt || sekarang)
@@ -1146,6 +1218,25 @@ async function jalankanImporDataBatch() {
             entri: [...cfgImpor.entri]
           });
         }
+      }
+    }
+
+    // Pulihkan konfigurasi brankas (garam + verifikasi, v2.2.0) bila berkas
+    // cadangan memuatnya. Tanpa ini, entri kataSandi yang dipulihkan tidak
+    // dapat didekripsi karena sandi utamanya berbeda/hilang.
+    const pbImpor = dataSiapImpor.koleksi && dataSiapImpor.koleksi.pengaturanBrankas;
+    if (pbImpor && typeof pbImpor === "object" && pbImpor.garam && pbImpor.verifikasi) {
+      setProgresImpor(true, { label: "Memperbarui konfigurasi brankas...", pct: 96 });
+      const dataBrankasSekarang = await ambilSatu(KOLEKSI.PENGATURAN, DOK_PENGATURAN.BRANKAS);
+      const sudahAdaBrankas = Boolean(
+        dataBrankasSekarang && dataBrankasSekarang.garam && dataBrankasSekarang.verifikasi
+      );
+      if (modeTimpa || !sudahAdaBrankas) {
+        await simpanItem(KOLEKSI.PENGATURAN, DOK_PENGATURAN.BRANKAS, {
+          garam: String(pbImpor.garam).slice(0, 200),
+          verifikasi: String(pbImpor.verifikasi).slice(0, 200),
+          updatedAt: new Date().toISOString(),
+        });
       }
     }
 

@@ -27,6 +27,7 @@ import {
   buatNotulensiUntukKegiatan
 } from "./modules/kegiatan/index.js";
 import { getCatatanTerkaitKegiatan, onPerubahanCatatan } from "./modules/catatan/index.js";
+import { mintaBukaRahasia, apakahRahasiaTerbuka } from "./modules/rahasia/index.js";
 import { infoHari, adaDataTahun } from "./hari-libur.js";
 import { getDaftarDokumen, onPerubahanDokumen } from "./modules/dokumen/state.js";
 import { htmlDokumenKegiatan } from "./modules/dokumen/kegiatan-view.js";
@@ -218,6 +219,22 @@ function kelompokkanKegiatanPerTanggal(daftarKegiatan) {
 }
 
 function renderKartuItemJadwal(item) {
+  // Item rahasia saat terkunci: kartu tersamar.
+  if (item.rahasia === true && !apakahRahasiaTerbuka()) {
+    return `<article class="kegiatan-card jadwal-event-card kegiatan-card-rahasia" data-id="${escapeHtml(item.id)}">
+      <div class="kegiatan-card-top">
+        <div class="kegiatan-badges-row"><span class="badge-rahasia">Rahasia</span></div>
+      </div>
+      <h4 class="kegiatan-card-title">
+        <button type="button" class="event-title-trigger" data-action="buka-detail-kegiatan" data-id="${escapeHtml(item.id)}">Kegiatan rahasia</button>
+      </h4>
+      <p class="kegiatan-card-note">Konten ini dirahasiakan. Tekan Buka lalu masukkan sandi rahasia.</p>
+      <div class="kegiatan-card-footer kegiatan-card-footer-wrap">
+        <button type="button" class="btn-secondary btn-sm-touch" data-action="buka-detail-kegiatan" data-id="${escapeHtml(item.id)}">Buka</button>
+      </div>
+    </article>`;
+  }
+
   const infoKat = manajerKategoriKegiatan.cariInfoKategori(item.kategoriId);
   const rentangWaktu = item.waktuMulai
     ? item.waktuSelesai ? `${item.waktuMulai} – ${item.waktuSelesai}` : item.waktuMulai
@@ -359,6 +376,11 @@ function renderKalenderBulanan(petaPerTanggal) {
       const daftarChipHtml = total > 0
         ? `<div class="cal-cell-events">${kegiatanHari.slice(0, maksChipDesktop).map((k) => {
             const infoKat = manajerKategoriKegiatan.cariInfoKategori(k.kategoriId);
+            const terkunci = k.rahasia === true && !apakahRahasiaTerbuka();
+            if (terkunci) {
+              const kelasLanjutanR = k.adalahHariPertama ? "" : " is-lanjutan";
+              return `<button type="button" class="cal-event-chip is-rahasia${kelasLanjutanR}" data-action="buka-detail-kegiatan" data-id="${escapeHtml(k.id)}" data-tanggal="${escapeHtml(sel.tanggalStr)}" title="Kegiatan rahasia (terkunci)"><span class="cal-event-chip-text">Rahasia</span></button>`;
+            }
             const labelSingkat = k.adalahHariPertama && k.waktuMulai ? `${k.waktuMulai} ${k.judul}` : k.judul;
             const kelasLanjutan = k.adalahHariPertama ? "" : " is-lanjutan";
             const labelAriaLanjutan = k.adalahHariPertama ? "" : ` (lanjutan, hari ke-${k.hariKe} dari ${k.totalHari})`;
@@ -672,6 +694,14 @@ export function bukaDialogDetailKegiatan(kegiatanId) {
 
   const item = getDaftarKegiatan().find((k) => k.id === kegiatanId);
   if (!item) return;
+
+  // Item rahasia saat terkunci: minta sandi rahasia dulu, lalu buka bila berhasil.
+  if (item.rahasia === true && !apakahRahasiaTerbuka()) {
+    mintaBukaRahasia().then((terbuka) => {
+      if (terbuka) bukaDialogDetailKegiatan(kegiatanId);
+    });
+    return;
+  }
 
   fokusSebelumDetailModal = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   idKegiatanDetailAktif = item.id;

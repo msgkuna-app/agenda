@@ -60,6 +60,7 @@ import {
   setUnggahSedangBerjalan,
 } from "./view.js";
 import { formatUkuranBerkas, infoJenisBerkasMime } from "./format.js";
+import { mintaBukaRahasia } from "../rahasia/index.js";
 import { pastikanFolderTujuanKategoriSiap } from "./folder.js";
 import { tampilkanToast } from "../../shared/toast.js";
 import {
@@ -559,6 +560,10 @@ function bukaModalEditDokumen(item) {
   if (catatanInput instanceof HTMLTextAreaElement) {
     catatanInput.value = item.catatan || "";
   }
+  const rahasiaInputEdit = document.getElementById("dokumen-edit-rahasia");
+  if (rahasiaInputEdit instanceof HTMLInputElement) {
+    rahasiaInputEdit.checked = item.rahasia === true;
+  }
 
   editModalTerbuka = true;
   modal.hidden = false;
@@ -923,7 +928,7 @@ export function initHalamanDokumen() {
 
   const listRegion = document.getElementById("dokumen-list-region");
   if (listRegion) {
-    listRegion.addEventListener("click", (e) => {
+    listRegion.addEventListener("click", async (e) => {
       const target = e.target instanceof Element ? e.target : null;
       if (!target) return;
 
@@ -957,6 +962,13 @@ export function initHalamanDokumen() {
           menuEl.hidden = false;
           btnAksi.setAttribute("aria-expanded", "true");
         }
+        return;
+      }
+
+      if (aksi === "buka-rahasia") {
+        e.preventDefault();
+        await mintaBukaRahasia();
+        renderDaftarDokumen();
         return;
       }
 
@@ -1228,6 +1240,7 @@ function pasangEventModalUnggah() {
     const namaTampilanInput = String(document.getElementById("dokumen-upload-nama")?.value || "").trim();
     const catatan = String(document.getElementById("dokumen-upload-catatan")?.value || "").trim();
     const kegiatanId = String(document.getElementById("dokumen-upload-kegiatan")?.value || "").trim();
+    const rahasia = Boolean(document.getElementById("dokumen-upload-rahasia")?.checked);
     // Tanggal hari lampiran: dari pilihan hari bila kegiatan berturutan, selain itu
     // tanggal kegiatan itu sendiri. Dinormalkan agar selalu berada di dalam rentang.
     const kegiatanTerpilih = getDaftarKegiatan().find((k) => k.id === kegiatanId) || null;
@@ -1287,7 +1300,8 @@ function pasangEventModalUnggah() {
         kategoriId,
         kegiatanId,
         tanggal: tanggalLampiran,
-        catatan
+        catatan,
+        rahasia
       };
 
       await jalankanSimpanUlangMetadata();
@@ -1345,6 +1359,7 @@ function pasangEventModalEdit() {
     const kategoriIdBaru = String(document.getElementById("dokumen-edit-kategori")?.value || "").trim();
     const catatanBaru = String(document.getElementById("dokumen-edit-catatan")?.value || "").trim();
     const kegiatanIdBaru = String(document.getElementById("dokumen-edit-kegiatan")?.value || "").trim();
+    const rahasiaBaru = Boolean(document.getElementById("dokumen-edit-rahasia")?.checked);
     const kegiatanBaru = getDaftarKegiatan().find((k) => k.id === kegiatanIdBaru) || null;
     const tanggalLampiranBaru = normalkanTanggalLampiran(
       ambilTanggalLampiranTerpilih("dokumen-edit-hari"),
@@ -1386,6 +1401,7 @@ function pasangEventModalEdit() {
         catatan: catatanBaru,
         kegiatanId: kegiatanIdBaru,
         tanggal: tanggalLampiranBaru,
+        rahasia: rahasiaBaru,
         updatedAt: new Date().toISOString()
       });
 

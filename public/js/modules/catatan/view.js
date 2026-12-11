@@ -18,6 +18,7 @@ import {
   cariKegiatanId
 } from "./state.js";
 import { formatTanggalCatatan, tautanAmanGoogleDocs, urutkanDaftarCatatan } from "./format.js";
+import { apakahRahasiaTerbuka } from "../rahasia/index.js";
 
 const IKON_SINGKAT = svgIkon('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>', 20);
 const IKON_GDOC = svgIkon('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="15.5" x2="16" y2="15.5"/><line x1="8" y1="19" x2="12" y2="19"/>', 20);
@@ -26,6 +27,7 @@ const IKON_KALENDER = svgIkon('<rect x="3" y="4" width="18" height="18" rx="2"/>
 const IKON_TAUTAN = svgIkon('<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>', 15);
 const IKON_TAB_BARU = svgIkon('<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>', 15);
 const IKON_FILTER = svgIkon('<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>', 16);
+const IKON_GEMBOK = svgIkon('<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>', 20);
 
 // State filter tampilan (hanya memengaruhi render).
 let kataKunciCari = "";
@@ -201,6 +203,27 @@ export function ambilCatatanTersaring() {
 }
 
 function kartuCatatanHtml(item) {
+  // Item rahasia saat terkunci: kartu tersamar.
+  if (item.rahasia === true && !apakahRahasiaTerbuka()) {
+    return `<article class="catatan-card catatan-card-rahasia" data-id="${escapeHtml(item.id)}">
+      <div class="catatan-card-top">
+        <div class="catatan-head-left">
+          <span class="catatan-type-icon catatan-icon-rahasia" aria-hidden="true">${IKON_GEMBOK}</span>
+          <div class="catatan-title-group">
+            <div class="catatan-badges-row"><span class="badge-rahasia">Rahasia</span></div>
+            <h3 class="catatan-card-title">Catatan rahasia</h3>
+          </div>
+        </div>
+      </div>
+      <p class="kegiatan-card-note">Konten ini dirahasiakan. Tekan Buka lalu masukkan sandi rahasia.</p>
+      <div class="catatan-card-footer">
+        <div class="catatan-footer-actions">
+          <button type="button" class="btn-secondary btn-sm-touch" data-catatan-action="buka-rahasia" data-id="${escapeHtml(item.id)}">Buka</button>
+        </div>
+      </div>
+    </article>`;
+  }
+
   const gdoc = item.jenis === JENIS_CATATAN_GDOC;
   const keg = item.kegiatanId ? cariKegiatanId(item.kegiatanId) : null;
   const tpl = gdoc ? ambilInfoTemplatDokumen(item.templat) : null;
