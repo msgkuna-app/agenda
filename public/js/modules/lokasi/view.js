@@ -5,7 +5,7 @@
  * Aturan: tidak memasang event listener (itu tugas controller) dan tidak
  * menulis state; hanya membaca daftar dari state.
  */
-import { escapeHtml, susunLokasiDariPintasan } from "../../util-html.js";
+import { escapeHtml } from "../../util-html.js";
 import { getDaftarLokasi, isLokasiSudahDimuat } from "./state.js";
 
 const IKON_NAIK = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>`;
@@ -91,19 +91,4 @@ export function renderKartuLokasi(opsi = {}) {
         ${sedangUbah ? `<button type="button" id="lokasi-batal-ubah" class="btn-secondary">Batal</button>` : ""}
       </div>
     </form>`;
-}
-
-/** Merender baris tombol pintasan untuk form kegiatan (di luar kartu Pengaturan). */
-export function htmlTombolPintasanKegiatan(daftar) {
-  const isiDaftar = Array.isArray(daftar) ? daftar : [];
-  if (isiDaftar.length === 0) return "";
-  return isiDaftar
-    .map((item) => {
-      const namaTampil = escapeHtml(item.nama);
-      const nilaiIsi = susunLokasiDariPintasan(item.nama, item.isi);
-      return `<button type="button" class="lokasi-saran-tombol" data-action="pakai-pintasan-lokasi" data-isi="${escapeHtml(
-        nilaiIsi
-      )}" title="Isi lokasi dengan ${escapeHtml(nilaiIsi)}"><span class="lokasi-saran-teks">${namaTampil}</span></button>`;
-    })
-    .join("");
 }

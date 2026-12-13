@@ -11,7 +11,6 @@ export {
 
 export {
   renderKartuLokasi,
-  htmlTombolPintasanKegiatan,
 } from "./view.js";
 
 export {

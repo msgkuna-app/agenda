@@ -1099,18 +1099,12 @@
                 type="text"
                 id="kegiatan-lokasi-input"
                 class="form-input"
+                list="kegiatan-lokasi-datalist"
                 maxlength="140"
                 placeholder="Opsional, mis. Ruang Rapat Lt. 2 / Daring"
                 autocomplete="off"
               />
-              <div id="kegiatan-lokasi-saran" class="lokasi-saran" hidden>
-                <span class="lokasi-saran-label">Sering dipakai:</span>
-                <span id="kegiatan-lokasi-saran-daftar"></span>
-              </div>
-              <div id="kegiatan-lokasi-pintasan" class="lokasi-saran" hidden>
-                <span class="lokasi-saran-label">Pintasan:</span>
-                <span id="kegiatan-lokasi-pintasan-daftar"></span>
-              </div>
+              <datalist id="kegiatan-lokasi-datalist"></datalist>
               <p class="field-hint-text">
                 Tip: tempel koordinat dari Google Maps (mis.
                 <code>-6.2000,106.8166</code>) agar tautan peta tepat sasaran.

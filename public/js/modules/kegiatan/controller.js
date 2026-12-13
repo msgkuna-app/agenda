@@ -8,7 +8,7 @@
 import { DAFTAR_STATUS_KEGIATAN, KOLEKSI } from "../../config/constants.js";
 import { tambahItem, perbaruiItem } from "../../services/firestoreRepository.js";
 import { formatPesanGalatFirestore } from "../../services/firestoreService.js";
-import { escapeHtml } from "../../util-html.js";
+import { escapeHtml, susunLokasiDariPintasan } from "../../util-html.js";
 import { inisialisasiDialogKelolaKategori } from "../kategori/index.js";
 import {
   hariIni,
@@ -53,7 +53,7 @@ import {
 import { periksaStatusKegiatanOtomatis } from "./otomatis.js";
 import { validJamOpsional, formatTanggalTampilan } from "./format.js";
 import { onPerubahanDokumen } from "../dokumen/state.js";
-import { getDaftarLokasi, htmlTombolPintasanKegiatan } from "../lokasi/index.js";
+import { getDaftarLokasi, onPerubahanLokasi } from "../lokasi/index.js";
 import {
   IKON_CATATAN_META,
   IKON_GDOC_MINI,
@@ -303,8 +303,7 @@ export function bukaModalFormKegiatan(kegiatanEdit = null, tanggalAwal = null) {
     if (rahasiaInput) rahasiaInput.checked = false;
   }
 
-  renderSaranLokasi(lokasiInput instanceof HTMLInputElement ? lokasiInput.value : "");
-  renderPintasanLokasi();
+  renderDatalistLokasi();
 
   if (tanggalInput) {
     perbaruiPetunjukHariLiburForm(tanggalInput.value);
@@ -358,8 +357,7 @@ export function bukaModalDuplikatKegiatan(kegiatanId) {
   isiNilai("kegiatan-mulai-input", asal.waktuMulai || "");
   isiNilai("kegiatan-selesai-input", asal.waktuSelesai || "");
   isiNilai("kegiatan-lokasi-input", asal.lokasi || "");
-  renderSaranLokasi(asal.lokasi || "");
-  renderPintasanLokasi();
+  renderDatalistLokasi();
   isiNilai("kegiatan-catatan-input", asal.catatan || "");
   const rahasiaSalinan = document.getElementById("kegiatan-rahasia-input");
   if (rahasiaSalinan instanceof HTMLInputElement) rahasiaSalinan.checked = asal.rahasia === true;
@@ -450,70 +448,59 @@ function tutupDialogHapusKegiatan(kembalikanFokus = true) {
 
 // --- Formulir -----------------------------------------------------------------
 
-const MAKS_SARAN_LOKASI = 4;
+const MAKS_LOKASI_DATALIST = 20;
 
 /**
  * Menyusun lokasi yang paling sering dipakai dari kegiatan yang sudah dimuat.
- * Lokasi yang sedang terisi dilewati agar daftar tidak mengulang isi kolom.
- * Urutan: frekuensi terbanyak, lalu abjad; hasil dibatasi MAKS_SARAN_LOKASI.
+ * Urutan: frekuensi terbanyak, lalu abjad; hasil dibatasi MAKS_LOKASI_DATALIST.
  * @param {Array<{lokasi?: string}>} daftarKegiatan
- * @param {string} [nilaiSaatIni]
  * @returns {string[]}
  */
-function susunSaranLokasi(daftarKegiatan, nilaiSaatIni = "") {
-  const nilai = String(nilaiSaatIni || "").trim().toLowerCase();
+function susunSaranLokasi(daftarKegiatan) {
   const hitung = new Map();
 
   for (const item of daftarKegiatan || []) {
     const lokasi = String(item && item.lokasi ? item.lokasi : "").trim();
     if (!lokasi) continue;
-    if (nilai && lokasi.toLowerCase() === nilai) continue;
     hitung.set(lokasi, (hitung.get(lokasi) || 0) + 1);
   }
 
   return [...hitung.entries()]
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "id"))
-    .slice(0, MAKS_SARAN_LOKASI)
+    .slice(0, MAKS_LOKASI_DATALIST)
     .map(([lokasi]) => lokasi);
 }
 
 /**
- * Merender tombol saran lokasi di bawah isian Lokasi. Wadah disembunyikan
- * bila tidak ada saran, mis. saat daftar kegiatan belum dimuat.
- * @param {string} [nilaiSaatIni] isi kolom Lokasi saat modal dibuka
+ * Mengisi <datalist> kolom Lokasi dengan gabungan pintasan tersimpan dan
+ * lokasi yang sering dipakai. Datalist membuat isian berperilaku sebagai
+ * dropdown yang tetap dapat diketik bebas (alamat baru atau koordinat).
  */
-function renderSaranLokasi(nilaiSaatIni = "") {
-  const wadah = document.getElementById("kegiatan-lokasi-saran");
-  const daftar = document.getElementById("kegiatan-lokasi-saran-daftar");
-  if (!wadah || !daftar) return;
+function renderDatalistLokasi() {
+  const datalist = document.getElementById("kegiatan-lokasi-datalist");
+  if (!datalist) return;
 
-  const saran = susunSaranLokasi(getDaftarKegiatan(), nilaiSaatIni);
-  if (saran.length === 0) {
-    daftar.innerHTML = "";
-    wadah.hidden = true;
-    return;
+  const opsi = [];
+  const sudahAda = new Set();
+
+  for (const item of getDaftarLokasi()) {
+    const nilai = susunLokasiDariPintasan(item.nama, item.isi);
+    const kunci = nilai.toLowerCase();
+    if (!nilai || sudahAda.has(kunci)) continue;
+    sudahAda.add(kunci);
+    opsi.push(
+      `<option value="${escapeHtml(nilai)}" label="${escapeHtml(item.nama)}"></option>`
+    );
   }
 
-  daftar.innerHTML = saran
-    .map(
-      (lokasi) =>
-        `<button type="button" class="lokasi-saran-tombol" data-action="pakai-saran-lokasi" data-lokasi="${escapeHtml(lokasi)}" title="Isi lokasi dengan ${escapeHtml(lokasi)}"><span class="lokasi-saran-teks">${escapeHtml(lokasi)}</span></button>`
-    )
-    .join("");
-  wadah.hidden = false;
-}
+  for (const lokasi of susunSaranLokasi(getDaftarKegiatan())) {
+    const kunci = lokasi.toLowerCase();
+    if (sudahAda.has(kunci)) continue;
+    sudahAda.add(kunci);
+    opsi.push(`<option value="${escapeHtml(lokasi)}"></option>`);
+  }
 
-/**
- * Merender tombol pintasan lokasi tersimpan di bawah isian Lokasi (v2.1.0).
- * Wadah disembunyikan bila belum ada pintasan.
- */
-function renderPintasanLokasi() {
-  const wadah = document.getElementById("kegiatan-lokasi-pintasan");
-  const daftar = document.getElementById("kegiatan-lokasi-pintasan-daftar");
-  if (!wadah || !daftar) return;
-  const html = htmlTombolPintasanKegiatan(getDaftarLokasi());
-  daftar.innerHTML = html;
-  wadah.hidden = !html;
+  datalist.innerHTML = opsi.join("");
 }
 
 function ambilDanValidasiDataForm() {
@@ -682,6 +669,11 @@ export function initHalamanKegiatan() {
   // Pola pengaturan: state memberi tahu, controller merender.
   onPerubahanKegiatan(() => {
     renderDaftarKegiatan();
+  });
+
+  // Datalist lokasi ikut segar saat pintasan selesai dimuat/diubah.
+  onPerubahanLokasi(() => {
+    renderDatalistLokasi();
   });
 
   dialogKelolaKategoriCtrl = inisialisasiDialogKelolaKategori({
@@ -901,38 +893,6 @@ export function initHalamanKegiatan() {
   if (formModal) {
     formModal.addEventListener("click", (e) => {
       if (e.target === formModal) tutupModalFormKegiatan(true);
-    });
-  }
-
-  const lokasiSaranDaftar = document.getElementById("kegiatan-lokasi-saran-daftar");
-  if (lokasiSaranDaftar) {
-    lokasiSaranDaftar.addEventListener("click", (e) => {
-      const tombol = e.target instanceof Element ? e.target.closest("button[data-action='pakai-saran-lokasi']") : null;
-      if (!tombol) return;
-      const input = document.getElementById("kegiatan-lokasi-input");
-      if (!(input instanceof HTMLInputElement)) return;
-      const lokasi = tombol.getAttribute("data-lokasi") || "";
-      input.value = lokasi;
-      input.focus();
-      try {
-        input.setSelectionRange(lokasi.length, lokasi.length);
-      } catch (_e) {}
-    });
-  }
-
-  const lokasiPintasanDaftar = document.getElementById("kegiatan-lokasi-pintasan-daftar");
-  if (lokasiPintasanDaftar) {
-    lokasiPintasanDaftar.addEventListener("click", (e) => {
-      const tombol = e.target instanceof Element ? e.target.closest("button[data-action='pakai-pintasan-lokasi']") : null;
-      if (!tombol) return;
-      const input = document.getElementById("kegiatan-lokasi-input");
-      if (!(input instanceof HTMLInputElement)) return;
-      const isi = tombol.getAttribute("data-isi") || "";
-      input.value = isi;
-      input.focus();
-      try {
-        input.setSelectionRange(isi.length, isi.length);
-      } catch (_e) {}
     });
   }
 
