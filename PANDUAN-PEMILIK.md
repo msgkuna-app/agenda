@@ -42,6 +42,8 @@ C:\agenda-arsip\
   .firebaserc              proyek default + target hosting
   STRUKTUR.md              catatan refactoring & progres tahap (riwayat pengembangan)
   PANDUAN-PEMILIK.md       dokumen ini
+  PANDUAN-AKUN-LAIN.md     panduan memakai aplikasi dengan akun Google lain (serah terima,
+                           salinan terpisah, dua akun berbagi data, perangkat lain)
   public\
     index.html             seluruh kerangka layar, section, dan modal (satu berkas)
     manifest.webmanifest   metadata PWA (nama, ikon, pintasan, share_target v1.8.81)
@@ -606,6 +608,10 @@ grep -rn "msgkuna\|641787111254\|msgkuna.app@gmail.com\|BL9TbJXX" public firesto
 
 ## 9. Panduan bila pemilik ingin diganti
 
+> Ringkasan operasional untuk memakai aplikasi dengan akun Google lain — termasuk serah terima,
+> salinan terpisah, dua akun berbagi data, dan batasan berkas Drive — ada di
+> `PANDUAN-AKUN-LAIN.md`. Bagian di bawah adalah acuan teknis lengkapnya.
+
 Ada dua skenario. **Skenario A hampir selalu lebih baik**: data, folder Drive, dan riwayat
 laporan tetap utuh, serta berkas Drive yang sudah diizinkan aplikasi tidak perlu diunggah ulang.
 
@@ -678,6 +684,10 @@ Setelah itu **pemilik lama sebaiknya mencabut perannya sendiri** agar benar-bena
 - ID folder pada `kategoriDokumen.folderId` juga menunjuk folder lama. Jalankan
   **Pengaturan → Sinkronkan semua folder kategori** setelah login sebagai pemilik baru;
   tombol ini akan membuat ulang subfolder yang hilang dan memperbarui `folderId`.
+- **Berkas yang disalin ke Drive pemilik baru memperoleh ID baru**, sedangkan Firestore masih
+  menyimpan `driveFileId` lama, dan izin `drive.file` melekat pada akun + Client ID. Praktisnya
+  pratinjau/unduh/hapus berkas lama dapat gagal (`403`) setelah akun berganti. Rincian pilihan
+  penanganannya ada di `PANDUAN-AKUN-LAIN.md` §3.5.
 
 #### Langkah 5 — OAuth consent screen
 
