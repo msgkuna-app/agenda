@@ -4,7 +4,9 @@
 > Firestore / Google Cloud Console, serta langkah-langkah bila kepemilikan aplikasi
 > dialihkan ke pemilik (akun Google) lain.
 >
-> Diperbarui: 2026-12-01 — versi aplikasi **v1.8.83** (perbaikan tata letak kolom Aksi halaman Dokumen; sintaks terverifikasi, sudah di-commit `e00d4b7`, di-deploy 2026-12-01, dan uji browser produksi berhasil)
+> Diperbarui: 2026-12-16 — versi aplikasi **v2.12.0** (Brankas: penguncian otomatis, cadangan
+> terenkripsi, indikator kekuatan sandi; kartu "Batas Item Rahasia" di Pengaturan; sintaks
+> terverifikasi, di-deploy 2026-12-16, dan sudah diuji pemilik di perangkat)
 
 ---
 
