@@ -240,6 +240,32 @@ export function pastikanKerangkaHalamanPengaturan() {
         </div>
       </section>
 
+      <!-- B3d. Status Kegiatan Otomatis (v2.9.0) -->
+      <section class="dash-card" aria-labelledby="settings-otomatis-heading">
+        <div class="dash-card-header">
+          <div class="dash-card-heading-group">
+            <h3 id="settings-otomatis-heading" class="dash-card-title">Status Kegiatan Otomatis</h3>
+            <span class="dash-card-caption">Sesuaikan status dengan jadwal tanpa menunggu</span>
+          </div>
+        </div>
+        <div class="dash-card-body">
+          <label class="form-checkbox-label">
+            <input type="checkbox" id="settings-status-otomatis" class="form-checkbox" checked />
+            <span>Ubah status kegiatan mengikuti jadwalnya</span>
+          </label>
+          <p class="field-hint-text">
+            Bila aktif, kegiatan berubah <strong>Rencana &rarr; Berjalan</strong> saat jadwalnya tiba
+            dan <strong>Berjalan &rarr; Selesai</strong> saat jadwalnya lewat. Status
+            &ldquo;Dibatalkan&rdquo; tidak pernah diubah. Matikan bila Anda ingin menentukan status
+            sendiri, misalnya untuk kegiatan yang batal tetapi jadwalnya tetap terisi.
+          </p>
+          <p class="field-hint-text">
+            Pengaturan ini tersimpan di perangkat ini saja. Bila jam perangkat berbeda jauh dari jam
+            server, perubahan status otomatis dilewati agar jadwal tidak salah dinilai.
+          </p>
+        </div>
+      </section>
+
       <!-- B4. Informasi Aplikasi & Pembaruan PWA -->
       <section class="dash-card" aria-labelledby="settings-appinfo-heading">
         <div class="dash-card-header">

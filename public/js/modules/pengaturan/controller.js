@@ -50,6 +50,8 @@ import {
   getDaftarKegiatan,
   onPerubahanKegiatan,
   ambilSemuaKegiatanSekaliPakai,
+  statusOtomatisAktif,
+  setelStatusOtomatis,
 } from "../../modules/kegiatan/index.js";
 import {
   manajerKategoriDokumen,
@@ -1334,6 +1336,23 @@ export function initHalamanPengaturan() {
         nilai === 0
           ? "Pengingat cadangan dinonaktifkan."
           : `Pengingat cadangan diatur setiap ${nilai} hari.`,
+        "success"
+      );
+    });
+  }
+
+  // Sakelar status kegiatan otomatis (v2.9.0). Nilai awal dibaca dari preferensi
+  // perangkat; perubahan langsung berlaku untuk pemeriksaan berikutnya.
+  const chkStatusOtomatis = document.getElementById("settings-status-otomatis");
+  if (chkStatusOtomatis instanceof HTMLInputElement) {
+    chkStatusOtomatis.checked = statusOtomatisAktif();
+    chkStatusOtomatis.addEventListener("change", () => {
+      const tersimpan = setelStatusOtomatis(chkStatusOtomatis.checked);
+      chkStatusOtomatis.checked = tersimpan;
+      tampilkanToast(
+        tersimpan
+          ? "Status kegiatan otomatis diaktifkan."
+          : "Status kegiatan otomatis dimatikan. Status hanya berubah bila Anda ubah sendiri.",
         "success"
       );
     });

@@ -41,6 +41,9 @@ export { kelasBadgeStatus, renderDaftarKegiatan } from "./view.js";
 // Perender kartu kegiatan bersama (v2.8.3), dipakai halaman Kegiatan & Jadwal.
 export { renderKartuKegiatan } from "./kartu.js";
 
+// Preferensi status otomatis (v2.9.0), dibaca/ditulis halaman Pengaturan.
+export { statusOtomatisAktif, setelStatusOtomatis } from "./preferensi-otomatis.js";
+
 // Pembantu format rentang tanggal (Tahap 8a) untuk konsumen di luar modul.
 export { formatRentangTanggal, formatRentangTanggalSingkat } from "./format.js";
 

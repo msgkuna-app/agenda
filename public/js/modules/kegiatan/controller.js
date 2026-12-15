@@ -5,7 +5,7 @@
  * subscribe/unsubscribe langganan Firestore. Render dipicu lewat
  * onPerubahanKegiatan() dari state (pola yang sama dengan modul pengaturan).
  */
-import { DAFTAR_STATUS_KEGIATAN, KOLEKSI } from "../../config/constants.js";
+import { DAFTAR_STATUS_KEGIATAN, KOLEKSI, SELISIH_JAM_MAKS_MS } from "../../config/constants.js";
 import { tambahItem, perbaruiItem } from "../../services/firestoreRepository.js";
 import { formatPesanGalatFirestore } from "../../services/firestoreService.js";
 import { escapeHtml, susunLokasiDariPintasan } from "../../util-html.js";
@@ -51,6 +51,8 @@ import {
   hitungRentangJendela
 } from "./state.js";
 import { periksaStatusKegiatanOtomatis } from "./otomatis.js";
+import { statusOtomatisAktif } from "./preferensi-otomatis.js";
+import { periksaJamPerangkat } from "../../jam-acuan.js";
 import { validJamOpsional, formatTanggalTampilan } from "./format.js";
 import { onPerubahanDokumen } from "../dokumen/state.js";
 import { getDaftarLokasi, onPerubahanLokasi } from "../lokasi/index.js";
@@ -1026,6 +1028,9 @@ function susunPesanStatusKegiatanOtomatis(daftar) {
 }
 
 let pemeriksaanStatusSedangBerjalan = false;
+// Pesan jam tidak wajar cukup sekali per sesi; pemeriksaan tetap berjalan
+// berkala dan akan pulih sendiri begitu selisih jam kembali normal.
+let peringatanJamPerangkatSudahTampil = false;
 
 /**
  * Titik masuk tunggal pemeriksaan status otomatis untuk main.js dan langganan.
@@ -1041,15 +1046,34 @@ let pemeriksaanStatusSedangBerjalan = false;
  * belakang tidak akan pernah dibaca. Status tetap akan disesuaikan (dan
  * pesannya tampil) begitu aplikasi kembali terlihat, karena jadwal dihitung
  * ulang dari waktu sekarang dan status hanya bergerak maju.
+ *
+ * v2.9.0: dapat dimatikan pemilik lewat Pengaturan (preferensi per perangkat).
+ * Bila jam perangkat berbeda jauh dari waktu server, pemeriksaan dilewati —
+ * jam yang salah dapat menandai kegiatan "Selesai" padahal belum waktunya.
  */
 export async function periksaDanBeritahuStatusKegiatan() {
   if (pemeriksaanStatusSedangBerjalan) return;
+  if (!statusOtomatisAktif()) return;
   if (!navigator.onLine) return;
   if (document.visibilityState !== "visible") return;
   if (!isKegiatanSudahDimuat()) return;
 
   pemeriksaanStatusSedangBerjalan = true;
   try {
+    const jam = await periksaJamPerangkat();
+    if (jam && Math.abs(jam.selisihMs) > SELISIH_JAM_MAKS_MS) {
+      if (!peringatanJamPerangkatSudahTampil) {
+        peringatanJamPerangkatSudahTampil = true;
+        const menit = Math.max(1, Math.round(Math.abs(jam.selisihMs) / 60000));
+        tampilkanToast(
+          `Jam perangkat berbeda sekitar ${menit} menit dari jam server. Status otomatis dilewati sampai jam diperbaiki.`,
+          "warning",
+          10000
+        );
+      }
+      return;
+    }
+
     const daftarPerubahan = await periksaStatusKegiatanOtomatis();
     if (daftarPerubahan.length > 0) {
       tampilkanToast(susunPesanStatusKegiatanOtomatis(daftarPerubahan), "info", 8000);

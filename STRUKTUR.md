@@ -50,7 +50,7 @@ public/
       dashboard/        (Tahap 3a: state.js, view.js, controller.js, index.js)
       pengaturan/       (Tahap 3b+3b-2, Tahap 6e: libur.js, cadangan.js, pemeriksa-kesehatan.js (v1.8.79 — pemindaian data + perbaikan aman), state.js — pintu re-export, view.js, controller.js, index.js; jembatan pengaturan.js SUDAH DIHAPUS; v1.8.76: cadangan JSON ke Google Drive — unggah, daftar, pangkas 12 berkas, pulihkan; logika Drive-nya di services/driveService.js, tanpa berkas baru)
       dokumen/          (Tahap 3d+3d-2, Tahap 6c: inti.js, kueri.js, langganan.js, state.js — pintu re-export, format.js, view.js, controller.js, index.js, kegiatan-view.js — blok dokumen terkait di kartu kegiatan; folder.js — penyiapan folder kategori bersama; unggah-kegiatan.js — unggah dokumen dari form kegiatan; v1.8.77: pratinjau dokumen di dalam aplikasi — modal iframe Drive `/preview` diatur di view.js + controller.js; jembatan dokumen.js SUDAH DIHAPUS)
-      kegiatan/         (Tahap 3e+3e-2, Tahap 6a; v1.8.75: inti.js, kueri.js, langganan.js, otomatis.js — status otomatis terhadap jadwal; v1.8.76: muatArsipTahun di kueri.js + lupakanKegiatanTambahan di inti.js untuk Arsip Tahun; state.js — pintu re-export, format.js, view.js, controller.js, index.js; jembatan kegiatan.js SUDAH DIHAPUS; v1.8.78: saran lokasi dari riwayat di form (controller.js, tanpa berkas baru)
+      kegiatan/         (Tahap 3e+3e-2, Tahap 6a; v1.8.75: inti.js, kueri.js, langganan.js, otomatis.js — status otomatis terhadap jadwal; v1.8.76: muatArsipTahun di kueri.js + lupakanKegiatanTambahan di inti.js untuk Arsip Tahun; state.js — pintu re-export, format.js, view.js, controller.js, index.js; jembatan kegiatan.js SUDAH DIHAPUS; v1.8.78: saran lokasi dari riwayat di form (controller.js, tanpa berkas baru); v2.8.3: kartu.js — satu-satunya perender kartu kegiatan; v2.9.0: preferensi-otomatis.js — sakelar status otomatis per perangkat)
       catatan/          (Tahap 3+3-2, Tahap 6d: inti.js, mutasi.js, kueri.js, langganan.js, state.js — pintu re-export, format.js, view.js, controller.js, index.js; jembatan catatan.js SUDAH DIHAPUS)
       laporan/          (Tahap 3+3-2, Tahap 6b: inti.js, sumber.js, penyusun.js, penyusun-rekap.js, penyusun-jenis.js, opsi-kategori.js, riwayat.js, state.js — pintu re-export, format.js, view.js, controller.js, index.js; jembatan laporan.js SUDAH DIHAPUS; panggilan Sheets kini di services/sheetsService.js Tahap 2d)
       kategori/         (Tahap 3+3-2, Tahap 6g: inti.js, langganan.js, mutasi.js, state.js — perakit `buatManajerKategori`, format.js, view.js, controller.js, index.js; jembatan kategori.js SUDAH DIHAPUS)
@@ -67,6 +67,7 @@ public/
     bantuan-pintasan.js (v1.8.80: modal bantuan pintasan keyboard; tombol header + tombol "?" tanpa mengganggu kolom isian)
     lencana-aplikasi.js (v1.8.81: lencana ikon PWA dari kegiatan hari ini; memakai data yang sudah dimuat)
     share-target.js     (v1.8.81: membaca titipan share target dari Cache API lalu mengisi form Catatan Singkat)
+    jam-acuan.js      (v2.9.0: `periksaJamPerangkat` — selisih jam perangkat vs header `Date` server aplikasi, di-cache 30 menit; tanpa DOM)
     jadwal.js         (v2.8.3: pintu re-export 7 nama; isi dipecah ke jadwal/)
     jadwal/           (v2.8.3: format.js, state.js, kerangka.js, kalender.js, panel-tanggal.js, agenda.js, detail.js, controller.js)
     pencarian-global.js (v2.8.3: pintu re-export; isi dipecah ke pencarian/)
@@ -125,11 +126,13 @@ Baris "DIHAPUS" dipertahankan sebagai jejak lokasi baru. Kolom "Kondisi": S=serv
 | js/boot-tema.js | 178 | V (boot) | index.html (sinkron) | hardcode "agenda_arsip_tema" — duplikasi kunci dgn constants |
 | js/firebase-config.js | - | DIHAPUS (Tahap 2a) | - | isi kini di services/firestoreService.js (inisialisasi) + services/firestoreRepository.js (SDK & CRUD) |
 | js/util-html.js | 101 | U | 6 modul | sumber kebenaran escapeHtml/svgIkon/nama hari-bulan |
+| js/jam-acuan.js | 84 | U | modules/kegiatan/controller.js | v2.9.0 (baru): `periksaJamPerangkat` — membandingkan jam perangkat dengan header `Date` dari HEAD halaman sendiri (satu origin, tanpa CORS); hasil di-cache `MASA_BERLAKU_CEK_JAM_MS`; gagal -> `null`; tanpa DOM |
 | js/tema.js | 86 | U+V | app, pengaturan | |
 | js/config/constants.js | 82 | config | 13 modul | terpusat, bagus |
 | js/util-tanggal.js | 81 | U | 10 modul | sudah bersih |
 | js/lampiran-hari.js | 195 | U | jadwal, kegiatan/view, foto/{view,controller}, dokumen/{kegiatan-view,controller} | Tahap 8b (baru): logika lampiran per hari, tanpa DOM kecuali tiga pembantu pemilih hari; impor hanya config/constants + util-tanggal + util-html |
 | js/modules/kegiatan/otomatis.js | 169 | T | modules/kegiatan/controller.js | v1.8.75 (baru): `batasWaktuKegiatan`, `statusSesuaiJadwal`, `periksaStatusKegiatanOtomatis` — menyesuaikan status dengan jadwal (tanggal + jam), hanya bergerak maju; tanpa DOM dan tanpa pembacaan Firestore tambahan; v1.8.77: status "Dibatalkan" dilewati eksplisit |
+| js/modules/kegiatan/preferensi-otomatis.js | ±40 | U | modules/kegiatan/controller.js, pengaturan/{view,controller}.js | v2.9.0 (baru): `statusOtomatisAktif`/`setelStatusOtomatis` — sakelar status otomatis per perangkat (localStorage); nilai rusak/tidak ada dianggap aktif agar perilaku lama tidak berubah |
 | js/modules/kegiatan/kartu.js | ±200 | V | kegiatan/view.js, jadwal/{panel-tanggal,agenda}.js, kegiatan/index.js | v2.8.3 (baru): satu-satunya perender kartu kegiatan; `konteks` "halaman"/"jadwal" dipilih eksplisit oleh pemanggil (pelajaran #9), menggantikan dua salinan yang pernah berbeda perilaku (v1.8.66–68); ID select status kini unik per kartu |
 | js/keluar-otomatis.js | ±150 | T | main.js | v1.8.77 (baru): `mulaiKeluarOtomatis`/`hentikanKeluarOtomatis` — penghitung menganggur 30 menit + peringatan 2 menit; penundaan selama modal terbuka; tanpa DOM tampil |
 | js/modules/foto/kompresi.js | ±150 | U | modules/foto/controller.js | v1.8.77 (baru): `kompresFoto` — kanvas 1600 px / JPEG 0,82, lewati berkas kecil & hasil yang membesar; impor hanya config/constants |

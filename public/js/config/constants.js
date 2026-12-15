@@ -70,6 +70,17 @@ export const PATH_CACHE_SHARE_TARGET = "/__share-target-payload__";
 // Harian disimpan di localStorage, sesi berjalan di sessionStorage.
 export const KUNCI_STORAGE_PEMAKAIAN_LOKAL_FIRESTORE = "agenda_arsip_pemakaian_lokal_firestore";
 export const KUNCI_SESSION_PEMAKAIAN_LOKAL_FIRESTORE = "agenda_arsip_pemakaian_lokal_firestore_sesi";
+// Sakelar status kegiatan otomatis (v2.9.0). Bawaan: aktif, agar perilaku lama
+// tetap berlaku sampai pemilik mematikannya di Pengaturan.
+export const KUNCI_STORAGE_STATUS_OTOMATIS = "agenda_arsip_status_otomatis";
+// Pelindung jam perangkat yang salah (v2.9.0): selisih dengan jam server
+// (header `Date` dari halaman aplikasi sendiri) di atas batas ini membuat
+// status otomatis dilewati, karena tanggal kegiatan dapat dinilai "sudah lewat"
+// padahal belum.
+export const SELISIH_JAM_MAKS_MS = 10 * 60 * 1000;
+// Hasil pemeriksaan jam di-cache agar tidak memanggil jaringan setiap menit.
+export const MASA_BERLAKU_CEK_JAM_MS = 30 * 60 * 1000;
+export const BATAS_WAKTU_CEK_JAM_MS = 5000;
 // Jumlah berkas cadangan JSON yang disimpan di folder Drive "Cadangan".
 // Berkas yang lebih lama dipindahkan ke Sampah Google Drive (bukan dihapus permanen).
 export const MAKS_BERKAS_CADANGAN_DRIVE = 12;
@@ -163,7 +174,7 @@ export const KOLEKSI_HAPUS_LUNAK = Object.freeze([
 ]);
 
 // Versi cadangan bila sw.js tidak terbaca. WAJIB sama dengan VERSION di sw.js (skrip klasik, tidak bisa mengimpor).
-export const VERSI_CADANGAN_SW = "agenda-arsip-v2.8.3";
+export const VERSI_CADANGAN_SW = "agenda-arsip-v2.9.0";
 
 // Batas paket gratis Firestore (Spark). Nilai teks dipakai pada kartu "Kapasitas Layanan"
 // di Pengaturan; nilai angka dipakai untuk menghitung persentase perkiraan pemakaian lokal.
