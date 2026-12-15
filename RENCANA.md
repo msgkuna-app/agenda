@@ -73,10 +73,10 @@ Satu catatan berlaku untuk hampir semua butir yang tersisa: usulan di bawah **se
 
 ### I. Usulan dari tinjauan 2026-12-16
 
-*(Tiga butir sisa dari tinjauan pemilik. Butir pertama tinjauan — memecah `jadwal.js` dan `pencarian-global.js` serta menyatukan kartu kegiatan — sudah dikerjakan pada v2.8.3.)*
+*(Tiga butir dari tinjauan pemilik. Butir pertama — memecah `jadwal.js` dan `pencarian-global.js` serta menyatukan kartu kegiatan — sudah dikerjakan pada v2.8.3; butir 38 pada v2.9.0; butir 39 pada v2.9.1.)*
 
 38. **SELESAI (v2.9.0).** ~~Sakelar status otomatis + pelindung jam perangkat.~~ Dikerjakan: checkbox `#settings-status-otomatis` di kartu "Status Kegiatan Otomatis" halaman Pengaturan (preferensi per perangkat di `localStorage` lewat `modules/kegiatan/preferensi-otomatis.js`), dan `js/jam-acuan.js` membandingkan jam perangkat dengan header `Date` server; selisih > 10 menit membuat penyesuaian status dilewati dengan satu toast penjelasan. Tanpa kolom Firestore baru.
-39. **Masa simpan data pencarian penuh.** Tombol "Cari di semua data (termasuk server)" memang hanya dipicu manual, tetapi hasilnya (`dataLengkapSemua`) disimpan sepanjang sesi tanpa batas waktu, sehingga data bisa basi. Beri `waktuMuatDataLengkap` + konstanta `WAKTU_KEDALUWARSA_DATA_PENCARIAN_MS`; bila kedaluwarsa, tampilkan tombol muat ulang (bukan memuat ulang otomatis, agar kuota baca tetap terkendali). Biaya: kecil.
+39. **SELESAI (v2.9.1).** ~~Masa simpan data pencarian penuh.~~ Dikerjakan: `waktuMuatDataLengkap` + `WAKTU_KEDALUWARSA_DATA_PENCARIAN_MS` (10 menit) dan `dataLengkapKedaluwarsa()`; data lama tetap ditampilkan dengan tombol **Muat ulang**, tidak dimuat ulang otomatis. Sekaligus memperbaiki bug lama: tombol "Cari di semua data" tidak pernah memuat karena penanda `sedangMemuatDataLengkap` dinyalakan sebelum pemuat dipanggil.
 40. **Isian lokasi yang andal di ponsel/tablet.** v2.8.2 memakai `<datalist>`, yang perilakunya berbeda-beda di peramban seluler non-Chrome dan menggantikan tombol sentuh yang dulu andal. Ganti dengan combobox kustom (input + daftar saran yang dapat disentuh dan dinavigasi papan ketik) atau kembalikan tombol pintasan sebagai jalur utama. Wajib diuji di perangkat sungguhan sebelum dinyatakan tuntas. Biaya: sedang.
 
 ### Urutan yang disarankan

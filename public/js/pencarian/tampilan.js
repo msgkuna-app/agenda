@@ -4,7 +4,7 @@
  */
 import { escapeHtml } from "../util-html.js";
 import { bacaRiwayatPencarian } from "./riwayat.js";
-import { state } from "./state.js";
+import { state, dataLengkapKedaluwarsa } from "./state.js";
 
 export function formatTanggalSingkat(isoStr) {
   if (!isoStr) return "";
@@ -88,7 +88,14 @@ export function renderStatusTidakAdaHasil(kueri) {
             Cari di semua data (termasuk server)
           </button>
          </div>`
-      : "";
+      : dataLengkapKedaluwarsa()
+        ? `<div style="margin-top:14px; font-size:12px; color:var(--color-text-muted); text-align:center;">
+            Data pencarian penuh sudah lama dimuat dan mungkin sudah basi.
+            <button type="button" class="btn-secondary" id="btn-search-all-server" style="font-size:12px; padding:4px 10px; margin-left:6px;">
+              Muat ulang
+            </button>
+           </div>`
+        : "";
 
   wadah.innerHTML = `
     <div class="global-search-empty-state">

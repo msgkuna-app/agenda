@@ -81,6 +81,10 @@ export const SELISIH_JAM_MAKS_MS = 10 * 60 * 1000;
 // Hasil pemeriksaan jam di-cache agar tidak memanggil jaringan setiap menit.
 export const MASA_BERLAKU_CEK_JAM_MS = 30 * 60 * 1000;
 export const BATAS_WAKTU_CEK_JAM_MS = 5000;
+// Masa simpan hasil "Cari di semua data (termasuk server)" (v2.9.1). Lewat
+// batas ini pencarian masih menampilkan data lama tetapi diberi tombol muat
+// ulang — tidak dimuat ulang otomatis agar kuota baca Firestore terkendali.
+export const WAKTU_KEDALUWARSA_DATA_PENCARIAN_MS = 10 * 60 * 1000;
 // Jumlah berkas cadangan JSON yang disimpan di folder Drive "Cadangan".
 // Berkas yang lebih lama dipindahkan ke Sampah Google Drive (bukan dihapus permanen).
 export const MAKS_BERKAS_CADANGAN_DRIVE = 12;
@@ -174,7 +178,7 @@ export const KOLEKSI_HAPUS_LUNAK = Object.freeze([
 ]);
 
 // Versi cadangan bila sw.js tidak terbaca. WAJIB sama dengan VERSION di sw.js (skrip klasik, tidak bisa mengimpor).
-export const VERSI_CADANGAN_SW = "agenda-arsip-v2.9.0";
+export const VERSI_CADANGAN_SW = "agenda-arsip-v2.9.1";
 
 // Batas paket gratis Firestore (Spark). Nilai teks dipakai pada kartu "Kapasitas Layanan"
 // di Pengaturan; nilai angka dipakai untuk menghitung persentase perkiraan pemakaian lokal.

@@ -7,7 +7,7 @@ import { escapeHtml, svgIkon, namaTampilLokasi } from "../util-html.js";
 import { akhiriRentang } from "../util-tanggal.js";
 import { sorotKata } from "./kueri.js";
 import { renderStatusTidakAdaHasil, formatTanggalSingkat } from "./tampilan.js";
-import { state } from "./state.js";
+import { state, dataLengkapKedaluwarsa } from "./state.js";
 
 const IKON_KEGIATAN = svgIkon(
   '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
@@ -73,6 +73,16 @@ function htmlBannerStatus() {
        </div>`;
   }
   if (state.dataLengkapSemua) {
+    if (dataLengkapKedaluwarsa()) {
+      // v2.9.1: data penuh yang terlalu lama tidak dimuat ulang otomatis agar
+      // kuota baca Firestore tetap terkendali; pemilik memutuskan sendiri.
+      return `<div style="padding:8px 12px; font-size:12px; color:var(--color-text-muted); text-align:center;">
+          Data pencarian penuh sudah lama dimuat dan mungkin sudah basi.
+          <button type="button" class="btn-secondary" id="btn-search-all-server" style="font-size:12px; padding:4px 10px; margin-left:6px;">
+            Muat ulang
+          </button>
+         </div>`;
+    }
     return `<div style="padding:8px 12px; font-size:12px; color:var(--color-text-muted); text-align:center;">
           ✓ Menampilkan pencarian dari seluruh data server
          </div>`;

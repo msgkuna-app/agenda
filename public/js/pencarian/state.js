@@ -3,6 +3,7 @@
  * Satu objek state agar modul tampilan, dialog, dan controller berbagi nilai
  * yang sama tanpa variabel global tersebar.
  */
+import { WAKTU_KEDALUWARSA_DATA_PENCARIAN_MS } from "../config/constants.js";
 
 export function buatPenyediaDataKosong() {
   return {
@@ -15,6 +16,7 @@ export function buatPenyediaDataKosong() {
 export const state = {
   penyediaData: buatPenyediaDataKosong(),
   dataLengkapSemua: null,
+  waktuMuatDataLengkap: 0,
   sedangMemuatDataLengkap: false,
   penanganPilihHasil: null,
   dialogTerbuka: false,
@@ -25,3 +27,9 @@ export const state = {
   indeksPilihanAktif: -1,
   listenerKeyboardGlobalTerdaftar: false,
 };
+
+/** true bila data pencarian penuh sudah dimuat tetapi umurnya lewat batas (v2.9.1). */
+export function dataLengkapKedaluwarsa() {
+  if (!state.dataLengkapSemua || !state.waktuMuatDataLengkap) return false;
+  return Date.now() - state.waktuMuatDataLengkap > WAKTU_KEDALUWARSA_DATA_PENCARIAN_MS;
+}

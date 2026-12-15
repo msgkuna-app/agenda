@@ -113,7 +113,7 @@ Baris "DIHAPUS" dipertahankan sebagai jejak lokasi baru. Kolom "Kondisi": S=serv
 | js/main.js | - | V (orchestrator) | index.html | Tahap 5: rename dari app.js; dashboard sudah jadi modul |
 | js/drive.js | - | DIHAPUS (Tahap 2c) | - | isi kini di services/driveService.js; 5 modul impor langsung dari sana |
 | js/kategori.js | - | DIHAPUS (3-2) | - | isi kini di modules/kategori/; 9 berkas konsumen impor dari modules/kategori/index.js |
-| js/pencarian-global.js | ±10 | V | main | v2.8.3: kini pintu re-export saja (dulu 955 baris); isi di `js/pencarian/`; tarik data via `ambilSemuaXSekaliPakai` (OK) |
+| js/pencarian-global.js | ±10 | V | main | v2.8.3: kini pintu re-export saja (dulu 955 baris); isi di `js/pencarian/`; tarik data via `ambilSemuaXSekaliPakai` (OK); v2.9.1: data pencarian penuh kedaluwarsa setelah `WAKTU_KEDALUWARSA_DATA_PENCARIAN_MS` (10 menit) dan dimuat ulang hanya lewat tombol; sekaligus memperbaiki tombol "Cari di semua data" yang sejak dulu tidak pernah memuat karena penanda muat dinyalakan terlalu awal |
 | js/sampah.js | - | DIHAPUS (3-2) | - | isi kini di modules/sampah/; 2 konsumen (app.js, dashboard/controller.js) impor dari modules/sampah/index.js |
 | js/jadwal.js | ±30 | V | main, dashboard, pengaturan | v2.8.3: kini pintu re-export saja (dulu 933 baris); isi di `js/jadwal/` |
 | js/sidebar.js | 591 | V+U | 10 modul | **[SELESAI Tahap 4b/4c]** `tampilkanToast` → `shared/toast.js`, `escapeHtml` → `util-html.js`; sidebar.js kini hanya fungsi sidebar asli |

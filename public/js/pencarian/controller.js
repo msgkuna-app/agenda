@@ -117,9 +117,12 @@ export function initPencarianGlobal(opsi = {}) {
       if (btnSearchServer) {
         btnSearchServer.setAttribute("disabled", "true");
         btnSearchServer.textContent = "Mencari di semua data...";
-        state.sedangMemuatDataLengkap = true;
+        // Pemuat menyalakan `sedangMemuatDataLengkap` sendiri secara sinkron;
+        // menyalakannya di sini membuat pemuat langsung keluar tanpa memuat
+        // (cacat lama yang membuat tombol ini tidak pernah berfungsi).
+        const selesaiMemuat = muatSemuaDataUntukPencarian();
         jalankanPencarian(state.kueriAktif);
-        muatSemuaDataUntukPencarian().then(() => {
+        selesaiMemuat.then(() => {
           jalankanPencarian(state.kueriAktif);
         });
         return;
@@ -151,6 +154,7 @@ export function bersihkanPencarianGlobal() {
   // Jangan simpan kueri yang masih terbuka saat logout sebagai riwayat.
   tutupPencarianGlobal(false, false);
   state.dataLengkapSemua = null;
+  state.waktuMuatDataLengkap = 0;
   state.sedangMemuatDataLengkap = false;
   state.penyediaData = buatPenyediaDataKosong();
   state.penanganPilihHasil = null;
