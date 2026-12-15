@@ -31,6 +31,10 @@ const HTML_MODAL_BUAT = `
     <div class="modal-dialog">
       <h2 id="rahasia-buat-title" class="modal-title">Buat Sandi Rahasia</h2>
       <p class="modal-desc">Belum ada sandi rahasia. Tentukan sandi minimal 4 karakter untuk mengunci item rahasia. Sandi tidak disimpan; hanya verifikasinya yang tersimpan.</p>
+      <p class="field-hint-text">
+        Sandi ini hanya menyamarkan tampilan. Judul dan isi item rahasia tetap tersimpan tanpa
+        enkripsi di Firestore, Drive, dan cadangan — lihat "Batas Item Rahasia" di Pengaturan.
+      </p>
       <form id="rahasia-buat-form" class="brankas-form" autocomplete="off">
         <div class="form-field">
           <label for="rahasia-buat-input" class="form-label">Sandi Rahasia</label>

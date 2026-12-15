@@ -266,6 +266,35 @@ export function pastikanKerangkaHalamanPengaturan() {
         </div>
       </section>
 
+      <!-- B3e. Batas Item Rahasia (v2.10.0) -->
+      <section class="dash-card" aria-labelledby="settings-rahasia-heading">
+        <div class="dash-card-header">
+          <div class="dash-card-heading-group">
+            <h3 id="settings-rahasia-heading" class="dash-card-title">Batas Item Rahasia</h3>
+            <span class="dash-card-caption">Penyamaran tampilan, bukan enkripsi isi</span>
+          </div>
+        </div>
+        <div class="dash-card-body">
+          <div class="alert-box alert-box-warning" role="note">
+            <span>
+              Penanda <strong>rahasia</strong> hanya <strong>menyamarkan tampilan</strong> di
+              aplikasi. Ini melindungi dari orang yang melihat layar, bukan dari kebocoran data.
+            </span>
+          </div>
+          <p class="field-hint-text">
+            Judul dan isi kegiatan, catatan, foto, serta dokumen yang ditandai rahasia tetap
+            tersimpan <strong>apa adanya (tanpa enkripsi)</strong> di Firestore, Google Drive, dan
+            berkas cadangan JSON — termasuk cadangan yang tersimpan di Drive. Siapa pun yang dapat
+            membuka akun Google, konsol Firebase, atau berkas cadangan dapat membacanya.
+          </p>
+          <p class="field-hint-text">
+            Sandi rahasia hanya menentukan kapan item boleh dibuka di layar; sandi itu tidak
+            mengenkripsi isi. Untuk menyimpan kata sandi secara terenkripsi, gunakan
+            <strong>Brankas</strong>.
+          </p>
+        </div>
+      </section>
+
       <!-- B4. Informasi Aplikasi & Pembaruan PWA -->
       <section class="dash-card" aria-labelledby="settings-appinfo-heading">
         <div class="dash-card-header">
