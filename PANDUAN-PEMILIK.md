@@ -42,6 +42,8 @@ C:\agenda-arsip\
   .firebaserc              proyek default + target hosting
   STRUKTUR.md              catatan refactoring & progres tahap (riwayat pengembangan)
   PANDUAN-PEMILIK.md       dokumen ini
+  DOKUMENTASI.md           dokumentasi aplikasi: fitur per halaman, arsitektur, data,
+                           keamanan, cara pakai, deploy, dan batasan
   PANDUAN-AKUN-LAIN.md     panduan memakai aplikasi dengan akun Google lain (serah terima,
                            salinan terpisah, dua akun berbagi data, perangkat lain)
   public\
