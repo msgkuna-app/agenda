@@ -305,7 +305,7 @@ export function bukaModalFormKegiatan(kegiatanEdit = null, tanggalAwal = null) {
     if (rahasiaInput) rahasiaInput.checked = false;
   }
 
-  renderDatalistLokasi();
+  segarkanOpsiLokasi();
 
   if (tanggalInput) {
     perbaruiPetunjukHariLiburForm(tanggalInput.value);
@@ -359,7 +359,7 @@ export function bukaModalDuplikatKegiatan(kegiatanId) {
   isiNilai("kegiatan-mulai-input", asal.waktuMulai || "");
   isiNilai("kegiatan-selesai-input", asal.waktuSelesai || "");
   isiNilai("kegiatan-lokasi-input", asal.lokasi || "");
-  renderDatalistLokasi();
+  segarkanOpsiLokasi();
   isiNilai("kegiatan-catatan-input", asal.catatan || "");
   const rahasiaSalinan = document.getElementById("kegiatan-rahasia-input");
   if (rahasiaSalinan instanceof HTMLInputElement) rahasiaSalinan.checked = asal.rahasia === true;
@@ -474,14 +474,13 @@ function susunSaranLokasi(daftarKegiatan) {
 }
 
 /**
- * Mengisi <datalist> kolom Lokasi dengan gabungan pintasan tersimpan dan
- * lokasi yang sering dipakai. Datalist membuat isian berperilaku sebagai
- * dropdown yang tetap dapat diketik bebas (alamat baru atau koordinat).
+ * Opsi isian Lokasi: gabungan pintasan tersimpan dan lokasi yang sering
+ * dipakai. v2.9.2 menggantikan `<datalist>` (perilakunya berbeda-beda di
+ * peramban seluler non-Chrome) dengan daftar saran kustom yang dapat disentuh
+ * dan dinavigasi papan ketik, sementara isian tetap menerima teks bebas.
+ * @returns {Array<{ nilai: string, label: string }>}
  */
-function renderDatalistLokasi() {
-  const datalist = document.getElementById("kegiatan-lokasi-datalist");
-  if (!datalist) return;
-
+function susunOpsiLokasi() {
   const opsi = [];
   const sudahAda = new Set();
 
@@ -490,19 +489,178 @@ function renderDatalistLokasi() {
     const kunci = nilai.toLowerCase();
     if (!nilai || sudahAda.has(kunci)) continue;
     sudahAda.add(kunci);
-    opsi.push(
-      `<option value="${escapeHtml(nilai)}" label="${escapeHtml(item.nama)}"></option>`
-    );
+    opsi.push({ nilai, label: item.nama && item.nama !== nilai ? item.nama : "" });
   }
 
   for (const lokasi of susunSaranLokasi(getDaftarKegiatan())) {
     const kunci = lokasi.toLowerCase();
     if (sudahAda.has(kunci)) continue;
     sudahAda.add(kunci);
-    opsi.push(`<option value="${escapeHtml(lokasi)}"></option>`);
+    opsi.push({ nilai: lokasi, label: "" });
   }
 
-  datalist.innerHTML = opsi.join("");
+  return opsi;
+}
+
+let opsiLokasi = [];
+let indeksSaranLokasi = -1;
+
+/** Menyusun ulang daftar opsi (dipanggil saat modal dibuka / data berubah). */
+function segarkanOpsiLokasi() {
+  opsiLokasi = susunOpsiLokasi();
+  sembunyikanSaranLokasi();
+}
+
+function elemenSaranLokasi() {
+  return document.getElementById("kegiatan-lokasi-saran");
+}
+
+function elemenInputLokasi() {
+  return document.getElementById("kegiatan-lokasi-input");
+}
+
+/** Menyorot satu opsi aktif dan memberi tahu pembaca layar. */
+function sorotSaranLokasi(indeks) {
+  const daftar = elemenSaranLokasi();
+  const input = elemenInputLokasi();
+  if (!daftar) return;
+  const butir = Array.from(daftar.querySelectorAll(".lokasi-combobox-item"));
+  indeksSaranLokasi = indeks;
+  butir.forEach((el, i) => {
+    const aktif = i === indeks;
+    el.setAttribute("aria-selected", aktif ? "true" : "false");
+    el.classList.toggle("is-aktif", aktif);
+  });
+  if (input) {
+    const aktif = indeks >= 0 && butir[indeks];
+    input.setAttribute("aria-activedescendant", aktif ? butir[indeks].id : "");
+    if (aktif) butir[indeks].scrollIntoView({ block: "nearest" });
+  }
+}
+
+function sembunyikanSaranLokasi() {
+  const daftar = elemenSaranLokasi();
+  const input = elemenInputLokasi();
+  indeksSaranLokasi = -1;
+  if (daftar) {
+    daftar.hidden = true;
+    daftar.innerHTML = "";
+  }
+  if (input) {
+    input.setAttribute("aria-expanded", "false");
+    input.setAttribute("aria-activedescendant", "");
+  }
+}
+
+/**
+ * Menampilkan saran yang cocok dengan ketikan. Nilai kosong menampilkan semua
+ * opsi; ketikan yang persis sama dengan satu-satunya opsi tidak perlu ditawarkan.
+ */
+function tampilkanSaranLokasi(teks) {
+  const daftar = elemenSaranLokasi();
+  const input = elemenInputLokasi();
+  if (!daftar || !input) return;
+
+  const kueri = String(teks || "").trim().toLowerCase();
+  const cocok = opsiLokasi.filter(
+    ({ nilai, label }) =>
+      !kueri ||
+      nilai.toLowerCase().includes(kueri) ||
+      String(label || "").toLowerCase().includes(kueri)
+  );
+
+  if (cocok.length === 0 || (cocok.length === 1 && cocok[0].nilai === teks)) {
+    sembunyikanSaranLokasi();
+    return;
+  }
+
+  daftar.innerHTML = cocok
+    .map(
+      ({ nilai, label }, i) => `
+        <button
+          type="button"
+          id="kegiatan-lokasi-opsi-${i}"
+          class="lokasi-combobox-item"
+          role="option"
+          aria-selected="false"
+          data-nilai-lokasi="${escapeHtml(nilai)}"
+          tabindex="-1"
+        >
+          <span class="lokasi-combobox-nilai">${escapeHtml(nilai)}</span>
+          ${label ? `<span class="lokasi-combobox-label">${escapeHtml(label)}</span>` : ""}
+        </button>`
+    )
+    .join("");
+
+  daftar.hidden = false;
+  indeksSaranLokasi = -1;
+  input.setAttribute("aria-expanded", "true");
+}
+
+/** Mengisi isian dengan opsi terpilih lalu menutup daftar. */
+function pilihSaranLokasi(nilai) {
+  const input = elemenInputLokasi();
+  if (input) {
+    input.value = nilai;
+    input.focus();
+  }
+  sembunyikanSaranLokasi();
+}
+
+function tanganiKeyboardLokasi(event) {
+  const daftar = elemenSaranLokasi();
+  if (!daftar) return;
+  if (daftar.hidden) {
+    // Panah saat daftar tertutup membuka daftar pada pilihan pertama.
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const input = elemenInputLokasi();
+      tampilkanSaranLokasi(input ? input.value : "");
+      if (!daftar.hidden) sorotSaranLokasi(0);
+    }
+    return;
+  }
+  const jumlah = daftar.querySelectorAll(".lokasi-combobox-item").length;
+  if (jumlah === 0) return;
+
+  if (event.key === "ArrowDown") {
+    event.preventDefault();
+    sorotSaranLokasi(indeksSaranLokasi + 1 >= jumlah ? 0 : indeksSaranLokasi + 1);
+  } else if (event.key === "ArrowUp") {
+    event.preventDefault();
+    sorotSaranLokasi(indeksSaranLokasi - 1 < 0 ? jumlah - 1 : indeksSaranLokasi - 1);
+  } else if (event.key === "Enter" && indeksSaranLokasi >= 0) {
+    event.preventDefault();
+    const butir = daftar.querySelectorAll(".lokasi-combobox-item")[indeksSaranLokasi];
+    if (butir) pilihSaranLokasi(butir.getAttribute("data-nilai-lokasi") || "");
+  } else if (event.key === "Escape") {
+    event.preventDefault();
+    sembunyikanSaranLokasi();
+  }
+}
+
+/** Memasang perilaku combobox Lokasi sekali saja. */
+function pasangComboboxLokasi() {
+  const input = elemenInputLokasi();
+  const daftar = elemenSaranLokasi();
+  if (!input || !daftar) return;
+
+  input.addEventListener("focus", () => tampilkanSaranLokasi(input.value));
+  input.addEventListener("input", () => tampilkanSaranLokasi(input.value));
+  input.addEventListener("keydown", tanganiKeyboardLokasi);
+  input.addEventListener("blur", () => {
+    // Jeda singkat agar ketukan pada saran (pointerdown) menang atas blur.
+    setTimeout(sembunyikanSaranLokasi, 150);
+  });
+  daftar.addEventListener("pointerdown", (e) => {
+    const target = e.target instanceof Element ? e.target : null;
+    const butir = target ? target.closest("[data-nilai-lokasi]") : null;
+    if (!butir) return;
+    // Jangan biarkan tombol mengambil fokus: isian tetap aktif, ketukan sentuh
+    // langsung memilih tanpa menghilangkan papan ketik lebih dulu.
+    e.preventDefault();
+    pilihSaranLokasi(butir.getAttribute("data-nilai-lokasi") || "");
+  });
 }
 
 function ambilDanValidasiDataForm() {
@@ -673,10 +831,12 @@ export function initHalamanKegiatan() {
     renderDaftarKegiatan();
   });
 
-  // Datalist lokasi ikut segar saat pintasan selesai dimuat/diubah.
+  // Daftar saran lokasi ikut segar saat pintasan selesai dimuat/diubah.
   onPerubahanLokasi(() => {
-    renderDatalistLokasi();
+    segarkanOpsiLokasi();
   });
+
+  pasangComboboxLokasi();
 
   dialogKelolaKategoriCtrl = inisialisasiDialogKelolaKategori({
     manajer: manajerKategoriKegiatan,
