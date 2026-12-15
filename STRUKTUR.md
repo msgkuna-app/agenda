@@ -67,8 +67,10 @@ public/
     bantuan-pintasan.js (v1.8.80: modal bantuan pintasan keyboard; tombol header + tombol "?" tanpa mengganggu kolom isian)
     lencana-aplikasi.js (v1.8.81: lencana ikon PWA dari kegiatan hari ini; memakai data yang sudah dimuat)
     share-target.js     (v1.8.81: membaca titipan share target dari Cache API lalu mengisi form Catatan Singkat)
-    jadwal.js
-    pencarian-global.js
+    jadwal.js         (v2.8.3: pintu re-export 7 nama; isi dipecah ke jadwal/)
+    jadwal/           (v2.8.3: format.js, state.js, kerangka.js, kalender.js, panel-tanggal.js, agenda.js, detail.js, controller.js)
+    pencarian-global.js (v2.8.3: pintu re-export; isi dipecah ke pencarian/)
+    pencarian/        (v2.8.3: kueri.js, riwayat.js, state.js, data.js, tampilan.js, hasil.js, dialog.js, pilihan.js, pintasan.js, controller.js)
     jaring-sesi.js    (Tahap 7a: skrip klasik sinkron <head> — jaring pengaman layar "Memeriksa sesi masuk...")
     sidebar.js        (Tahap 7b: initSidebar + pintu re-export 10 nama; logikanya dipecah ke sidebar/)
     sidebar/          (Tahap 7b: menu-bagian.js, gulir.js, status-koneksi.js, akun.js, drawer.js, tooltip.js, navigasi.js)
@@ -96,7 +98,7 @@ PANDUAN-PEMILIK.md   (struktur aplikasi, skema database, pengaturan Firebase/Fir
 Sudah tercapai (Tahap 0–5, 2026-11-21): `js/main.js`, `config/`, `services/`, `shared/`, `modules/<fitur>/{view,controller,state,format}`.
 Catatan: entry point telah diganti nama `app.js` → `main.js` (index.html + APP_SHELL ikut diperbarui).
 
-## 4. Daftar berkas (audit 2026-11-21, diperbarui 2026-11-30)
+## 4. Daftar berkas (audit 2026-11-21, diperbarui 2026-12-16)
 
 Baris "DIHAPUS" dipertahankan sebagai jejak lokasi baru. Kolom "Kondisi": S=service, V=view/DOM, T=state/cache, U=util. Angka baris hanya berlaku pada berkas yang masih ada dan belum dicatat ulang sejak audit.
 
@@ -110,9 +112,9 @@ Baris "DIHAPUS" dipertahankan sebagai jejak lokasi baru. Kolom "Kondisi": S=serv
 | js/main.js | - | V (orchestrator) | index.html | Tahap 5: rename dari app.js; dashboard sudah jadi modul |
 | js/drive.js | - | DIHAPUS (Tahap 2c) | - | isi kini di services/driveService.js; 5 modul impor langsung dari sana |
 | js/kategori.js | - | DIHAPUS (3-2) | - | isi kini di modules/kategori/; 9 berkas konsumen impor dari modules/kategori/index.js |
-| js/pencarian-global.js | 955 | V | app | tarik data via `ambilSemuaXSekaliPakai` (OK) |
+| js/pencarian-global.js | ±10 | V | main | v2.8.3: kini pintu re-export saja (dulu 955 baris); isi di `js/pencarian/`; tarik data via `ambilSemuaXSekaliPakai` (OK) |
 | js/sampah.js | - | DIHAPUS (3-2) | - | isi kini di modules/sampah/; 2 konsumen (app.js, dashboard/controller.js) impor dari modules/sampah/index.js |
-| js/jadwal.js | 933 | V | app, pengaturan | Tahap 8b: kalender + Daftar Agenda 30 hari sama-sama mendaftarkan setiap hari rentang (v1.8.68); Tahap 8c: tombol Duplikat pada kartu (v1.8.72) |
+| js/jadwal.js | ±30 | V | main, dashboard, pengaturan | v2.8.3: kini pintu re-export saja (dulu 933 baris); isi di `js/jadwal/` |
 | js/sidebar.js | 591 | V+U | 10 modul | **[SELESAI Tahap 4b/4c]** `tampilkanToast` → `shared/toast.js`, `escapeHtml` → `util-html.js`; sidebar.js kini hanya fungsi sidebar asli |
 | js/timeline-harian.js | 546 | U+V | app | sudah bersih |
 | js/auth.js | - | DIHAPUS (Tahap 2c) | - | isi kini di services/authService.js (GIS token + Firebase Auth) |
@@ -128,6 +130,7 @@ Baris "DIHAPUS" dipertahankan sebagai jejak lokasi baru. Kolom "Kondisi": S=serv
 | js/util-tanggal.js | 81 | U | 10 modul | sudah bersih |
 | js/lampiran-hari.js | 195 | U | jadwal, kegiatan/view, foto/{view,controller}, dokumen/{kegiatan-view,controller} | Tahap 8b (baru): logika lampiran per hari, tanpa DOM kecuali tiga pembantu pemilih hari; impor hanya config/constants + util-tanggal + util-html |
 | js/modules/kegiatan/otomatis.js | 169 | T | modules/kegiatan/controller.js | v1.8.75 (baru): `batasWaktuKegiatan`, `statusSesuaiJadwal`, `periksaStatusKegiatanOtomatis` — menyesuaikan status dengan jadwal (tanggal + jam), hanya bergerak maju; tanpa DOM dan tanpa pembacaan Firestore tambahan; v1.8.77: status "Dibatalkan" dilewati eksplisit |
+| js/modules/kegiatan/kartu.js | ±200 | V | kegiatan/view.js, jadwal/{panel-tanggal,agenda}.js, kegiatan/index.js | v2.8.3 (baru): satu-satunya perender kartu kegiatan; `konteks` "halaman"/"jadwal" dipilih eksplisit oleh pemanggil (pelajaran #9), menggantikan dua salinan yang pernah berbeda perilaku (v1.8.66–68); ID select status kini unik per kartu |
 | js/keluar-otomatis.js | ±150 | T | main.js | v1.8.77 (baru): `mulaiKeluarOtomatis`/`hentikanKeluarOtomatis` — penghitung menganggur 30 menit + peringatan 2 menit; penundaan selama modal terbuka; tanpa DOM tampil |
 | js/modules/foto/kompresi.js | ±150 | U | modules/foto/controller.js | v1.8.77 (baru): `kompresFoto` — kanvas 1600 px / JPEG 0,82, lewati berkas kecil & hasil yang membesar; impor hanya config/constants |
 | js/config/firebase.js | 33 | config | firestoreService.js | terpusat, bagus |

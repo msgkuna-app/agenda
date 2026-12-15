@@ -38,6 +38,9 @@ export {
 
 export { kelasBadgeStatus, renderDaftarKegiatan } from "./view.js";
 
+// Perender kartu kegiatan bersama (v2.8.3), dipakai halaman Kegiatan & Jadwal.
+export { renderKartuKegiatan } from "./kartu.js";
+
 // Pembantu format rentang tanggal (Tahap 8a) untuk konsumen di luar modul.
 export { formatRentangTanggal, formatRentangTanggalSingkat } from "./format.js";
 

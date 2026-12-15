@@ -17,6 +17,17 @@ export function formatTanggalTampilan(tanggalStr) {
 }
 
 /**
+ * Kelas CSS lencana status kegiatan. Dipakai kartu kegiatan (halaman Kegiatan,
+ * halaman Jadwal, dan dashboard) sehingga warna status selalu sama.
+ */
+export function kelasBadgeStatus(status) {
+  if (status === "Berjalan") return "status-badge status-berjalan";
+  if (status === "Selesai") return "status-badge status-selesai";
+  if (status === "Dibatalkan") return "status-badge status-dibatalkan";
+  return "status-badge status-rencana";
+}
+
+/**
  * Validasi format jam opsional (HH:MM). Jam kosong dianggap valid.
  */
 export function validJamOpsional(jam) {

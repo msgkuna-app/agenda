@@ -1,5 +1,5 @@
 // Versi ini harus sama dengan VERSI_CADANGAN_SW di js/config/constants.js
-const VERSION = "agenda-arsip-v2.8.2";
+const VERSION = "agenda-arsip-v2.8.3";
 
 // Nama cache dan path titipan share target juga ditulis di
 // js/config/constants.js (SW klasik tidak dapat mengimpor konstanta modul).
@@ -22,6 +22,16 @@ const APP_SHELL = [
   "/js/config/constants.js",
   "/js/config/firebase.js",
   "/js/pencarian-global.js",
+  "/js/pencarian/kueri.js",
+  "/js/pencarian/riwayat.js",
+  "/js/pencarian/state.js",
+  "/js/pencarian/data.js",
+  "/js/pencarian/tampilan.js",
+  "/js/pencarian/hasil.js",
+  "/js/pencarian/dialog.js",
+  "/js/pencarian/pilihan.js",
+  "/js/pencarian/pintasan.js",
+  "/js/pencarian/controller.js",
   "/js/bantuan-pintasan.js",
   "/js/lencana-aplikasi.js",
   "/js/share-target.js",
@@ -45,6 +55,14 @@ const APP_SHELL = [
   "/js/filter-panel.js",
   "/js/timeline-harian.js",
   "/js/jadwal.js",
+  "/js/jadwal/format.js",
+  "/js/jadwal/state.js",
+  "/js/jadwal/kerangka.js",
+  "/js/jadwal/panel-tanggal.js",
+  "/js/jadwal/kalender.js",
+  "/js/jadwal/agenda.js",
+  "/js/jadwal/detail.js",
+  "/js/jadwal/controller.js",
   "/js/services/driveService.js",
   "/js/services/sheetsService.js",
   "/js/templat-dokumen.js",
@@ -85,6 +103,7 @@ const APP_SHELL = [
   "/js/modules/kegiatan/otomatis.js",
   "/js/modules/kegiatan/state.js",
   "/js/modules/kegiatan/format.js",
+  "/js/modules/kegiatan/kartu.js",
   "/js/modules/kegiatan/view.js",
   "/js/modules/kegiatan/controller.js",
   "/js/modules/kegiatan/index.js",
