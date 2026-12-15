@@ -26,6 +26,8 @@ import {
   resetBrankasSesi,
   onPerubahanBrankas,
   getDaftarBrankas,
+  getDaftarEntriTerenkripsi,
+  getPengaturanBrankasCadangan,
 } from "./inti.js";
 
 let sudahDipasang = false;
@@ -59,6 +61,11 @@ function keModeDaftar() {
 async function tanganiSetup(form) {
   const sandi = nilaiInput("brankas-sandi-utama");
   const ulang = nilaiInput("brankas-sandi-utama-ulang");
+  const paham = document.getElementById("brankas-setup-paham");
+  if (!(paham instanceof HTMLInputElement) || !paham.checked) {
+    tampilkanPesan("Centang pernyataan bahwa sandi utama tidak dapat dipulihkan sebelum membuat brankas.");
+    return;
+  }
   if (sandi !== ulang) {
     tampilkanPesan("Sandi utama dan ulangannya tidak sama.");
     return;
@@ -126,8 +133,43 @@ async function salinSandi(id) {
   }
 }
 
-function toggleLihat(tombol) {
-  const baris = tombol.closest(".brankas-item");
+/** Mengunduh salinan entri terenkripsi + garam brankas sebagai berkas JSON. */
+function unduhCadanganBrankas() {
+  const pengaturan = getPengaturanBrankasCadangan();
+  if (!pengaturan) {
+    tampilkanToast("Brankas belum disiapkan.", "warning");
+    return;
+  }
+  const isi = {
+    aplikasi: "agenda-arsip",
+    jenis: "cadangan-brankas-terenkripsi",
+    versi: 1,
+    dibuatPada: new Date().toISOString(),
+    garam: pengaturan.garam,
+    verifikasi: pengaturan.verifikasi,
+    entri: getDaftarEntriTerenkripsi(),
+  };
+  const tanggal = new Date().toISOString().slice(0, 10);
+  const namaBerkas = `brankas-terenkripsi-${tanggal}.json`;
+  const blob = new Blob([JSON.stringify(isi, null, 2)], {
+    type: "application/json;charset=utf-8",
+  });
+  const urlObj = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = urlObj;
+  a.download = namaBerkas;
+  a.hidden = true;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(urlObj), 1500);
+  tampilkanToast(
+    `Cadangan terenkripsi "${namaBerkas}" diunduh. Membukanya tetap perlu sandi utama.`,
+    "success",
+  );
+}
+
+function toggleLihat(tombol) {  const baris = tombol.closest(".brankas-item");
   if (!baris) return;
   const mask = baris.querySelector("[data-peran='mask']");
   const nilai = baris.querySelector("[data-peran='nilai']");
@@ -216,6 +258,10 @@ export function initBrankas() {
         tabBrankas = tab;
         renderPanel();
       }
+      return;
+    }
+    if (e.target.closest("#brankas-ekspor-btn")) {
+      unduhCadanganBrankas();
       return;
     }
     if (e.target.closest("#brankas-ganti-btn")) {

@@ -176,9 +176,17 @@ export function renderHalamanBrankas(opsi = {}) {
       <section class="dash-card">
         <div class="dash-card-header"><div class="dash-card-heading-group">
           <h3 class="dash-card-title">Buat Sandi Utama</h3>
-          <span class="dash-card-caption">Minimal 6 karakter. Ingat baik-baik: tanpa sandi ini, isi brankas tidak dapat dibuka.</span>
+          <span class="dash-card-caption">Minimal 6 karakter. Sandi ini tidak pernah disimpan di mana pun.</span>
         </div></div>
         <div class="dash-card-body">
+          <div class="alert-box alert-box-warning" role="note">
+            <span>
+              <strong>Tidak ada pemulihan.</strong> Sandi utama tidak dapat direset dan tidak
+              tersimpan di server. Bila sandi ini lupa, seluruh isi brankas
+              <strong>hilang permanen</strong> — termasuk bagi pemilik akun. Simpan sandi utama di
+              pengelola kata sandi yang tepercaya.
+            </span>
+          </div>
           <form id="brankas-setup-form" class="brankas-form" autocomplete="off">
             <div class="form-field">
               <label for="brankas-sandi-utama" class="form-label">Sandi Utama</label>
@@ -188,6 +196,10 @@ export function renderHalamanBrankas(opsi = {}) {
               <label for="brankas-sandi-utama-ulang" class="form-label">Ulangi Sandi Utama</label>
               <input type="password" id="brankas-sandi-utama-ulang" class="form-input" minlength="6" required />
             </div>
+            <label class="form-checkbox-label">
+              <input type="checkbox" id="brankas-setup-paham" class="form-checkbox" required />
+              <span>Saya mengerti bahwa bila sandi utama lupa, isi brankas tidak dapat dipulihkan.</span>
+            </label>
             <div class="modal-actions"><button type="submit" class="btn-primary">Buat Brankas</button></div>
           </form>
         </div>
@@ -202,6 +214,9 @@ export function renderHalamanBrankas(opsi = {}) {
         <div class="section-heading-group">
           <h2 class="section-heading-title">Brankas Kata Sandi</h2>
           <p class="section-heading-subtitle">Brankas terkunci. Masukkan sandi utama untuk membuka.</p>
+        </div>
+        <div class="section-header-actions">
+          <button type="button" id="brankas-ekspor-btn" class="btn-secondary">Unduh Cadangan Terenkripsi</button>
         </div>
       </div>
       ${pesan}
@@ -218,6 +233,11 @@ export function renderHalamanBrankas(opsi = {}) {
             </div>
             <div class="modal-actions"><button type="submit" class="btn-primary">Buka Brankas</button></div>
           </form>
+          <p class="field-hint-text">
+            <strong>Unduh Cadangan Terenkripsi</strong> menyimpan salinan entri apa adanya
+            (terenkripsi) beserta garam brankas. Berkas itu tidak dapat dibuka tanpa sandi utama,
+            jadi simpan di tempat aman.
+          </p>
         </div>
       </section>
     </div>`;
@@ -238,6 +258,7 @@ export function renderHalamanBrankas(opsi = {}) {
         <p class="section-heading-subtitle">${daftar.length} entri tersimpan. Isi terdekripsi hanya selama sesi ini.</p>
       </div>
       <div class="section-header-actions">
+        <button type="button" id="brankas-ekspor-btn" class="btn-secondary">Unduh Cadangan Terenkripsi</button>
         <button type="button" id="brankas-ganti-btn" class="btn-secondary">Ganti Sandi Utama</button>
         <button type="button" id="brankas-kunci-btn" class="btn-secondary">Kunci Brankas</button>
       </div>
@@ -247,7 +268,7 @@ export function renderHalamanBrankas(opsi = {}) {
     <section class="dash-card" id="brankas-panel-daftar" ${tabAktif === "daftar" ? "" : "hidden"}>
       <div class="dash-card-header"><div class="dash-card-heading-group">
         <h3 class="dash-card-title">Daftar Kata Sandi</h3>
-        <span class="dash-card-caption">Terenkripsi AES-GCM; kunci diturunkan dari sandi utama.</span>
+        <span class="dash-card-caption">Terenkripsi AES-GCM; kunci diturunkan dari sandi utama. Cadangan unduhan tetap terenkripsi.</span>
       </div></div>
       <div class="dash-card-body">${daftarHtml}</div>
     </section>
