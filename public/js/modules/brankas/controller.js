@@ -7,14 +7,20 @@
 import { tampilkanToast } from "../../shared/toast.js";
 import { formatPesanGalatFirestore } from "../../services/firestoreService.js";
 import {
+  JEDA_AUTO_KUNCI_BRANKAS_MS,
+  JEDA_KOSONGKAN_PAPAN_KLIP_MS,
+} from "../../config/constants.js";
+import {
   renderHalamanBrankas,
   tampilkanModalGantiBrankas,
   tutupModalGantiBrankas,
   tampilkanPesanErrorGantiBrankas,
+  perbaruiKekuatanSandi,
 } from "./view.js";
 import {
   setelSandiUtama,
   bukaBrankas,
+  isBrankasTerbuka,
   gantiSandiUtama,
   kunciBrankas,
   tambahEntriBrankas,
@@ -33,6 +39,68 @@ import {
 let sudahDipasang = false;
 let idSedangDiubah = "";
 let tabBrankas = "daftar"; // "daftar" | "tambah"
+let timerKunciBrankas = null;
+let timerKosongkanKlip = null;
+let sandiTerakhirDisalin = "";
+
+const PESAN_KUNCI_OTOMATIS =
+  "Brankas dikunci otomatis karena tidak digunakan selama 5 menit.";
+
+function hentikanPengunciOtomatis() {
+  if (timerKunciBrankas !== null) {
+    window.clearTimeout(timerKunciBrankas);
+    timerKunciBrankas = null;
+  }
+}
+
+function modalGantiSedangTerbuka() {
+  const modal = document.getElementById("brankas-ganti-modal");
+  return modal instanceof HTMLElement && !modal.hidden;
+}
+
+function kunciKarenaTidakAktif() {
+  if (!isBrankasTerbuka()) return;
+  // Jangan memutus penggantian sandi yang sedang berjalan; jadwalkan ulang.
+  if (modalGantiSedangTerbuka()) {
+    jadwalkanPengunciOtomatis();
+    return;
+  }
+  idSedangDiubah = "";
+  tabBrankas = "daftar";
+  kunciBrankas();
+  renderHalamanBrankas({ pesan: PESAN_KUNCI_OTOMATIS });
+}
+
+/** Menjadwalkan penguncian otomatis; hanya berjalan selama brankas terbuka. */
+function jadwalkanPengunciOtomatis() {
+  hentikanPengunciOtomatis();
+  if (!isBrankasTerbuka()) return;
+  timerKunciBrankas = window.setTimeout(() => {
+    timerKunciBrankas = null;
+    kunciKarenaTidakAktif();
+  }, JEDA_AUTO_KUNCI_BRANKAS_MS);
+}
+
+/** Mengosongkan papan klip 30 detik setelah salin, bila isinya masih sandi tersebut. */
+function jadwalkanKosongkanPapanKlip(sandi) {
+  sandiTerakhirDisalin = sandi;
+  if (timerKosongkanKlip !== null) window.clearTimeout(timerKosongkanKlip);
+  timerKosongkanKlip = window.setTimeout(async () => {
+    timerKosongkanKlip = null;
+    if (!sandiTerakhirDisalin) return;
+    const harapan = sandiTerakhirDisalin;
+    sandiTerakhirDisalin = "";
+    try {
+      // Membaca papan klip butuh izin; bila ditolak atau isinya sudah berganti,
+      // jangan menghapus apa pun agar tidak membuang salinan milik pengguna.
+      const isi = await navigator.clipboard.readText();
+      if (isi !== harapan) return;
+      await navigator.clipboard.writeText("");
+    } catch (_err) {
+      // Tidak dapat memastikan isi papan klip — biarkan.
+    }
+  }, JEDA_KOSONGKAN_PAPAN_KLIP_MS);
+}
 
 function nilaiInput(id) {
   const el = document.getElementById(id);
@@ -50,6 +118,7 @@ function tampilkanPesan(pesan) {
 /** Merender ulang panel dengan keadaan tab + entri yang sedang diubah. */
 function renderPanel() {
   renderHalamanBrankas({ editId: idSedangDiubah, tab: tabBrankas });
+  jadwalkanPengunciOtomatis();
 }
 
 function keModeDaftar() {
@@ -75,7 +144,7 @@ async function tanganiSetup(form) {
     idSedangDiubah = "";
     tabBrankas = "daftar";
     tampilkanToast("Brankas dibuat. Jangan lupa sandi utamanya.", "success");
-    renderHalamanBrankas({});
+    renderPanel();
   } catch (err) {
     tampilkanPesan(formatPesanGalatFirestore(err));
   }
@@ -87,7 +156,7 @@ async function tanganiBuka(form) {
     await bukaBrankas(sandi);
     idSedangDiubah = "";
     tabBrankas = "daftar";
-    renderHalamanBrankas({});
+    renderPanel();
   } catch (err) {
     tampilkanPesan(err instanceof Error ? err.message : "Gagal membuka brankas.");
   }
@@ -127,7 +196,8 @@ async function salinSandi(id) {
   if (!entri) return;
   try {
     await navigator.clipboard.writeText(entri.sandi);
-    tampilkanToast("Kata sandi disalin.", "success");
+    jadwalkanKosongkanPapanKlip(entri.sandi);
+    tampilkanToast("Kata sandi disalin. Papan klip dikosongkan dalam 30 detik.", "success");
   } catch (_err) {
     tampilkanToast("Gagal menyalin. Salin manual dari kolom sandi.", "warning");
   }
@@ -299,12 +369,41 @@ export function initBrankas() {
     }
   });
 
+  document.addEventListener("input", (e) => {
+    if (!(e.target instanceof HTMLInputElement)) return;
+    if (e.target.id === "brankas-sandi-utama") {
+      perbaruiKekuatanSandi("brankas-kekuatan-setup", e.target.value);
+    } else if (e.target.id === "brankas-ganti-baru") {
+      perbaruiKekuatanSandi("brankas-kekuatan-ganti", e.target.value);
+    }
+  });
+
+  // Interaksi DI DALAM panel Brankas menunda penguncian otomatis. Aktivitas di
+  // halaman lain sengaja tidak menundanya, agar brankas yang ditinggalkan tetap terkunci.
+  const segarkanKunciOtomatis = (e) => {
+    if (!isBrankasTerbuka()) return;
+    const panel = panelBrankas();
+    if (!(e.target instanceof Element) || !panel || !panel.contains(e.target)) return;
+    jadwalkanPengunciOtomatis();
+  };
+  document.addEventListener("pointerdown", segarkanKunciOtomatis, { passive: true });
+  document.addEventListener("keydown", segarkanKunciOtomatis);
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "hidden") return;
+    if (!isBrankasTerbuka() || modalGantiSedangTerbuka()) return;
+    idSedangDiubah = "";
+    tabBrankas = "daftar";
+    kunciBrankas();
+    renderHalamanBrankas({ pesan: "Brankas dikunci otomatis karena tab ditinggalkan." });
+  });
+
   onPerubahanBrankas(renderPanel);
 }
 
 /** Memuat pengaturan sandi utama lalu berlangganan entri; merender panel. */
 export async function subscribeBrankas() {
-  renderHalamanBrankas({ tab: tabBrankas });
+  renderPanel();
   langgananBrankas({ onData: renderPanel });
   await muatPengaturanBrankas();
   renderPanel();
@@ -312,6 +411,12 @@ export async function subscribeBrankas() {
 
 /** Melepas langganan dan mereset sesi brankas (dipanggil saat keluar). */
 export function lepasBrankas() {
+  hentikanPengunciOtomatis();
+  if (timerKosongkanKlip !== null) {
+    window.clearTimeout(timerKosongkanKlip);
+    timerKosongkanKlip = null;
+  }
+  sandiTerakhirDisalin = "";
   lepasLanggananBrankas();
   resetBrankasSesi();
   idSedangDiubah = "";

@@ -177,8 +177,14 @@ export const KOLEKSI_HAPUS_LUNAK = Object.freeze([
   Object.freeze({ key: KOLEKSI.LAPORAN, label: "Laporan", satuan: "laporan" })
 ]);
 
+// Brankas: penguncian otomatis (v2.12.0). Brankas terkunci setelah 5 menit tanpa interaksi,
+// lebih singkat dari keluar-otomatis 30 menit, dan langsung terkunci saat tab disembunyikan.
+export const JEDA_AUTO_KUNCI_BRANKAS_MS = 5 * 60 * 1000;
+// Jeda sebelum papan klip dikosongkan setelah "Salin" kata sandi.
+export const JEDA_KOSONGKAN_PAPAN_KLIP_MS = 30 * 1000;
+
 // Versi cadangan bila sw.js tidak terbaca. WAJIB sama dengan VERSION di sw.js (skrip klasik, tidak bisa mengimpor).
-export const VERSI_CADANGAN_SW = "agenda-arsip-v2.11.0";
+export const VERSI_CADANGAN_SW = "agenda-arsip-v2.12.0";
 
 // Batas paket gratis Firestore (Spark). Nilai teks dipakai pada kartu "Kapasitas Layanan"
 // di Pengaturan; nilai angka dipakai untuk menghitung persentase perkiraan pemakaian lokal.

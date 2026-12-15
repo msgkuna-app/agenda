@@ -18,6 +18,41 @@ const IKON_SALIN = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" 
 const IKON_UBAH = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`;
 const IKON_HAPUS = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>`;
 
+/** Penanda kekuatan sandi (v2.12.0). ID diganti saat disisipkan ke tiap formulir. */
+const HTML_KEKUATAN_SANDI = `
+  <div class="kekuatan-sandi" id="ID_KEKUATAN" data-tingkat="0" hidden>
+    <div class="kekuatan-sandi-batang" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    <span class="kekuatan-sandi-label">Kekuatan sandi</span>
+  </div>`;
+
+const LABEL_KEKUATAN = ["Kekuatan sandi", "Lemah", "Sedang", "Kuat", "Sangat kuat"];
+
+/** Menghitung tingkat kekuatan 0–4 dari panjang dan keragaman karakter. */
+function hitungKekuatanSandi(nilai) {
+  if (!nilai) return 0;
+  let poin = 0;
+  if (nilai.length >= 8) poin += 1;
+  if (nilai.length >= 12) poin += 1;
+  if (/[a-z]/.test(nilai) && /[A-Z]/.test(nilai)) poin += 1;
+  if (/\d/.test(nilai)) poin += 1;
+  if (/[^A-Za-z0-9]/.test(nilai)) poin += 1;
+  return Math.min(poin, 4);
+}
+
+/**
+ * Menyegarkan penanda kekuatan sandi. Dipanggil pengendali saat isian sandi berubah.
+ * Elemen tersembunyi selama sandi masih kosong.
+ */
+export function perbaruiKekuatanSandi(idIndikator, nilai) {
+  const wadah = document.getElementById(idIndikator);
+  if (!wadah) return;
+  const tingkat = hitungKekuatanSandi(nilai);
+  wadah.hidden = tingkat === 0;
+  wadah.setAttribute("data-tingkat", String(tingkat));
+  const label = wadah.querySelector(".kekuatan-sandi-label");
+  if (label) label.textContent = LABEL_KEKUATAN[tingkat];
+}
+
 const HTML_MODAL_GANTI = `
   <div id="brankas-ganti-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="brankas-ganti-title" hidden>
     <div class="modal-dialog">
@@ -31,6 +66,7 @@ const HTML_MODAL_GANTI = `
         <div class="form-field">
           <label for="brankas-ganti-baru" class="form-label">Sandi Utama Baru</label>
           <input type="password" id="brankas-ganti-baru" class="form-input" minlength="6" required />
+          ${HTML_KEKUATAN_SANDI.replace("ID_KEKUATAN", "brankas-kekuatan-ganti")}
         </div>
         <div class="form-field">
           <label for="brankas-ganti-ulang" class="form-label">Ulangi Sandi Utama Baru</label>
@@ -62,6 +98,7 @@ export function tampilkanModalGantiBrankas() {
     document.body.appendChild(wadah);
   }
   tampilkanPesanErrorGantiBrankas("");
+  perbaruiKekuatanSandi("brankas-kekuatan-ganti", "");
   tampilkan("brankas-ganti-modal", true);
 }
 
@@ -191,6 +228,7 @@ export function renderHalamanBrankas(opsi = {}) {
             <div class="form-field">
               <label for="brankas-sandi-utama" class="form-label">Sandi Utama</label>
               <input type="password" id="brankas-sandi-utama" class="form-input" minlength="6" required />
+              ${HTML_KEKUATAN_SANDI.replace("ID_KEKUATAN", "brankas-kekuatan-setup")}
             </div>
             <div class="form-field">
               <label for="brankas-sandi-utama-ulang" class="form-label">Ulangi Sandi Utama</label>
