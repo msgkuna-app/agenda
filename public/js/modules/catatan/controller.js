@@ -187,6 +187,7 @@ export function bukaModalCatatanSingkat(catatanEdit = null, opsiAwal = {}) {
 /* ---------- Tab formulir Catatan Singkat (v2.14.4) ---------- */
 
 const DAFTAR_TAB_CATATAN = ["detail", "isi"];
+const DURASI_ANIMASI_TAB_CATATAN = 180; // sama dengan token --duration-normal
 
 /**
  * Memilih tab formulir Catatan Singkat. Panel yang tidak aktif disembunyikan
@@ -197,6 +198,13 @@ function terapkanTabCatatanSingkat(nama) {
   let aktif = DAFTAR_TAB_CATATAN.includes(nama) ? nama : "detail";
   if (aktif === "isi" && !tabIsiTersedia) aktif = "detail";
 
+  // Tinggi dialog mengikuti isi tab (v2.14.5), jadi berpindah tab mengubah
+  // tinggi dialog. Tinggi sebelum perpindahan diukur dulu supaya perubahannya
+  // dapat dianimasikan halus, bukan melompat (v2.14.6).
+  const dialogEl = document.querySelector("#catatan-singkat-modal .modal-dialog-editor");
+  const sudahTampil = Boolean(dialogEl) && !document.getElementById("catatan-singkat-modal")?.hidden;
+  const tinggiSebelum = sudahTampil && dialogEl ? dialogEl.getBoundingClientRect().height : 0;
+
   document.querySelectorAll("[data-catatan-tab]").forEach((tombol) => {
     const dipilih = tombol.getAttribute("data-catatan-tab") === aktif;
     tombol.classList.toggle("is-active", dipilih);
@@ -206,7 +214,33 @@ function terapkanTabCatatanSingkat(nama) {
   document.querySelectorAll("[data-catatan-panel]").forEach((panel) => {
     panel.hidden = panel.getAttribute("data-catatan-panel") !== aktif;
   });
+  if (sudahTampil) animasikanPerpindahanTabCatatan(dialogEl, aktif, tinggiSebelum);
   return aktif;
+}
+
+/**
+ * Menghaluskan perpindahan tab: tinggi dialog (dan tinggi panel isi tab) dirubah
+ * bertahap dari ukuran lama ke ukuran baru, bukan langsung melompat.
+ * Dilewati bila selisih tingginya kecil atau pengguna meminta gerak minimal.
+ */
+function animasikanPerpindahanTabCatatan(dialogEl, aktif, tinggiSebelum) {
+  if (!dialogEl || typeof dialogEl.animate !== "function") return;
+  const kurangiGerak = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+  const tinggiSesudah = dialogEl.getBoundingClientRect().height;
+  const selisih = Math.abs(tinggiSesudah - tinggiSebelum);
+  if (!kurangiGerak && tinggiSebelum > 0 && selisih >= 1) {
+    dialogEl.animate(
+      [{ height: `${tinggiSebelum}px` }, { height: `${tinggiSesudah}px` }],
+      { duration: DURASI_ANIMASI_TAB_CATATAN, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }
+    );
+  }
+  const panelAktif = document.querySelector(`[data-catatan-panel="${aktif}"]`);
+  if (!kurangiGerak && panelAktif instanceof HTMLElement) {
+    panelAktif.animate(
+      [{ opacity: 0 }, { opacity: 1 }],
+      { duration: DURASI_ANIMASI_TAB_CATATAN, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }
+    );
+  }
 }
 
 function tutupModalCatatanSingkat(kembalikanFokus = true) {
