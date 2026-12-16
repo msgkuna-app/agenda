@@ -1594,6 +1594,115 @@
       </div>
     </div>
 
+    <!-- Dialog / Lembar Penuh HP: Pratinjau Foto di dalam aplikasi (v2.13.0) -->
+    <div
+      id="foto-preview-modal"
+      class="modal-overlay modal-sheet-mobile"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="foto-preview-title"
+      hidden
+    >
+      <div class="modal-dialog modal-dialog-wide modal-sheet-panel modal-dialog-preview">
+        <div class="modal-header-row">
+          <h2 id="foto-preview-title" class="modal-title">Pratinjau Foto</h2>
+          <button
+            type="button"
+            id="foto-preview-close-btn"
+            class="icon-btn"
+            aria-label="Tutup pratinjau foto"
+            title="Tutup"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+        <div class="foto-preview-body">
+          <iframe
+            id="foto-preview-frame"
+            class="foto-preview-frame"
+            title="Pratinjau foto dari Google Drive"
+            src="about:blank"
+            loading="lazy"
+            referrerpolicy="no-referrer"
+            allow="fullscreen"
+          ></iframe>
+        </div>
+        <div class="foto-preview-nav">
+          <button
+            type="button"
+            id="foto-preview-prev-btn"
+            class="btn-secondary btn-sm-touch"
+            aria-label="Foto sebelumnya"
+            title="Foto sebelumnya"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+            <span>Sebelumnya</span>
+          </button>
+          <span id="foto-preview-hitung" class="foto-preview-hitung" aria-live="polite">—</span>
+          <button
+            type="button"
+            id="foto-preview-next-btn"
+            class="btn-secondary btn-sm-touch"
+            aria-label="Foto berikutnya"
+            title="Foto berikutnya"
+          >
+            <span>Berikutnya</span>
+            <svg
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </button>
+        </div>
+        <div class="modal-actions modal-actions-sticky">
+          <a
+            id="foto-preview-open"
+            class="btn-secondary"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Buka di Drive</a
+          >
+          <button type="button" id="foto-preview-done-btn" class="btn-primary">
+            Tutup
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- Dialog / Lembar Penuh HP: Pratinjau Dokumen di dalam aplikasi (v1.8.77) -->
     <div
       id="dokumen-preview-modal"

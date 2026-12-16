@@ -39,6 +39,12 @@ let modalTerbuka = false;
 let kegiatanIdSaatIni = "";
 let fokusSebelumModal = null;
 
+// Pratinjau foto di dalam aplikasi (v2.13.0)
+let pratinjauModalTerbuka = false;
+let fokusSebelumPratinjau = null;
+let daftarPratinjau = [];
+let indeksPratinjau = 0;
+
 function setPesanGalatModal(pesan) {
   const box = document.getElementById("foto-upload-alert");
   const txt = document.getElementById("foto-upload-alert-text");
@@ -252,6 +258,148 @@ function renderUlangKegiatan() {
   muatThumbnailDalam(document);
 }
 
+// --- Pratinjau foto di dalam aplikasi (v2.13.0) -------------------------------
+
+/**
+ * Menyusun daftar foto yang dapat dipratinjau dari satu blok foto kartu.
+ * Urutan mengikuti DOM (bukan urutan data) agar panah pratinjau sama dengan
+ * urutan thumbnail yang terlihat, termasuk saat kartu Jadwal hanya menampilkan
+ * lampiran satu hari. Foto rahasia yang masih terkunci tidak ikut karena tidak
+ * memiliki tombol pratinjau.
+ */
+function susunDaftarPratinjau(tombol) {
+  const blok = tombol.closest(".kegiatan-foto") || tombol.closest(".foto-kartu")?.parentElement;
+  const semua = getDaftarFoto();
+  const idFoto = blok
+    ? Array.from(blok.querySelectorAll('[data-action="pratinjau-foto"]'))
+        .map((el) => el.getAttribute("data-id-foto") || "")
+        .filter(Boolean)
+    : [];
+  const hasil = idFoto
+    .map((id) => semua.find((f) => f.id === id))
+    .filter((f) => f && f.driveFileId);
+  if (hasil.length) return hasil;
+  // Cadangan bila blok tidak ditemukan: tampilkan foto yang diklik saja.
+  const tunggal = semua.find((f) => f.id === tombol.getAttribute("data-id-foto"));
+  return tunggal && tunggal.driveFileId ? [tunggal] : [];
+}
+
+function tautanFotoAman(f) {
+  if (f.tautan && /^https?:\/\//i.test(f.tautan)) return f.tautan;
+  return `https://drive.google.com/file/d/${encodeURIComponent(f.driveFileId)}/view`;
+}
+
+/** Menampilkan satu foto pada indeks tertentu beserta keadaan tombol panah. */
+function tampilkanFotoPratinjau(indeks) {
+  const frame = document.getElementById("foto-preview-frame");
+  const judulEl = document.getElementById("foto-preview-title");
+  const hitungEl = document.getElementById("foto-preview-hitung");
+  const tautanEl = document.getElementById("foto-preview-open");
+  const tombolSebelumnya = document.getElementById("foto-preview-prev-btn");
+  const tombolBerikutnya = document.getElementById("foto-preview-next-btn");
+  if (!(frame instanceof HTMLIFrameElement)) return;
+  if (!daftarPratinjau.length) return;
+
+  const jumlah = daftarPratinjau.length;
+  indeksPratinjau = Math.min(Math.max(Number(indeks) || 0, 0), jumlah - 1);
+  const foto = daftarPratinjau[indeksPratinjau];
+  const nama = foto.namaFile || "Foto";
+
+  if (judulEl) judulEl.textContent = nama;
+  if (hitungEl) hitungEl.textContent = `${indeksPratinjau + 1} dari ${jumlah}`;
+  if (tautanEl instanceof HTMLAnchorElement) tautanEl.href = tautanFotoAman(foto);
+  frame.src = `https://drive.google.com/file/d/${encodeURIComponent(foto.driveFileId)}/preview`;
+
+  if (tombolSebelumnya instanceof HTMLButtonElement) tombolSebelumnya.disabled = indeksPratinjau === 0;
+  if (tombolBerikutnya instanceof HTMLButtonElement) tombolBerikutnya.disabled = indeksPratinjau === jumlah - 1;
+}
+
+/**
+ * Membuka modal pratinjau foto memakai halaman `drive.google.com/file/d/<id>/preview`,
+ * pola yang sama dengan pratinjau dokumen (v1.8.77). Panah pratinjau berpindah di
+ * antara foto yang terlihat pada blok foto yang sama.
+ * @param {string} fotoId id foto Firestore
+ * @param {Element} [tombol] elemen yang diklik, dipakai menyusun daftar panah
+ */
+export function bukaPratinjauFoto(fotoId, tombol = null) {
+  const modal = document.getElementById("foto-preview-modal");
+  if (!modal) return;
+
+  const foto = getDaftarFoto().find((f) => f.id === fotoId);
+  if (!foto) return;
+  if (!foto.driveFileId) {
+    tampilkanToast(
+      "Foto ini tidak memiliki berkas di Google Drive sehingga tidak dapat dipratinjau.",
+      "warning"
+    );
+    return;
+  }
+
+  daftarPratinjau = tombol instanceof Element ? susunDaftarPratinjau(tombol) : [foto];
+  if (!daftarPratinjau.length) daftarPratinjau = [foto];
+  const posisi = daftarPratinjau.findIndex((f) => f.id === foto.id);
+
+  fokusSebelumPratinjau =
+    document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  pratinjauModalTerbuka = true;
+  modal.hidden = false;
+  tampilkanFotoPratinjau(posisi >= 0 ? posisi : 0);
+  requestAnimationFrame(() => {
+    document.getElementById("foto-preview-close-btn")?.focus();
+  });
+}
+
+/**
+ * Menutup pratinjau dan mengosongkan iframe agar foto berhenti dimuat.
+ * @param {boolean} [kembalikanFokus=true]
+ */
+export function tutupPratinjauFoto(kembalikanFokus = true) {
+  const modal = document.getElementById("foto-preview-modal");
+  const frame = document.getElementById("foto-preview-frame");
+  if (!modal || !pratinjauModalTerbuka) return;
+
+  pratinjauModalTerbuka = false;
+  modal.hidden = true;
+  if (frame instanceof HTMLIFrameElement) frame.src = "about:blank";
+  daftarPratinjau = [];
+  indeksPratinjau = 0;
+  if (kembalikanFokus && fokusSebelumPratinjau && document.contains(fokusSebelumPratinjau)) {
+    fokusSebelumPratinjau.focus();
+  }
+  fokusSebelumPratinjau = null;
+}
+
+function pasangEventPratinjauFoto() {
+  document
+    .getElementById("foto-preview-close-btn")
+    ?.addEventListener("click", () => tutupPratinjauFoto());
+  document
+    .getElementById("foto-preview-done-btn")
+    ?.addEventListener("click", () => tutupPratinjauFoto());
+  document
+    .getElementById("foto-preview-prev-btn")
+    ?.addEventListener("click", () => tampilkanFotoPratinjau(indeksPratinjau - 1));
+  document
+    .getElementById("foto-preview-next-btn")
+    ?.addEventListener("click", () => tampilkanFotoPratinjau(indeksPratinjau + 1));
+  document.getElementById("foto-preview-modal")?.addEventListener("click", (evt) => {
+    if (evt.target === evt.currentTarget) tutupPratinjauFoto();
+  });
+  document.addEventListener("keydown", (evt) => {
+    if (!pratinjauModalTerbuka) return;
+    if (evt.key === "Escape") {
+      evt.preventDefault();
+      tutupPratinjauFoto();
+    } else if (evt.key === "ArrowLeft") {
+      evt.preventDefault();
+      tampilkanFotoPratinjau(indeksPratinjau - 1);
+    } else if (evt.key === "ArrowRight") {
+      evt.preventDefault();
+      tampilkanFotoPratinjau(indeksPratinjau + 1);
+    }
+  });
+}
+
 /** Memasang antarmuka modul foto (dipanggil sekali saat boot). */
 export function initFoto() {
   if (sudahDipasang) return;
@@ -278,6 +426,13 @@ export function initFoto() {
       // Saat berhasil dibuka, onPerubahanRahasiaSesi (inti rahasia) sudah memicu
       // render ulang kartu kegiatan (termasuk blok foto) lewat main.js.
       await mintaBukaRahasia();
+      return;
+    }
+
+    const tombolPratinjau = target.closest('[data-action="pratinjau-foto"]');
+    if (tombolPratinjau) {
+      evt.preventDefault();
+      bukaPratinjauFoto(tombolPratinjau.getAttribute("data-id-foto"), tombolPratinjau);
       return;
     }
 
@@ -357,6 +512,9 @@ export function initFoto() {
     if (evt.target === evt.currentTarget) tutupModalUnggahFoto();
   });
 
+  // --- Pratinjau foto dalam aplikasi (v2.13.0) ---
+  pasangEventPratinjauFoto();
+
   // --- Pemuatan thumbnail saat kartu kegiatan dirender ulang ---
   const daftarEl = document.getElementById("kegiatan-list-region");
   if (daftarEl && typeof MutationObserver !== "undefined") {
@@ -394,5 +552,6 @@ export function subscribeFoto() {
 
 /** Melepas langganan foto saat pengguna keluar. */
 export function lepasFoto() {
+  tutupPratinjauFoto(false);
   lepasLanggananFoto();
 }

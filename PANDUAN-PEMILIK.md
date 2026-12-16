@@ -4,9 +4,10 @@
 > Firestore / Google Cloud Console, serta langkah-langkah bila kepemilikan aplikasi
 > dialihkan ke pemilik (akun Google) lain.
 >
-> Diperbarui: 2026-12-16 — versi aplikasi **v2.12.0** (Brankas: penguncian otomatis, cadangan
+> Diperbarui: 2026-12-16 — versi aplikasi **v2.13.0** (pratinjau foto di dalam aplikasi lewat
+> modal iframe Drive dengan panah antar-foto; sebelumnya Brankas: penguncian otomatis, cadangan
 > terenkripsi, indikator kekuatan sandi; kartu "Batas Item Rahasia" di Pengaturan; sintaks
-> terverifikasi, di-deploy 2026-12-16, dan sudah diuji pemilik di perangkat)
+> terverifikasi lewat `node cek.mjs`, **belum di-deploy**)
 
 ---
 
@@ -123,7 +124,7 @@ Aturan yang wajib dipatuhi saat mengubah kode:
 | ID section | Label | Isi |
 |---|---|---|
 | `dashboard` | Dashboard | ringkasan hari ini, jadwal mendatang, pintasan |
-| `kegiatan` | Kegiatan | daftar kegiatan, foto & dokumen terkait, filter status/kategori; sejak v1.8.69 kegiatan berturutan tampil sebagai satu kartu per hari, dengan lampiran dan notulensi mengikuti hari kartu itu; sejak v1.8.70 kartunya dikelompokkan per tanggal seperti Daftar Agenda di halaman Jadwal; sejak v1.8.72 ada tombol **Duplikat** untuk membuat kegiatan baru berisi salinan isian; sejak v1.8.73 unggah foto dari kartu hari ke-N tercatat pada hari itu (sebelumnya selalu jatuh ke hari pertama); sejak v1.8.75 status kegiatan **berubah sendiri mengikuti jadwal** — Rencana → Berjalan saat tanggal + jam mulai tercapai, Berjalan → Selesai saat tanggal selesai + jam selesai terlewati (Rencana yang jadwalnya sudah lewat langsung menjadi Selesai), dan aplikasi menampilkan **satu pesan** untuk semua perubahan pada pemeriksaan itu; status hanya bergerak maju sehingga "Selesai" yang dipilih manual tidak diturunkan; sejak v1.8.76 panel filter punya pemilih **Arsip Tahun** (10 tahun terakhir) untuk membuka kegiatan tahun-tahun lampau — dimuat sekali baca, tampil di bawah bilah "Arsip tahun N" dengan tombol Kembali ke tampilan aktif, dan tombol "Muat lebih banyak" disembunyikan selama mode arsip; sejak v1.8.77 status **Dibatalkan** tersedia di formulir, filter, dan badge (kartu tampil redup dengan judul bergaris coret), status otomatis tidak pernah mengubahnya, dan teks **lokasi** pada kartu menjadi tautan Google Maps; sejak v1.8.78 form Tambah/Ubah Kegiatan menampilkan tombol **Sering dipakai** di bawah kolom Lokasi berisi alamat dari kegiatan yang sudah dimuat, dan sekali klik mengisi kolom — tautan peta tetap memakai alamat lengkap |
+| `kegiatan` | Kegiatan | daftar kegiatan, foto & dokumen terkait, filter status/kategori; sejak v1.8.69 kegiatan berturutan tampil sebagai satu kartu per hari, dengan lampiran dan notulensi mengikuti hari kartu itu; sejak v1.8.70 kartunya dikelompokkan per tanggal seperti Daftar Agenda di halaman Jadwal; sejak v1.8.72 ada tombol **Duplikat** untuk membuat kegiatan baru berisi salinan isian; sejak v1.8.73 unggah foto dari kartu hari ke-N tercatat pada hari itu (sebelumnya selalu jatuh ke hari pertama); sejak v1.8.75 status kegiatan **berubah sendiri mengikuti jadwal** — Rencana → Berjalan saat tanggal + jam mulai tercapai, Berjalan → Selesai saat tanggal selesai + jam selesai terlewati (Rencana yang jadwalnya sudah lewat langsung menjadi Selesai), dan aplikasi menampilkan **satu pesan** untuk semua perubahan pada pemeriksaan itu; status hanya bergerak maju sehingga "Selesai" yang dipilih manual tidak diturunkan; sejak v1.8.76 panel filter punya pemilih **Arsip Tahun** (10 tahun terakhir) untuk membuka kegiatan tahun-tahun lampau — dimuat sekali baca, tampil di bawah bilah "Arsip tahun N" dengan tombol Kembali ke tampilan aktif, dan tombol "Muat lebih banyak" disembunyikan selama mode arsip; sejak v1.8.77 status **Dibatalkan** tersedia di formulir, filter, dan badge (kartu tampil redup dengan judul bergaris coret), status otomatis tidak pernah mengubahnya, dan teks **lokasi** pada kartu menjadi tautan Google Maps; sejak v1.8.78 form Tambah/Ubah Kegiatan menampilkan tombol **Sering dipakai** di bawah kolom Lokasi berisi alamat dari kegiatan yang sudah dimuat, dan sekali klik mengisi kolom — tautan peta tetap memakai alamat lengkap; sejak v2.13.0 klik thumbnail foto membuka **pratinjau di dalam aplikasi** (modal iframe `drive.google.com/.../preview`) dengan panah **Sebelumnya/Berikutnya** dan penghitung antar-foto dalam blok foto yang sama, bukan lagi tab baru |
 | `jadwal` | Jadwal | kalender bulanan + agenda; sejak v1.8.65 juga menampilkan foto kegiatan dan menyaring lampiran sesuai hari yang dibuka; sejak v1.8.66 kartunya memuat informasi & tombol yang sama dengan halaman Kegiatan (catatan terkait, Rincian, Buat notulensi, Ubah, Hapus); sejak v1.8.67 notulensi yang dibuat dari kartu bertanggal hari kartu itu; sejak v1.8.68 Daftar Agenda 30 hari menampilkan kegiatan berturutan pada **setiap** harinya, bukan hanya hari pertama; sejak v1.8.72 juga ada tombol **Duplikat**; sejak v1.8.77 lokasi pada kartu dan pada dialog Rincian menjadi tautan Google Maps, dan kegiatan berstatus **Dibatalkan** ditandai garis coret |
 | `dokumen` | Dokumen | arsip dokumen Google Drive + kategori/folder; sejak v1.8.77 setiap dokumen ber-`driveFileId` dapat **dipratinjau di dalam aplikasi** (tombol ikon mata atau menu ⋮ → Pratinjau) lewat iframe `drive.google.com/.../preview`, dengan tombol "Buka di Drive" bila perlu |
 | `catatan` | Catatan | catatan singkat + catatan Google Docs |
@@ -571,6 +572,9 @@ Agenda-Arsip/                     folder induk (NAMA_FOLDER_INDUK)
   di dalam iframe. Gambar pratinjau diambil langsung oleh Google memakai sesi peramban pemilik,
   jadi aplikasi tidak perlu mengunduh berkasnya sendiri; dokumen tanpa `driveFileId` (misalnya
   hanya tautan luar) menampilkan pesan dan tombol "Buka di Drive".
+- Pratinjau foto (sejak v2.13.0) memakai iframe dan CSP yang sama dengan pratinjau dokumen,
+  hanya `driveFileId`-nya yang berbeda; foto rahasia tidak memperlihatkan tombol pratinjau
+  selama sesi rahasia terkunci, sehingga isinya tidak dapat dibuka lewat jalur ini.
 
 ### 7.2 Penyimpanan peramban (per perangkat, tidak tersinkron)
 
@@ -806,6 +810,7 @@ Bila akun Google-nya sama dan hanya alamat email yang berubah (mis. ganti nama a
 | "Akses basis data ditolak…" padahal sudah masuk dengan akun pemilik | **bukan** masalah login: ada field baru yang belum terdaftar di daftar `hasOnly` `firestore.rules`, sehingga validasi tulis gagal | tambahkan field itu di fungsi validasi buat **dan** ubah, lalu `firebase deploy --only firestore:rules` |
 | Kegiatan dengan status **Dibatalkan** gagal disimpan | aturan Firestore lama belum memuat nilai status itu (v1.8.77) | `firebase deploy --only firestore:rules`, lalu muat ulang aplikasi |
 | Jendela pratinjau dokumen kosong | header CSP lama tanpa `frame-src https://drive.google.com`, atau dokumen tidak punya `driveFileId` | deploy hosting agar header baru berlaku; dokumen tanpa `driveFileId` memang hanya bisa dibuka lewat tautannya |
+| Jendela pratinjau foto kosong | aturan dan penyebabnya sama dengan pratinjau dokumen; foto mungkin ditandai rahasia sehingga thumbnail diganti gembok | pastikan header CSP terbaru sudah ter-deploy, masuk dengan akun Google pemilik, dan buka sandi rahasia bila foto ditandai rahasia |
 | Tombol **Ambil Foto Langsung** membuka pemilih berkas, bukan kamera | perangkat/peramban tidak mendukung atribut `capture` (umumnya komputer) | perilaku wajar; pilih berkas gambar dari dialog yang muncul |
 | Aplikasi memuat versi lama | `VERSION` tidak dinaikkan | naikkan versi SW, muat ulang; bila tetap, hapus cache situs |
 | Berkas Drive "hilang" setelah ganti Client ID | izin `drive.file` terikat pada aplikasi (Client ID) | gunakan Client ID lama, atau pilih ulang berkas |

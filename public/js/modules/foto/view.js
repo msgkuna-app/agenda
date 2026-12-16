@@ -43,14 +43,19 @@ function kartuFotoHtml(f, kegiatan) {
       </figcaption>
     </figure>`;
   }
-  const tautan = f.tautan || (f.driveFileId ? `https://drive.google.com/file/d/${encodeURIComponent(f.driveFileId)}/view` : "#");
+  const tautan = f.tautan || (f.driveFileId ? `https://drive.google.com/file/d/${encodeURIComponent(f.driveFileId)}/view` : "");
   const lencana = lencanaHariHtml(f, kegiatan);
+  // Sejak v2.13.0 klik thumbnail membuka pratinjau di dalam aplikasi (bukan
+  // tab baru). Foto tanpa driveFileId tetap memakai tautan Drive apa adanya.
+  const wadahGambar = f.driveFileId
+    ? `<button type="button" class="foto-kartu-gambar foto-kartu-gambar-tombol" data-action="pratinjau-foto" data-id-foto="${escapeHtml(f.id)}" title="Pratinjau foto" aria-label="Pratinjau ${escapeHtml(f.namaFile)}">
+        <img alt="${escapeHtml(f.namaFile)}" loading="lazy" data-thumb-drive="${escapeHtml(f.driveFileId)}" />
+      </button>`
+    : `<a class="foto-kartu-gambar" href="${escapeHtml(tautan || "#")}" target="_blank" rel="noopener" title="Buka foto di Drive">
+        <span class="foto-kartu-kosong">${svgIkon(IKON_GAMBAR, 28)}</span>
+      </a>`;
   return `<figure class="foto-kartu" data-id-foto="${escapeHtml(f.id)}">
-      <a class="foto-kartu-gambar" href="${escapeHtml(tautan)}" target="_blank" rel="noopener" title="Buka foto di Drive">
-        ${f.driveFileId
-          ? `<img alt="${escapeHtml(f.namaFile)}" loading="lazy" data-thumb-drive="${escapeHtml(f.driveFileId)}" />`
-          : `<span class="foto-kartu-kosong">${svgIkon(IKON_GAMBAR, 28)}</span>`}
-      </a>
+      ${wadahGambar}
       <button type="button" class="tombol-hapus-foto" data-id-foto="${escapeHtml(f.id)}" title="Pindahkan ke Tempat Sampah" aria-label="Pindahkan foto ${escapeHtml(f.namaFile)} ke Tempat Sampah">${svgIkon(IKON_HAPUS, 16)}</button>
       ${lencana}
       <figcaption class="foto-kartu-meta">

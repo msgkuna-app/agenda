@@ -4,7 +4,7 @@
 > disimpan, dan bagaimana merawatnya**. Cocok dibaca sebagai pintu masuk sebelum masuk ke
 > dokumen teknis yang lebih rinci.
 >
-> Versi aplikasi: **v2.12.0** · Diperbarui: **2026-12-16** · Alamat: https://msgkuna.web.app
+> Versi aplikasi: **v2.13.0** · Diperbarui: **2026-12-16** · Alamat: https://msgkuna.web.app
 >
 > Dokumen lain:
 > - `PANDUAN-PEMILIK.md` — struktur berkas, database, Firebase, Google Cloud, serah terima
@@ -66,6 +66,9 @@ Halaman utama pengelolaan agenda.
 - **Lokasi** — isian teks bebas dengan saran (combobox) dari pintasan lokasi dan lokasi yang
   sering dipakai; teks lokasi pada kartu menjadi tautan Google Maps (koordinat bila ada).
 - **Lampiran**: foto (kamera atau galeri, dikompresi di peramban) dan dokumen dari Drive.
+  Klik thumbnail foto membuka **pratinjau di dalam aplikasi** (iframe Drive) dengan panah
+  Sebelumnya/Berikutnya dan penghitung antar-foto pada blok yang sama (v2.13.0); foto rahasia
+  yang masih terkunci tidak dapat dipratinjau sebelum sandinya dimasukkan.
 - **Item rahasia** — menandai kegiatan/catatan/dokumen/foto sebagai rahasia; tampilannya
   disamarkan sampai sandi rahasia dibuka (lihat §3.2).
 - **Notulensi** — membuat catatan Google Docs dari kartu kegiatan.
@@ -399,6 +402,7 @@ pembuatan indeks.
 
 | Versi | Pokok perubahan |
 |---|---|
+| v2.13.0 | Foto: pratinjau di dalam aplikasi (iframe Drive + panah antar-foto) |
 | v2.12.0 | Brankas: auto-lock 5 menit/tab tersembunyi, papan klip 30 detik, indikator kekuatan sandi |
 | v2.11.0 | Brankas: peringatan tanpa pemulihan + checkbox wajib, ekspor cadangan terenkripsi |
 | v2.10.0 | Pengaturan: kartu "Batas Item Rahasia" |
