@@ -5,7 +5,7 @@
  *
  * Aturan: tidak memasang event listener dan tidak menulis state.
  */
-import { VERSI_CADANGAN_SW, KUOTA_FIRESTORE_SPARK, KUOTA_FIRESTORE_SPARK_ANGKA } from "../../config/constants.js";
+import { VERSI_CADANGAN_SW, KUOTA_FIRESTORE_SPARK, KUOTA_FIRESTORE_SPARK_ANGKA, KUNCI_STORAGE_TAB_PENGATURAN } from "../../config/constants.js";
 import { getCurrentUser, isDriveTokenExpired } from "../../services/authService.js";
 import { getPreferensiTema, terapkanTema } from "../../tema.js";
 import { parseTanggal, tanggalLokal } from "../../util-tanggal.js";
@@ -132,16 +132,20 @@ export function pastikanKerangkaHalamanPengaturan() {
       <span id="pengaturan-feedback-text"></span>
     </div>
 
-    <!-- Halaman disusun dalam empat kelompok agar dua belas kartu tidak tampil
-         berderet panjang (v2.13.1). Setiap kelompok membawa satu baris ringkasan
-         keadaan yang diperbarui segarkanTampilanPengaturan(). -->
-    <div id="pengaturan-grid" class="settings-groups">
-      <!-- Kelompok A. Tampilan & Preferensi -->
-      <section class="settings-group" aria-labelledby="settings-grup-tampilan">
-        <div class="settings-group-header">
-          <h3 id="settings-grup-tampilan" class="settings-group-title">Tampilan &amp; Preferensi</h3>
-          <p id="settings-grup-tampilan-ringkasan" class="settings-group-summary">Memuat preferensi...</p>
-        </div>
+    <!-- Dua belas kartu dipecah menjadi empat bagian yang tampil sebagai tab
+         (v2.13.2). Tiap panel membawa satu baris ringkasan keadaan yang diperbarui
+         segarkanTampilanPengaturan(); tab terakhir yang dibuka diingat perangkat. -->
+    <div id="pengaturan-grid" class="settings-tabs">
+      <div class="settings-tablist" role="tablist" aria-label="Bagian halaman Pengaturan">
+        <button type="button" id="settings-tab-tampilan" class="settings-tab is-active" role="tab" aria-selected="true" aria-controls="settings-panel-tampilan" data-settings-tab="tampilan">Tampilan</button>
+        <button type="button" id="settings-tab-akun" class="settings-tab" role="tab" aria-selected="false" aria-controls="settings-panel-akun" data-settings-tab="akun">Akun &amp; Drive</button>
+        <button type="button" id="settings-tab-data" class="settings-tab" role="tab" aria-selected="false" aria-controls="settings-panel-data" data-settings-tab="data">Data</button>
+        <button type="button" id="settings-tab-tentang" class="settings-tab" role="tab" aria-selected="false" aria-controls="settings-panel-tentang" data-settings-tab="tentang">Tentang</button>
+      </div>
+
+      <!-- Panel A. Tampilan & Preferensi -->
+      <section id="settings-panel-tampilan" class="settings-tabpanel" role="tabpanel" aria-labelledby="settings-tab-tampilan" data-settings-panel="tampilan">
+        <p id="settings-grup-tampilan-ringkasan" class="settings-group-summary">Memuat preferensi...</p>
         <div class="settings-grid">
       <!-- B1. Tema Tampilan -->
       <section class="dash-card" aria-labelledby="settings-tema-heading">
@@ -213,12 +217,9 @@ export function pastikanKerangkaHalamanPengaturan() {
         </div>
       </section>
 
-      <!-- Kelompok B. Akun & Google Drive -->
-      <section class="settings-group" aria-labelledby="settings-grup-akun">
-        <div class="settings-group-header">
-          <h3 id="settings-grup-akun" class="settings-group-title">Akun &amp; Google Drive</h3>
-          <p id="settings-grup-akun-ringkasan" class="settings-group-summary">Memeriksa akun dan folder...</p>
-        </div>
+      <!-- Panel B. Akun & Google Drive -->
+      <section id="settings-panel-akun" class="settings-tabpanel" role="tabpanel" aria-labelledby="settings-tab-akun" data-settings-panel="akun" hidden>
+        <p id="settings-grup-akun-ringkasan" class="settings-group-summary">Memeriksa akun dan folder...</p>
         <div class="settings-grid">
 
       <!-- B2. Status Akun & Izin Google Drive -->
@@ -289,12 +290,9 @@ export function pastikanKerangkaHalamanPengaturan() {
         </div>
       </section>
 
-      <!-- Kelompok C. Data & Perawatan -->
-      <section class="settings-group" aria-labelledby="settings-grup-data">
-        <div class="settings-group-header">
-          <h3 id="settings-grup-data" class="settings-group-title">Data &amp; Perawatan</h3>
-          <p id="settings-grup-data-ringkasan" class="settings-group-summary">Memeriksa cadangan dan kesehatan data...</p>
-        </div>
+      <!-- Panel C. Data & Perawatan -->
+      <section id="settings-panel-data" class="settings-tabpanel" role="tabpanel" aria-labelledby="settings-tab-data" data-settings-panel="data" hidden>
+        <p id="settings-grup-data-ringkasan" class="settings-group-summary">Memeriksa cadangan dan kesehatan data...</p>
         <div class="settings-grid">
 
       <!-- B4c. Kapasitas Layanan (kartu terlipat, terbuka bawaan) -->
@@ -503,7 +501,7 @@ export function pastikanKerangkaHalamanPengaturan() {
       </details>
 
     <!-- C. Ekspor dan Impor Cadangan JSON (kartu terlipat) -->
-    <details id="settings-backup-card" class="dash-card dash-card-lipat" aria-labelledby="settings-backup-heading">
+    <details id="settings-backup-card" class="dash-card dash-card-lipat" aria-labelledby="settings-backup-heading" style="grid-column: 1 / -1;">
       <summary class="dash-card-header dash-card-summary">
         <div class="dash-card-heading-group">
           <h3 id="settings-backup-heading" class="dash-card-title">Cadangan Data (Ekspor &amp; Impor JSON)</h3>
@@ -656,12 +654,9 @@ export function pastikanKerangkaHalamanPengaturan() {
         </div>
       </section>
 
-      <!-- Kelompok D. Tentang -->
-      <section class="settings-group" aria-labelledby="settings-grup-tentang">
-        <div class="settings-group-header">
-          <h3 id="settings-grup-tentang" class="settings-group-title">Tentang</h3>
-          <p id="settings-grup-tentang-ringkasan" class="settings-group-summary">Informasi versi, teknologi, dan batas aplikasi</p>
-        </div>
+      <!-- Panel D. Tentang -->
+      <section id="settings-panel-tentang" class="settings-tabpanel" role="tabpanel" aria-labelledby="settings-tab-tentang" data-settings-panel="tentang" hidden>
+        <p id="settings-grup-tentang-ringkasan" class="settings-group-summary">Informasi versi, teknologi, dan batas aplikasi</p>
         <div class="settings-grid">
 
       <!-- B3e. Batas Item Rahasia (v2.10.0) -->
@@ -791,6 +786,47 @@ export function pastikanKerangkaHalamanPengaturan() {
   </div>`;
 
   terapkanTema(prefAwal);
+  terapkanTabPengaturan(bacaTabPengaturanTersimpan());
+}
+
+const DAFTAR_TAB_PENGATURAN = ["tampilan", "akun", "data", "tentang"];
+
+/** Membaca tab Pengaturan terakhir yang dibuka (per perangkat). */
+function bacaTabPengaturanTersimpan() {
+  try {
+    const nilai = localStorage.getItem(KUNCI_STORAGE_TAB_PENGATURAN);
+    return DAFTAR_TAB_PENGATURAN.includes(nilai) ? nilai : "tampilan";
+  } catch (_e) {
+    return "tampilan";
+  }
+}
+
+/**
+ * Menampilkan satu panel tab Pengaturan dan menyembunyikan yang lain
+ * (v2.13.2). Pilihan disimpan per perangkat agar tab terakhir yang dibuka
+ * kembali terbuka saat halaman dimuat ulang.
+ */
+export function terapkanTabPengaturan(nama) {
+  const aktif = DAFTAR_TAB_PENGATURAN.includes(nama) ? nama : "tampilan";
+
+  document.querySelectorAll("[data-settings-tab]").forEach((tombol) => {
+    const dipilih = tombol.getAttribute("data-settings-tab") === aktif;
+    tombol.classList.toggle("is-active", dipilih);
+    tombol.setAttribute("aria-selected", dipilih ? "true" : "false");
+    tombol.setAttribute("tabindex", dipilih ? "0" : "-1");
+  });
+
+  document.querySelectorAll("[data-settings-panel]").forEach((panel) => {
+    panel.hidden = panel.getAttribute("data-settings-panel") !== aktif;
+  });
+
+  try {
+    localStorage.setItem(KUNCI_STORAGE_TAB_PENGATURAN, aktif);
+  } catch (_e) {
+    // Abaikan kendala akses localStorage
+  }
+
+  return aktif;
 }
 
 function formatTanggalTabel(tanggalStr) {

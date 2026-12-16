@@ -90,6 +90,7 @@ import {
   setStatusCekPembaruan,
   segarkanTampilanPengaturan,
   pastikanKerangkaHalamanPengaturan,
+  terapkanTabPengaturan,
   perbaruiInfoVersiSwDiDom,
   bacaVersiDariSwJs,
   tampilkanKapasitasDrive,
@@ -1292,6 +1293,11 @@ export function initHalamanPengaturan() {
 
       if (target.closest("#btn-settings-relogin-drive")) {
         tanganiMasukUlangDrivePengaturan();
+      } else if (target.closest("[data-settings-tab]")) {
+        const tab = target.closest("[data-settings-tab]");
+        terapkanTabPengaturan(tab.getAttribute("data-settings-tab") || "");
+        // Ringkasan panel yang baru dibuka belum tentu segar (mis. jumlah folder).
+        segarkanTampilanPengaturan();
       } else if (target.closest("#btn-settings-sync-all-folders")) {
         tanganiSinkronkanSemuaFolder();
       } else if (target.closest("#btn-settings-check-update")) {
@@ -1322,6 +1328,26 @@ export function initHalamanPengaturan() {
       } else if (target.closest("#btn-settings-confirm-import")) {
         jalankanImporDataBatch();
       }
+    });
+
+    // Navigasi tab dengan papan ketik (v2.13.2): panah kiri/kanan memindahkan
+    // pilihan tab, Home/End menuju tab pertama/terakhir.
+    panel.addEventListener("keydown", (e) => {
+      const tombol = e.target instanceof Element ? e.target.closest("[data-settings-tab]") : null;
+      if (!tombol) return;
+      const semua = Array.from(panel.querySelectorAll("[data-settings-tab]"));
+      const indeks = semua.indexOf(tombol);
+      if (indeks < 0) return;
+      let tujuan = null;
+      if (e.key === "ArrowRight") tujuan = (indeks + 1) % semua.length;
+      else if (e.key === "ArrowLeft") tujuan = (indeks - 1 + semua.length) % semua.length;
+      else if (e.key === "Home") tujuan = 0;
+      else if (e.key === "End") tujuan = semua.length - 1;
+      if (tujuan === null) return;
+      e.preventDefault();
+      const berikut = semua[tujuan];
+      terapkanTabPengaturan(berikut.getAttribute("data-settings-tab") || "");
+      berikut.focus();
     });
   }
 

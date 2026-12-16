@@ -59,6 +59,8 @@ export const KUNCI_STORAGE_CADANGAN_TERAKHIR = "agenda_arsip_cadangan_terakhir";
 export const KUNCI_STORAGE_CADANGAN_INTERVAL = "agenda_arsip_cadangan_interval";
 export const KUNCI_STORAGE_CADANGAN_TUNDA = "agenda_arsip_cadangan_tunda_sampai";
 export const KUNCI_STORAGE_HARI_LIBUR = "agenda_arsip_hari_libur";
+// Tab Pengaturan terakhir yang dibuka (v2.13.2), diingat per perangkat.
+export const KUNCI_STORAGE_TAB_PENGATURAN = "agenda_arsip_tab_pengaturan";
 // Riwayat pencarian global (v1.8.80): maksimal lima kueri terakhir, per perangkat.
 export const KUNCI_STORAGE_RIWAYAT_PENCARIAN = "agenda_arsip_riwayat_pencarian";
 export const MAKS_RIWAYAT_PENCARIAN = 5;
@@ -184,7 +186,7 @@ export const JEDA_AUTO_KUNCI_BRANKAS_MS = 5 * 60 * 1000;
 export const JEDA_KOSONGKAN_PAPAN_KLIP_MS = 30 * 1000;
 
 // Versi cadangan bila sw.js tidak terbaca. WAJIB sama dengan VERSION di sw.js (skrip klasik, tidak bisa mengimpor).
-export const VERSI_CADANGAN_SW = "agenda-arsip-v2.13.1";
+export const VERSI_CADANGAN_SW = "agenda-arsip-v2.13.2";
 
 // Batas paket gratis Firestore (Spark). Nilai teks dipakai pada kartu "Kapasitas Layanan"
 // di Pengaturan; nilai angka dipakai untuk menghitung persentase perkiraan pemakaian lokal.
