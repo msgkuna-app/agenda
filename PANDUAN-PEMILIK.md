@@ -4,7 +4,7 @@
 > Firestore / Google Cloud Console, serta langkah-langkah bila kepemilikan aplikasi
 > dialihkan ke pemilik (akun Google) lain.
 >
-> Diperbarui: 2026-12-16 — versi aplikasi **v2.14.6** (perpindahan tab formulir Catatan Singkat kini dianimasikan halus;
+> Diperbarui: 2026-12-16 — versi aplikasi **v2.14.7** (kedua tab formulir Catatan Singkat kini setinggi sama, jadi berpindah tab tidak melompat;
 > sebelumnya formulir Catatan Singkat memakai editor layar penuh dan isi catatan boleh sampai **100.000 karakter**; sebelumnya dikte suara pada isian catatan singkat **dan** isian Isi
 > Catatan Tambahan untuk pembuatan catatan Google Docs; sebelumnya halaman Pengaturan memakai empat tab dengan baris ringkasan; sebelumnya pratinjau foto di dalam aplikasi lewat
 > modal iframe Drive dengan panah antar-foto; Brankas: penguncian otomatis, cadangan terenkripsi,

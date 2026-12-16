@@ -3647,12 +3647,14 @@ html[data-drawer="open"] .app-sidebar {
   max-width: 34rem;
 }
 /* Editor catatan (v2.14.2): formulir Catatan Singkat memakai ruang lega untuk
-   isian Isi Catatan. Tinggi dialog mengikuti isi tab yang sedang dibuka
-   (`height: auto`) dengan batas 95% tinggi layar, supaya tab Detail yang
-   pendek tidak menyisakan ruang kosong lebar di bawah formulir (v2.14.5). */
+   isian Isi Catatan. Tanpa `--tinggi-editor-catatan`, tinggi dialog mengikuti
+   isi tab yang sedang dibuka (`height: auto`) dengan batas 95% tinggi layar,
+   supaya tab Detail yang pendek tidak menyisakan ruang kosong lebar di bawah
+   formulir (v2.14.5). Variabel itu dipasang oleh JavaScript hanya bila tinggi
+   kedua tab tidak dapat disamakan lewat tinggi isian isi (v2.14.7). */
 .modal-dialog-editor {
   max-width: 52rem;
-  height: auto;
+  height: var(--tinggi-editor-catatan, auto);
   max-height: min(95dvh, 60rem);
 }
 /* Saat isian Isi Catatan disembunyikan (Ubah Info Catatan Google Docs), dialog
@@ -3671,8 +3673,14 @@ html[data-drawer="open"] .app-sidebar {
 }
 .catatan-isi-editor {
   /* Isian isi mengambil sebagian besar tinggi layar; formulir tetap digulir
-     bila seluruh isian tidak muat. */
-  min-height: clamp(16rem, 42dvh, 32rem);
+     bila seluruh isian tidak muat. `--tinggi-isi-editor` dipasang JavaScript
+     agar tinggi panel Isi sama dengan panel Detail, sehingga berpindah tab
+     tidak mengubah tinggi dialog (v2.14.7). */
+  height: var(--tinggi-isi-editor, auto);
+  /* Batas bawah rendah supaya JavaScript dapat menurunkan isian ini agar
+     tingginya sama dengan panel Detail (v2.14.7); tinggi lega tetap diberikan
+     lewat `--tinggi-isi-editor` yang dihitung dari tinggi panel Detail. */
+  min-height: 8rem;
   font-family: var(--font-sans, inherit);
   line-height: 1.6;
   resize: vertical;
@@ -3736,8 +3744,8 @@ html[data-drawer="open"] .app-sidebar {
    supaya isian lain di bawahnya tidak terdorong jauh ke luar layar. */
 @media (max-height: 520px) {
   .catatan-isi-editor {
-    height: 9rem;
-    min-height: 9rem;
+    height: var(--tinggi-isi-editor, 9rem);
+    min-height: 6rem;
   }
 }
 .shortcut-help-list {

@@ -4,7 +4,7 @@
 > disimpan, dan bagaimana merawatnya**. Cocok dibaca sebagai pintu masuk sebelum masuk ke
 > dokumen teknis yang lebih rinci.
 >
-> Versi aplikasi: **v2.14.6** · Diperbarui: **2026-12-16** · Alamat: https://msgkuna.web.app
+> Versi aplikasi: **v2.14.7** · Diperbarui: **2026-12-16** · Alamat: https://msgkuna.web.app
 >
 > Dokumen lain:
 > - `PANDUAN-PEMILIK.md` — struktur berkas, database, Firebase, Google Cloud, serah terima
@@ -451,6 +451,7 @@ pembuatan indeks.
 |---|---|
 | v2.14.5 | Catatan: tinggi dialog mengikuti isi tab, ruang kosong di bawah formulir hilang |
 | v2.14.6 | Catatan: perpindahan tab dianimasikan (tinggi dialog berubah bertahap, panel memudar masuk) |
+| v2.14.7 | Catatan: tinggi kedua tab formulir disamakan sehingga tidak ada lompatan tinggi atau bilah gulir berkedip |
 | v2.14.4 | Catatan: formulir bertab (Detail/Isi) + hasil dikte dirapikan per kalimat dan baris |
 | v2.14.3 | Catatan: perbaikan isian isi yang bertumpuk dengan isian di bawahnya pada editor |
 | v2.14.2 | Catatan: formulir Catatan Singkat jadi editor layar penuh, isi hingga 100.000 karakter + penghitung |

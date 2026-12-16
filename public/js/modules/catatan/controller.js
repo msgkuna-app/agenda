@@ -105,6 +105,8 @@ function setGalatModalSingkat(pesan) {
   if (!box || !txt) return;
   txt.textContent = pesan || "";
   box.hidden = !pesan;
+  // Kotak galat mengubah tinggi panel Detail, jadi tinggi dialog disetel ulang.
+  ukurUlangTinggiEditorCatatan();
 }
 
 export function bukaModalCatatanSingkat(catatanEdit = null, opsiAwal = {}) {
@@ -181,6 +183,8 @@ export function bukaModalCatatanSingkat(catatanEdit = null, opsiAwal = {}) {
   if (tabIsiBtn) tabIsiBtn.hidden = jenisInput?.value === JENIS_CATATAN_GDOC;
   terapkanTabCatatanSingkat("detail");
   modal.hidden = false;
+  // Tinggi dialog disamakan untuk kedua tab setelah dialog tampil (v2.14.7).
+  ukurUlangTinggiEditorCatatan();
   requestAnimationFrame(() => { if (judulInput instanceof HTMLElement) judulInput.focus(); });
 }
 
@@ -188,6 +192,85 @@ export function bukaModalCatatanSingkat(catatanEdit = null, opsiAwal = {}) {
 
 const DAFTAR_TAB_CATATAN = ["detail", "isi"];
 const DURASI_ANIMASI_TAB_CATATAN = 180; // sama dengan token --duration-normal
+
+/**
+ * Menyamakan tinggi isi kedua tab formulir Catatan Singkat (v2.14.7).
+ *
+ * Panel Detail dan panel Isi punya tinggi isi yang berbeda. Bila tinggi dialog
+ * mengikuti panel yang sedang tampil, berpindah tab mengubah tinggi dialog dan
+ * bilah gulir sempat muncul lalu hilang (laporan pemilik pada v2.14.6). Di sini
+ * kedua panel diukur memakai tinggi isi formulir (`scrollHeight`, bukan tinggi
+ * dialog, karena dialog dapat terpotong batas layar), lalu tinggi isian isi
+ * disetel (`--tinggi-isi-editor`) sehingga isi kedua tab setinggi sama. Dengan
+ * begitu tinggi dialog tidak berubah, tidak ada ruang kosong lebar di tab
+ * Detail, dan bilah gulir muncul/hilang pada posisi yang sama.
+ *
+ * Pengukuran mengganti panel yang tampil dalam satu tugas yang sama, sebelum
+ * peramban menggambar, jadi tidak ada kedipan yang terlihat.
+ */
+function ukurUlangTinggiEditorCatatan() {
+  const modal = document.getElementById("catatan-singkat-modal");
+  const dialogEl = modal?.querySelector(".modal-dialog-editor");
+  const form = document.getElementById("catatan-singkat-form");
+  const tabIsi = document.getElementById("catatan-singkat-tab-isi");
+  const panelDetail = document.getElementById("catatan-singkat-panel-detail");
+  const panelIsi = document.getElementById("catatan-singkat-panel-isi");
+  const isiInput = document.getElementById("catatan-singkat-isi");
+  if (!(dialogEl instanceof HTMLElement) || !(form instanceof HTMLElement)) return;
+  if (!(panelDetail instanceof HTMLElement) || !(panelIsi instanceof HTMLElement)) return;
+
+  // Mode Ubah Info Google Docs (tanpa tab Isi) dan modal tertutup: tinggi
+  // dialog kembali mengikuti isi apa adanya.
+  if (modal.hidden || tabIsi?.hidden || !(isiInput instanceof HTMLElement)) {
+    dialogEl.style.removeProperty("--tinggi-editor-catatan");
+    dialogEl.style.removeProperty("--tinggi-isi-editor");
+    return;
+  }
+
+  const aktif = document.querySelector('[data-catatan-tab][aria-selected="true"]')?.getAttribute("data-catatan-tab") || "detail";
+  dialogEl.style.removeProperty("--tinggi-editor-catatan");
+  dialogEl.style.removeProperty("--tinggi-isi-editor");
+
+  // 1. Tinggi isi panel Detail apa adanya.
+  panelDetail.hidden = false;
+  panelIsi.hidden = true;
+  const tinggiIsiDetail = form.scrollHeight;
+
+  // 2. Tinggi isi panel Isi dengan isian isi pada tinggi bawaannya.
+  panelDetail.hidden = true;
+  panelIsi.hidden = false;
+  const tinggiIsiIsi = form.scrollHeight;
+  const teksBawaan = Math.round(isiInput.getBoundingClientRect().height);
+
+  // 3. Tinggi isian isi disetel sebesar selisih tinggi isi kedua panel, tanpa
+  //    melewati min-height textarea dan batas atas yang wajar.
+  const gayaIsi = getComputedStyle(isiInput);
+  const teksMin = Math.round(parseFloat(gayaIsi.minHeight) || 0);
+  const teksMaks = Math.round(Math.min(window.innerHeight * 0.7, 40 * 16));
+  let teksBaru = teksBawaan + (tinggiIsiDetail - tinggiIsiIsi);
+  if (teksMin > 0) teksBaru = Math.max(teksBaru, teksMin);
+  teksBaru = Math.min(teksBaru, teksMaks);
+  if (teksBaru > 0) dialogEl.style.setProperty("--tinggi-isi-editor", `${Math.round(teksBaru)}px`);
+
+  // 4. Tinggi dialog dipasang sama untuk kedua tab supaya tidak berubah saat
+  //    berpindah. Seluruh isi formulir harus muat, jadi dipakai isi yang lebih
+  //    tinggi ditambah kepala dialog dan garis tepi. Batas layar tetap dijaga
+  //    oleh `max-height` di CSS.
+  panelDetail.hidden = true;
+  panelIsi.hidden = false;
+  const tinggiIsiBaru = form.scrollHeight;
+  panelDetail.hidden = false;
+  panelIsi.hidden = true;
+  const tinggiPanelDetail = form.scrollHeight;
+  const kepala = modal.querySelector(".modal-header-row");
+  const tinggiKepala = kepala instanceof HTMLElement ? Math.ceil(kepala.getBoundingClientRect().height) : 0;
+  const garisTepi = Math.max(0, dialogEl.offsetHeight - dialogEl.clientHeight);
+  const tinggiDialog = tinggiKepala + Math.max(tinggiPanelDetail, tinggiIsiBaru) + garisTepi;
+  if (tinggiDialog > 0) dialogEl.style.setProperty("--tinggi-editor-catatan", `${tinggiDialog}px`);
+
+  panelDetail.hidden = aktif !== "detail";
+  panelIsi.hidden = aktif !== "isi";
+}
 
 /**
  * Memilih tab formulir Catatan Singkat. Panel yang tidak aktif disembunyikan
@@ -198,13 +281,6 @@ function terapkanTabCatatanSingkat(nama) {
   let aktif = DAFTAR_TAB_CATATAN.includes(nama) ? nama : "detail";
   if (aktif === "isi" && !tabIsiTersedia) aktif = "detail";
 
-  // Tinggi dialog mengikuti isi tab (v2.14.5), jadi berpindah tab mengubah
-  // tinggi dialog. Tinggi sebelum perpindahan diukur dulu supaya perubahannya
-  // dapat dianimasikan halus, bukan melompat (v2.14.6).
-  const dialogEl = document.querySelector("#catatan-singkat-modal .modal-dialog-editor");
-  const sudahTampil = Boolean(dialogEl) && !document.getElementById("catatan-singkat-modal")?.hidden;
-  const tinggiSebelum = sudahTampil && dialogEl ? dialogEl.getBoundingClientRect().height : 0;
-
   document.querySelectorAll("[data-catatan-tab]").forEach((tombol) => {
     const dipilih = tombol.getAttribute("data-catatan-tab") === aktif;
     tombol.classList.toggle("is-active", dipilih);
@@ -214,33 +290,23 @@ function terapkanTabCatatanSingkat(nama) {
   document.querySelectorAll("[data-catatan-panel]").forEach((panel) => {
     panel.hidden = panel.getAttribute("data-catatan-panel") !== aktif;
   });
-  if (sudahTampil) animasikanPerpindahanTabCatatan(dialogEl, aktif, tinggiSebelum);
+  animasikanPerpindahanTabCatatan(aktif);
   return aktif;
 }
 
 /**
- * Menghaluskan perpindahan tab: tinggi dialog (dan tinggi panel isi tab) dirubah
- * bertahap dari ukuran lama ke ukuran baru, bukan langsung melompat.
- * Dilewati bila selisih tingginya kecil atau pengguna meminta gerak minimal.
+ * Perpindahan tab tidak memakai animasi tinggi lagi (v2.14.7): tinggi dialog
+ * sudah sama pada kedua tab, jadi cukup panel yang dibuka memudar masuk.
+ * Dilewati bila pengguna meminta gerak minimal.
  */
-function animasikanPerpindahanTabCatatan(dialogEl, aktif, tinggiSebelum) {
-  if (!dialogEl || typeof dialogEl.animate !== "function") return;
+function animasikanPerpindahanTabCatatan(aktif) {
   const kurangiGerak = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
-  const tinggiSesudah = dialogEl.getBoundingClientRect().height;
-  const selisih = Math.abs(tinggiSesudah - tinggiSebelum);
-  if (!kurangiGerak && tinggiSebelum > 0 && selisih >= 1) {
-    dialogEl.animate(
-      [{ height: `${tinggiSebelum}px` }, { height: `${tinggiSesudah}px` }],
-      { duration: DURASI_ANIMASI_TAB_CATATAN, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }
-    );
-  }
   const panelAktif = document.querySelector(`[data-catatan-panel="${aktif}"]`);
-  if (!kurangiGerak && panelAktif instanceof HTMLElement) {
-    panelAktif.animate(
-      [{ opacity: 0 }, { opacity: 1 }],
-      { duration: DURASI_ANIMASI_TAB_CATATAN, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }
-    );
-  }
+  if (kurangiGerak || !(panelAktif instanceof HTMLElement) || typeof panelAktif.animate !== "function") return;
+  panelAktif.animate(
+    [{ opacity: 0 }, { opacity: 1 }],
+    { duration: DURASI_ANIMASI_TAB_CATATAN, easing: "cubic-bezier(0.16, 1, 0.3, 1)" }
+  );
 }
 
 function tutupModalCatatanSingkat(kembalikanFokus = true) {
@@ -769,6 +835,10 @@ function ikatModalSingkat() {
   singkatModal?.addEventListener("click", (e) => { if (e.target === singkatModal) tutupModalCatatanSingkat(true); });
   document.getElementById("catatan-singkat-form")?.addEventListener("submit", simpanFormCatatanSingkat);
   document.getElementById("catatan-singkat-isi")?.addEventListener("input", perbaruiHitunganIsiSingkat);
+  // Lebar/tinggi layar berubah (mis. ponsel diputar): ukur ulang tinggi kedua tab.
+  window.addEventListener("resize", () => {
+    if (!document.getElementById("catatan-singkat-modal")?.hidden) ukurUlangTinggiEditorCatatan();
+  });
   document.querySelector(".catatan-tablist")?.addEventListener("click", (e) => {
     const btn = e.target instanceof Element ? e.target.closest("[data-catatan-tab]") : null;
     if (!btn || btn.hidden) return;
@@ -815,10 +885,14 @@ let dikteCatatanSingkat = null;
 function setStatusDikteCatatan(pesan, tipe = "info") {
   const el = document.getElementById("catatan-singkat-dikte-status");
   if (!el) return;
+  const berubah = el.hidden === Boolean(pesan);
   el.textContent = pesan || "";
   if (tipe === "galat") el.setAttribute("data-tipe", "galat");
   else el.removeAttribute("data-tipe");
   el.hidden = !pesan;
+  // Baris status dikte muncul/hilang di dalam panel Isi, jadi tinggi dialog
+  // disetel ulang agar kedua tab tetap sama tinggi (v2.14.7).
+  if (berubah) ukurUlangTinggiEditorCatatan();
 }
 
 function setTampilanTombolDikte(aktif) {
