@@ -4,7 +4,7 @@
 > disimpan, dan bagaimana merawatnya**. Cocok dibaca sebagai pintu masuk sebelum masuk ke
 > dokumen teknis yang lebih rinci.
 >
-> Versi aplikasi: **v2.14.0** · Diperbarui: **2026-12-16** · Alamat: https://msgkuna.web.app
+> Versi aplikasi: **v2.14.1** · Diperbarui: **2026-12-16** · Alamat: https://msgkuna.web.app
 >
 > Dokumen lain:
 > - `PANDUAN-PEMILIK.md` — struktur berkas, database, Firebase, Google Cloud, serah terima
@@ -110,6 +110,11 @@ Hasil dikte disisipkan pada posisi kursor sehingga teks yang sudah diketik tidak
 sementara hanya tampil sebagai baris status. Sesi dimatikan otomatis saat modal ditutup, dan
 tombol disembunyikan di peramban yang tidak mendukung. Tidak memerlukan backend maupun biaya;
 isi tetap disimpan lewat tombol Simpan.
+
+Pada formulir **Buat Catatan Google Docs** (v2.14.1) tersedia isian **Isi Catatan Tambahan**
+yang juga dapat didikte. Teksnya disalin ke templat dokumen — bagian *Catatan Tambahan*
+(Notulensi), *Ringkasan* (Catatan Harian), atau badan dokumen (Catatan Kosong) — dan ikut
+disimpan pada catatan sehingga dapat dicari.
 
 ### 2.6 Laporan
 
@@ -431,6 +436,7 @@ pembuatan indeks.
 
 | Versi | Pokok perubahan |
 |---|---|
+| v2.14.1 | Catatan Google Docs: isian Isi Catatan Tambahan + Dikte, masuk ke templat dokumen |
 | v2.14.0 | Catatan: dikte suara ke isian Isi Catatan (Web Speech API, id-ID) |
 | v2.13.2 | Pengaturan: empat bagian tampil sebagai tab, kartu cadangan selebar penuh |
 | v2.13.1 | Pengaturan: dua belas kartu dikelompokkan menjadi empat bagian + baris ringkasan |

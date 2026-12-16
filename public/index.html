@@ -2449,6 +2449,35 @@
             <span>Sematkan catatan Google Docs ini di bagian atas daftar</span>
           </label>
 
+          <div class="form-field">
+            <div class="form-label-row">
+              <label for="catatan-gdoc-isi" class="form-label"
+                >Isi Catatan Tambahan (Opsional)</label
+              >
+              <button
+                type="button"
+                id="catatan-gdoc-dikte-btn"
+                class="btn-dikte"
+                aria-pressed="false"
+                title="Isi isian dengan bicara"
+              >
+                <span class="btn-dikte-ikon" aria-hidden="true">🎤</span>
+                <span class="btn-dikte-label">Dikte</span>
+              </button>
+            </div>
+            <textarea
+              id="catatan-gdoc-isi"
+              class="form-textarea"
+              rows="4"
+              placeholder="Diktekan atau tulis isi catatan; teks ini dimasukkan ke bagian Catatan Tambahan dokumen Google Docs."
+            ></textarea>
+            <p id="catatan-gdoc-dikte-status" class="dikte-status" role="status" aria-live="polite" hidden></p>
+            <span class="field-hint-text"
+              >Teks ini disalin ke dalam dokumen yang dibuat. Bagian lain templat
+              tetap dapat dilengkapi langsung di Google Docs.</span
+            >
+          </div>
+
           <label class="checkbox-row-touch" for="catatan-gdoc-rahasia">
             <input type="checkbox" id="catatan-gdoc-rahasia" />
             <span>Tandai sebagai item rahasia (butuh sandi rahasia untuk dibuka)</span>

@@ -137,7 +137,8 @@ const GAYA_DASAR_DOKUMEN = `
  *     waktuSelesai?: string,
  *     lokasi?: string,
  *     catatan?: string
- *   } | null
+ *   } | null,
+ *   isiTambahan?: string
  * }} parameter
  * @returns {string}
  */
@@ -146,6 +147,11 @@ export function bangunHtmlTemplatDokumen(parameter) {
   const judulMentah = String(parameter?.judul || "").trim() || infoTemplat.nama;
   const tanggalMentah = String(parameter?.tanggal || "").trim() || hariIni();
   const kegiatan = parameter?.kegiatan || null;
+  // Isi tambahan (v2.14.1): hasil dikte/ketikan yang menggantikan teks penanda
+  // "[Isi ...]" pada bagian Catatan Tambahan (notulensi), Ringkasan (harian), atau
+  // badan dokumen (catatan kosong). Dikosongkan = templat memakai teks penanda.
+  const isiTambahanMentah = String(parameter?.isiTambahan || "").trim();
+  const isiTambahanAman = escapeHtml(isiTambahanMentah).replace(/\r?\n/g, "<br />");
 
   const judulAman = escapeHtml(judulMentah);
   const tanggalAman = escapeHtml(formatTanggalTemplatIndonesia(tanggalMentah));
@@ -254,7 +260,7 @@ export function bangunHtmlTemplatDokumen(parameter) {
       </table>
 
       <h2>5. Catatan Tambahan</h2>
-      <p>[Tambahkan keterangan pendukung atau lampiran bila diperlukan...]</p>
+      <p>${isiTambahanAman || "[Tambahkan keterangan pendukung atau lampiran bila diperlukan...]"}</p>
     `;
   } else if (infoTemplat.id === "harian") {
     isiBody = `
@@ -266,7 +272,7 @@ export function bangunHtmlTemplatDokumen(parameter) {
       </p>
 
       <h2>1. Ringkasan</h2>
-      <p>[Ringkasan singkat fokus atau capaian utama hari ini...]</p>
+      <p>${isiTambahanAman || "[Ringkasan singkat fokus atau capaian utama hari ini...]"}</p>
 
       <h2>2. Hal yang Dikerjakan</h2>
       <ul>
@@ -292,7 +298,7 @@ export function bangunHtmlTemplatDokumen(parameter) {
           judulKegiatanAman ? `<br />Kegiatan Terkait: <strong>${judulKegiatanAman}</strong>` : ""
         }
       </p>
-      <p>&nbsp;</p>
+      <p>${isiTambahanAman || "&nbsp;"}</p>
     `;
   }
 

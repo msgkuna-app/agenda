@@ -296,6 +296,10 @@ export function bukaModalBuatCatatanGdoc(opsiAwal = {}) {
   if (!modal) return;
 
   fokusSebelumModalCatatan = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  // Dikte suara selalu mulai dari keadaan mati saat modal dibuka (v2.14.1).
+  if (dikteCatatanGdoc) dikteCatatanGdoc.hentikan();
+  setTampilanTombolDikteGdoc(false);
+  setStatusDikteGdoc("");
   perbaruiOpsiKegiatan();
 
   const infoTpl = ambilInfoTemplatDokumen(opsiAwal?.templat || "notulensi");
@@ -316,6 +320,8 @@ export function bukaModalBuatCatatanGdoc(opsiAwal = {}) {
   if (tagInput instanceof HTMLInputElement) tagInput.value = "";
   if (pinInput instanceof HTMLInputElement) pinInput.checked = false;
   if (rahasiaInput instanceof HTMLInputElement) rahasiaInput.checked = false;
+  const isiGdocInput = document.getElementById("catatan-gdoc-isi");
+  if (isiGdocInput instanceof HTMLTextAreaElement) isiGdocInput.value = "";
   if (progWrap) progWrap.hidden = true;
 
   judulOtomatisGdocTerakhir = "";
@@ -344,6 +350,10 @@ function tutupModalBuatCatatanGdoc(kembalikanFokus = true) {
   if (!modal || !gdocModalTerbuka) return;
   gdocModalTerbuka = false;
   modal.hidden = true;
+  // Mikrofon tidak boleh tetap menyala setelah modal ditutup (v2.14.1).
+  if (dikteCatatanGdoc) dikteCatatanGdoc.lepas();
+  setTampilanTombolDikteGdoc(false);
+  setStatusDikteGdoc("");
   setGalatModalGdoc("", false);
   if (kembalikanFokus && fokusSebelumModalCatatan && document.contains(fokusSebelumModalCatatan)) {
     fokusSebelumModalCatatan.focus();
@@ -361,6 +371,8 @@ async function kirimFormGdoc(e) {
   const tag = uraiInputTag(document.getElementById("catatan-gdoc-tag")?.value || "");
   const disematkan = Boolean(document.getElementById("catatan-gdoc-pin")?.checked);
   const rahasia = Boolean(document.getElementById("catatan-gdoc-rahasia")?.checked);
+  // Isi tambahan hasil dikte/ketikan (v2.14.1) disalin ke templat dokumen.
+  const isiTambahan = String(document.getElementById("catatan-gdoc-isi")?.value || "").trim();
 
   if (!judul) { setGalatModalGdoc("Judul catatan Google Docs wajib diisi.", false); return; }
   if (!tanggal || !parseTanggal(tanggal)) { setGalatModalGdoc("Tanggal wajib diisi dengan benar.", false); return; }
@@ -370,7 +382,13 @@ async function kirimFormGdoc(e) {
   }
 
   const kegObj = kegiatanId ? cariKegiatanId(kegiatanId) : null;
-  const htmlKonten = bangunHtmlTemplatDokumen({ templat: infoTpl.id, judul, tanggal, kegiatan: kegObj });
+  const htmlKonten = bangunHtmlTemplatDokumen({
+    templat: infoTpl.id,
+    judul,
+    tanggal,
+    kegiatan: kegObj,
+    isiTambahan
+  });
 
   const submitBtn = document.getElementById("catatan-gdoc-submit-btn");
   const cancelBtn = document.getElementById("catatan-gdoc-cancel-btn");
@@ -388,7 +406,9 @@ async function kirimFormGdoc(e) {
     await tambahItem(KOLEKSI.CATATAN, {
       jenis: JENIS_CATATAN_GDOC,
       judul,
-      isi: "",
+      // Isi tambahan ikut disimpan (bukan hanya dikirim ke dokumen) agar dapat
+      // ditemukan lewat pencarian catatan; kosong bila tidak diisi (v2.14.1).
+      isi: isiTambahan.slice(0, 5000),
       kategori,
       tag,
       kegiatanId: kegObj ? kegObj.id : "",
@@ -738,6 +758,56 @@ function ikatModalGdoc() {
     masukUlangDriveDariCatatan(e.currentTarget, () => setGalatModalGdoc("", false));
   });
   document.getElementById("catatan-gdoc-form")?.addEventListener("submit", kirimFormGdoc);
+  ikatDikteCatatanGdoc();
+}
+
+/* ---------- Dikte suara pada modal Google Docs (v2.14.1) ---------- */
+
+let dikteCatatanGdoc = null;
+
+function setStatusDikteGdoc(pesan, tipe = "info") {
+  const el = document.getElementById("catatan-gdoc-dikte-status");
+  if (!el) return;
+  el.textContent = pesan || "";
+  if (tipe === "galat") el.setAttribute("data-tipe", "galat");
+  else el.removeAttribute("data-tipe");
+  el.hidden = !pesan;
+}
+
+function setTampilanTombolDikteGdoc(aktif) {
+  const btn = document.getElementById("catatan-gdoc-dikte-btn");
+  const label = btn?.querySelector(".btn-dikte-label");
+  if (!btn) return;
+  btn.setAttribute("aria-pressed", aktif ? "true" : "false");
+  btn.title = aktif ? "Matikan dikte suara" : "Isi isian dengan bicara";
+  if (label) label.textContent = aktif ? "Berhenti" : "Dikte";
+}
+
+/** Memasang tombol Dikte pada formulir Catatan Google Docs. */
+function ikatDikteCatatanGdoc() {
+  const btn = document.getElementById("catatan-gdoc-dikte-btn");
+  const teksarea = document.getElementById("catatan-gdoc-isi");
+  if (!btn || !(teksarea instanceof HTMLTextAreaElement)) return;
+  if (dikteCatatanGdoc) return;
+
+  dikteCatatanGdoc = buatDikteSuara({
+    teksarea,
+    saatBerubah: (aktif) => {
+      setTampilanTombolDikteGdoc(aktif);
+      if (!aktif) teksarea.focus();
+    },
+    saatStatus: setStatusDikteGdoc
+  });
+
+  if (!dikteCatatanGdoc.didukung) {
+    btn.hidden = true;
+    return;
+  }
+
+  btn.addEventListener("click", () => {
+    if (dikteCatatanGdoc.aktif()) dikteCatatanGdoc.hentikan();
+    else dikteCatatanGdoc.mulai();
+  });
 }
 
 function ikatDialogHapus() {

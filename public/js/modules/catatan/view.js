@@ -193,7 +193,9 @@ export function ambilCatatanTersaring() {
     if (filterJenis !== "ALL" && item.jenis !== filterJenis) return false;
     if (q) {
       const cocokJudul = String(item.judul || "").toLowerCase().includes(q);
-      const cocokIsi = item.jenis === JENIS_CATATAN_SINGKAT && String(item.isi || "").toLowerCase().includes(q);
+      // Sejak v2.14.1 catatan Google Docs juga dapat membawa isi (hasil dikte),
+      // jadi isi ikut dicari untuk kedua jenis catatan.
+      const cocokIsi = String(item.isi || "").toLowerCase().includes(q);
       const cocokTag = Array.isArray(item.tag) && item.tag.some((t) => String(t || "").toLowerCase().includes(q));
       if (!cocokJudul && !cocokIsi && !cocokTag) return false;
     }
@@ -249,7 +251,7 @@ function kartuCatatanHtml(item) {
         <span class="kegiatan-meta-item">${IKON_KALENDER}<span>${escapeHtml(formatTanggalCatatan(item.tanggal))}</span></span>
         ${item.kegiatanId ? `<span class="kegiatan-meta-item">${IKON_TAUTAN}${keg ? `<button type="button" class="catatan-kegiatan-link" data-catatan-action="lihat-kegiatan" data-kegiatan-id="${escapeHtml(keg.id)}">${escapeHtml(keg.judul)}</button>` : `<span>Kegiatan tidak ditemukan</span>`}</span>` : ""}
       </div>
-      ${!gdoc && item.isi ? `<p class="kegiatan-card-note catatan-body-text">${escapeHtml(item.isi)}</p>` : ""}
+      ${item.isi ? `<p class="kegiatan-card-note catatan-body-text">${escapeHtml(item.isi)}</p>` : ""}
       ${tags.length > 0 ? `<div class="catatan-tags-row">${tags.map((t) => `<button type="button" class="catatan-tag-chip" data-catatan-action="filter-tag" data-tag="${escapeHtml(t)}">#${escapeHtml(t)}</button>`).join("")}</div>` : ""}
       <div class="catatan-card-footer">
         ${gdoc ? `<a href="${escapeHtml(urlDocs)}" target="_blank" rel="noopener" class="btn-primary btn-sm-touch">${IKON_TAB_BARU}<span>Buka di Google Docs</span></a>` : ""}
