@@ -4,7 +4,7 @@
 > disimpan, dan bagaimana merawatnya**. Cocok dibaca sebagai pintu masuk sebelum masuk ke
 > dokumen teknis yang lebih rinci.
 >
-> Versi aplikasi: **v2.13.2** · Diperbarui: **2026-12-16** · Alamat: https://msgkuna.web.app
+> Versi aplikasi: **v2.14.0** · Diperbarui: **2026-12-16** · Alamat: https://msgkuna.web.app
 >
 > Dokumen lain:
 > - `PANDUAN-PEMILIK.md` — struktur berkas, database, Firebase, Google Cloud, serah terima
@@ -103,6 +103,13 @@ Dua jenis catatan:
   **Catatan Kosong**), berisi metadata `docId`/tautan agar dapat dibuka dari aplikasi.
 
 Tersedia pencarian, penyaringan, dan penandaan rahasia.
+
+**Dikte suara (v2.14.0):** pada formulir Catatan Singkat, tombol **Dikte** di samping label
+*Isi Catatan* mengisi isian dengan bicara memakai Web Speech API peramban (bahasa `id-ID`).
+Hasil dikte disisipkan pada posisi kursor sehingga teks yang sudah diketik tidak tertimpa; kata
+sementara hanya tampil sebagai baris status. Sesi dimatikan otomatis saat modal ditutup, dan
+tombol disembunyikan di peramban yang tidak mendukung. Tidak memerlukan backend maupun biaya;
+isi tetap disimpan lewat tombol Simpan.
 
 ### 2.6 Laporan
 
@@ -424,6 +431,7 @@ pembuatan indeks.
 
 | Versi | Pokok perubahan |
 |---|---|
+| v2.14.0 | Catatan: dikte suara ke isian Isi Catatan (Web Speech API, id-ID) |
 | v2.13.2 | Pengaturan: empat bagian tampil sebagai tab, kartu cadangan selebar penuh |
 | v2.13.1 | Pengaturan: dua belas kartu dikelompokkan menjadi empat bagian + baris ringkasan |
 | v2.13.0 | Foto: pratinjau di dalam aplikasi (iframe Drive + panah antar-foto) |

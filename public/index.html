@@ -2205,15 +2205,28 @@
           </div>
 
           <div id="catatan-singkat-isi-field" class="form-field">
-            <label for="catatan-singkat-isi" class="form-label"
-              >Isi Catatan <span class="required-mark">*</span></label
-            >
+            <div class="form-label-row">
+              <label for="catatan-singkat-isi" class="form-label"
+                >Isi Catatan <span class="required-mark">*</span></label
+              >
+              <button
+                type="button"
+                id="catatan-singkat-dikte-btn"
+                class="btn-dikte"
+                aria-pressed="false"
+                title="Isi isian dengan bicara"
+              >
+                <span class="btn-dikte-ikon" aria-hidden="true">🎤</span>
+                <span class="btn-dikte-label">Dikte</span>
+              </button>
+            </div>
             <textarea
               id="catatan-singkat-isi"
               class="form-textarea"
               rows="5"
               placeholder="Tulis rincian catatan singkat di sini..."
             ></textarea>
+            <p id="catatan-singkat-dikte-status" class="dikte-status" role="status" aria-live="polite" hidden></p>
           </div>
 
           <div class="form-row-2col">

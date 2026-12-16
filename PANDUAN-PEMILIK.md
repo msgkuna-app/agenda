@@ -4,8 +4,8 @@
 > Firestore / Google Cloud Console, serta langkah-langkah bila kepemilikan aplikasi
 > dialihkan ke pemilik (akun Google) lain.
 >
-> Diperbarui: 2026-12-16 — versi aplikasi **v2.13.2** (halaman Pengaturan memakai empat tab — Tampilan,
-> Akun & Drive, Data, Tentang — dengan baris ringkasan per tab; sebelumnya pratinjau foto di dalam aplikasi lewat
+> Diperbarui: 2026-12-16 — versi aplikasi **v2.14.0** (dikte suara ke isian Isi Catatan pada formulir Catatan
+> Singkat; sebelumnya halaman Pengaturan memakai empat tab dengan baris ringkasan; sebelumnya pratinjau foto di dalam aplikasi lewat
 > modal iframe Drive dengan panah antar-foto; Brankas: penguncian otomatis, cadangan terenkripsi,
 > indikator kekuatan sandi; kartu "Batas Item Rahasia" di Pengaturan; sintaks terverifikasi lewat
 > `node cek.mjs`, **belum di-deploy**)
@@ -128,7 +128,7 @@ Aturan yang wajib dipatuhi saat mengubah kode:
 | `kegiatan` | Kegiatan | daftar kegiatan, foto & dokumen terkait, filter status/kategori; sejak v1.8.69 kegiatan berturutan tampil sebagai satu kartu per hari, dengan lampiran dan notulensi mengikuti hari kartu itu; sejak v1.8.70 kartunya dikelompokkan per tanggal seperti Daftar Agenda di halaman Jadwal; sejak v1.8.72 ada tombol **Duplikat** untuk membuat kegiatan baru berisi salinan isian; sejak v1.8.73 unggah foto dari kartu hari ke-N tercatat pada hari itu (sebelumnya selalu jatuh ke hari pertama); sejak v1.8.75 status kegiatan **berubah sendiri mengikuti jadwal** — Rencana → Berjalan saat tanggal + jam mulai tercapai, Berjalan → Selesai saat tanggal selesai + jam selesai terlewati (Rencana yang jadwalnya sudah lewat langsung menjadi Selesai), dan aplikasi menampilkan **satu pesan** untuk semua perubahan pada pemeriksaan itu; status hanya bergerak maju sehingga "Selesai" yang dipilih manual tidak diturunkan; sejak v1.8.76 panel filter punya pemilih **Arsip Tahun** (10 tahun terakhir) untuk membuka kegiatan tahun-tahun lampau — dimuat sekali baca, tampil di bawah bilah "Arsip tahun N" dengan tombol Kembali ke tampilan aktif, dan tombol "Muat lebih banyak" disembunyikan selama mode arsip; sejak v1.8.77 status **Dibatalkan** tersedia di formulir, filter, dan badge (kartu tampil redup dengan judul bergaris coret), status otomatis tidak pernah mengubahnya, dan teks **lokasi** pada kartu menjadi tautan Google Maps; sejak v1.8.78 form Tambah/Ubah Kegiatan menampilkan tombol **Sering dipakai** di bawah kolom Lokasi berisi alamat dari kegiatan yang sudah dimuat, dan sekali klik mengisi kolom — tautan peta tetap memakai alamat lengkap; sejak v2.13.0 klik thumbnail foto membuka **pratinjau di dalam aplikasi** (modal iframe `drive.google.com/.../preview`) dengan panah **Sebelumnya/Berikutnya** dan penghitung antar-foto dalam blok foto yang sama, bukan lagi tab baru |
 | `jadwal` | Jadwal | kalender bulanan + agenda; sejak v1.8.65 juga menampilkan foto kegiatan dan menyaring lampiran sesuai hari yang dibuka; sejak v1.8.66 kartunya memuat informasi & tombol yang sama dengan halaman Kegiatan (catatan terkait, Rincian, Buat notulensi, Ubah, Hapus); sejak v1.8.67 notulensi yang dibuat dari kartu bertanggal hari kartu itu; sejak v1.8.68 Daftar Agenda 30 hari menampilkan kegiatan berturutan pada **setiap** harinya, bukan hanya hari pertama; sejak v1.8.72 juga ada tombol **Duplikat**; sejak v1.8.77 lokasi pada kartu dan pada dialog Rincian menjadi tautan Google Maps, dan kegiatan berstatus **Dibatalkan** ditandai garis coret |
 | `dokumen` | Dokumen | arsip dokumen Google Drive + kategori/folder; sejak v1.8.77 setiap dokumen ber-`driveFileId` dapat **dipratinjau di dalam aplikasi** (tombol ikon mata atau menu ⋮ → Pratinjau) lewat iframe `drive.google.com/.../preview`, dengan tombol "Buka di Drive" bila perlu |
-| `catatan` | Catatan | catatan singkat + catatan Google Docs |
+| `catatan` | Catatan | catatan singkat + catatan Google Docs; sejak v2.14.0 isian **Isi Catatan** pada formulir Catatan Singkat punya tombol **Dikte** (Web Speech API, id-ID) yang menyisipkan hasil bicara pada posisi kursor — tombol disembunyikan di peramban tanpa dukungan, mikrofon dimatikan saat modal ditutup |
 | `laporan` | Laporan | rekapitulasi + ekspor ke Google Sheets / CSV |
 | `sampah` | Tempat Sampah | kegiatan/catatan/dokumen/foto/laporan terhapus, pulihkan sebelum 30 hari |
 | `pengaturan` | Pengaturan | sejak v2.13.2 dua belas kartu dikelompokkan menjadi empat bagian yang tampil sebagai tab (Tampilan, Akun & Drive, Data, Tentang) dengan satu baris ringkasan keadaan per tab, pilihan tab diingat per perangkat, dan kartu cadangan selebar penuh; tema, status akun & Drive, sinkron folder, cadangan JSON, info aplikasi; sejak v1.8.76 kartu cadangan juga punya tombol **Cadangkan ke Drive** (berkas JSON disimpan ke `Agenda-Arsip/Cadangan`, 12 berkas terbaru dipertahankan) dan daftar cadangan di Drive dengan tombol **Pulihkan** yang menaruh berkas di pratinjau impor |
@@ -587,6 +587,7 @@ Agenda-Arsip/                     folder induk (NAMA_FOLDER_INDUK)
 | `agenda_arsip_update_ditunda` | localStorage | penundaan pembaruan service worker |
 | `agenda_arsip_cadangan_*` | localStorage | pengingat cadangan |
 | `agenda_arsip_hari_libur` | localStorage | salinan pengaturan hari libur |
+| `agenda_arsip_tab_pengaturan` | localStorage | tab Pengaturan terakhir yang dibuka (v2.13.2) |
 | `agenda_arsip_drive_token*` | sessionStorage | **warisan lama**, dibersihkan saat startup; token Drive kini hanya di memori |
 
 Token akses Google **tidak pernah** disimpan ke Firestore maupun localStorage permanen.
@@ -812,6 +813,8 @@ Bila akun Google-nya sama dan hanya alamat email yang berubah (mis. ganti nama a
 | Kegiatan dengan status **Dibatalkan** gagal disimpan | aturan Firestore lama belum memuat nilai status itu (v1.8.77) | `firebase deploy --only firestore:rules`, lalu muat ulang aplikasi |
 | Jendela pratinjau dokumen kosong | header CSP lama tanpa `frame-src https://drive.google.com`, atau dokumen tidak punya `driveFileId` | deploy hosting agar header baru berlaku; dokumen tanpa `driveFileId` memang hanya bisa dibuka lewat tautannya |
 | Jendela pratinjau foto kosong | aturan dan penyebabnya sama dengan pratinjau dokumen; foto mungkin ditandai rahasia sehingga thumbnail diganti gembok | pastikan header CSP terbaru sudah ter-deploy, masuk dengan akun Google pemilik, dan buka sandi rahasia bila foto ditandai rahasia |
+| Tombol Dikte tidak muncul pada formulir catatan | peramban tidak mendukung Web Speech API (mis. Firefox) atau halaman masih memakai cache lama | pakai Chrome/Edge/Android Chrome, muat ulang setelah versi service worker menjadi v2.14.0 atau lebih baru |
+| Dikte berhenti dengan pesan izin mikrofon | izin mikrofon ditolak atau belum diberikan | izinkan mikrofon untuk https://msgkuna.web.app di pengaturan situs peramban, lalu tekan Dikte lagi |
 | Tombol **Ambil Foto Langsung** membuka pemilih berkas, bukan kamera | perangkat/peramban tidak mendukung atribut `capture` (umumnya komputer) | perilaku wajar; pilih berkas gambar dari dialog yang muncul |
 | Aplikasi memuat versi lama | `VERSION` tidak dinaikkan | naikkan versi SW, muat ulang; bila tetap, hapus cache situs |
 | Berkas Drive "hilang" setelah ganti Client ID | izin `drive.file` terikat pada aplikasi (Client ID) | gunakan Client ID lama, atau pilih ulang berkas |

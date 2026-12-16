@@ -1178,6 +1178,56 @@ html[data-drawer="open"] .app-sidebar {
   font-weight: 600;
   color: var(--color-text-secondary);
 }
+/* Baris label dengan aksi di kanan (mis. tombol Dikte pada formulir catatan, v2.14.0) */
+.form-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.btn-dikte {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 2rem;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+.btn-dikte:hover:not(:disabled) {
+  background: var(--color-bg-hover);
+  color: var(--color-text-primary);
+}
+.btn-dikte[aria-pressed="true"] {
+  background: var(--color-danger-bg);
+  border-color: var(--color-danger-border);
+  color: var(--color-danger-text);
+}
+.btn-dikte:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn-dikte-ikon {
+  font-size: 15px;
+  line-height: 1;
+}
+.dikte-status {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+.dikte-status[data-tipe="galat"] {
+  color: var(--color-danger-text);
+}
 .field-hint-text {
   font-size: var(--text-xs);
   color: var(--color-text-muted);

@@ -55,6 +55,7 @@ import {
   lepasAntarmukaCatatan
 } from "./view.js";
 import { formatTanggalCatatan, uraiInputTag } from "./format.js";
+import { buatDikteSuara } from "../../shared/dikte-suara.js";
 import { mintaBukaRahasia } from "../rahasia/index.js";
 
 let antarmukaSudahDiikat = false;
@@ -124,6 +125,10 @@ export function bukaModalCatatanSingkat(catatanEdit = null, opsiAwal = {}) {
 
   fokusSebelumModalCatatan = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   setGalatModalSingkat("");
+  // Dikte suara selalu mulai dari keadaan mati saat modal dibuka (v2.14.0).
+  if (dikteCatatanSingkat) dikteCatatanSingkat.hentikan();
+  setTampilanTombolDikte(false);
+  setStatusDikteCatatan("");
   perbaruiOpsiKegiatan();
 
   if (catatanEdit) {
@@ -172,6 +177,10 @@ function tutupModalCatatanSingkat(kembalikanFokus = true) {
   if (!modal || !singkatModalTerbuka) return;
   singkatModalTerbuka = false;
   modal.hidden = true;
+  // Mikrofon tidak boleh tetap menyala setelah modal ditutup (v2.14.0).
+  if (dikteCatatanSingkat) dikteCatatanSingkat.lepas();
+  setTampilanTombolDikte(false);
+  setStatusDikteCatatan("");
   setGalatModalSingkat("");
   if (kembalikanFokus && fokusSebelumModalCatatan && document.contains(fokusSebelumModalCatatan)) {
     fokusSebelumModalCatatan.focus();
@@ -662,6 +671,60 @@ function ikatModalSingkat() {
   document.getElementById("catatan-singkat-cancel-btn")?.addEventListener("click", () => tutupModalCatatanSingkat(true));
   singkatModal?.addEventListener("click", (e) => { if (e.target === singkatModal) tutupModalCatatanSingkat(true); });
   document.getElementById("catatan-singkat-form")?.addEventListener("submit", simpanFormCatatanSingkat);
+  ikatDikteCatatanSingkat();
+}
+
+/* ---------- Dikte suara pada isian catatan (v2.14.0) ---------- */
+
+let dikteCatatanSingkat = null;
+
+function setStatusDikteCatatan(pesan, tipe = "info") {
+  const el = document.getElementById("catatan-singkat-dikte-status");
+  if (!el) return;
+  el.textContent = pesan || "";
+  if (tipe === "galat") el.setAttribute("data-tipe", "galat");
+  else el.removeAttribute("data-tipe");
+  el.hidden = !pesan;
+}
+
+function setTampilanTombolDikte(aktif) {
+  const btn = document.getElementById("catatan-singkat-dikte-btn");
+  const label = btn?.querySelector(".btn-dikte-label");
+  if (!btn) return;
+  btn.setAttribute("aria-pressed", aktif ? "true" : "false");
+  btn.title = aktif ? "Matikan dikte suara" : "Isi isian dengan bicara";
+  if (label) label.textContent = aktif ? "Berhenti" : "Dikte";
+}
+
+/**
+ * Memasang tombol Dikte pada modal Catatan Singkat. Fitur ini murni alat bantu
+ * isian: hasil dikte masuk ke `<textarea>` dan tetap disimpan lewat tombol Simpan.
+ */
+function ikatDikteCatatanSingkat() {
+  const btn = document.getElementById("catatan-singkat-dikte-btn");
+  const teksarea = document.getElementById("catatan-singkat-isi");
+  if (!btn || !(teksarea instanceof HTMLTextAreaElement)) return;
+  if (dikteCatatanSingkat) return;
+
+  dikteCatatanSingkat = buatDikteSuara({
+    teksarea,
+    saatBerubah: (aktif) => {
+      setTampilanTombolDikte(aktif);
+      if (!aktif) teksarea.focus();
+    },
+    saatStatus: setStatusDikteCatatan
+  });
+
+  if (!dikteCatatanSingkat.didukung) {
+    // Peramban tanpa Web Speech API: tombol disembunyikan agar tidak menyesatkan.
+    btn.hidden = true;
+    return;
+  }
+
+  btn.addEventListener("click", () => {
+    if (dikteCatatanSingkat.aktif()) dikteCatatanSingkat.hentikan();
+    else dikteCatatanSingkat.mulai();
+  });
 }
 
 function ikatModalGdoc() {
