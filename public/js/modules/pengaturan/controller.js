@@ -1349,6 +1349,8 @@ export function initHalamanPengaturan() {
     chkStatusOtomatis.addEventListener("change", () => {
       const tersimpan = setelStatusOtomatis(chkStatusOtomatis.checked);
       chkStatusOtomatis.checked = tersimpan;
+      // Ringkasan kelompok Tampilan memuat keadaan sakelar ini (v2.13.1).
+      segarkanTampilanPengaturan();
       tampilkanToast(
         tersimpan
           ? "Status kegiatan otomatis diaktifkan."
@@ -1585,6 +1587,8 @@ export function initHalamanPengaturan() {
 
   window.addEventListener("online", segarkanTampilanPengaturan);
   window.addEventListener("offline", segarkanTampilanPengaturan);
+  // Ringkasan kelompok Tampilan ikut berubah saat tema dipilih (v2.13.1).
+  document.addEventListener("tema-berubah", () => segarkanTampilanPengaturan());
 }
 
 // ============================================================================

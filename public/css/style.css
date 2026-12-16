@@ -4426,6 +4426,44 @@ html[data-drawer="open"] .app-sidebar {
    toast & modal position: fixed + env(safe-area-inset-bottom).
    ========================================================================== */
 
+/* Kelompok kartu Pengaturan (v2.13.1): dua belas kartu dipecah menjadi empat
+   bagian berjudul, masing-masing dengan satu baris ringkasan keadaan. */
+.settings-groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.settings-group-header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-left: 3px solid var(--color-accent);
+  padding-left: var(--space-3);
+}
+
+.settings-group-title {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--color-text-primary);
+}
+
+.settings-group-summary {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+}
+
 .settings-grid {
   display: grid;
   grid-template-columns: 1fr;

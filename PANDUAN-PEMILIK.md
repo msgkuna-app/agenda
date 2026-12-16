@@ -4,10 +4,11 @@
 > Firestore / Google Cloud Console, serta langkah-langkah bila kepemilikan aplikasi
 > dialihkan ke pemilik (akun Google) lain.
 >
-> Diperbarui: 2026-12-16 — versi aplikasi **v2.13.0** (pratinjau foto di dalam aplikasi lewat
-> modal iframe Drive dengan panah antar-foto; sebelumnya Brankas: penguncian otomatis, cadangan
-> terenkripsi, indikator kekuatan sandi; kartu "Batas Item Rahasia" di Pengaturan; sintaks
-> terverifikasi lewat `node cek.mjs`, **belum di-deploy**)
+> Diperbarui: 2026-12-16 — versi aplikasi **v2.13.1** (halaman Pengaturan dikelompokkan menjadi
+> empat bagian berjudul dengan baris ringkasan; sebelumnya pratinjau foto di dalam aplikasi lewat
+> modal iframe Drive dengan panah antar-foto; Brankas: penguncian otomatis, cadangan terenkripsi,
+> indikator kekuatan sandi; kartu "Batas Item Rahasia" di Pengaturan; sintaks terverifikasi lewat
+> `node cek.mjs`, **belum di-deploy**)
 
 ---
 
@@ -130,7 +131,7 @@ Aturan yang wajib dipatuhi saat mengubah kode:
 | `catatan` | Catatan | catatan singkat + catatan Google Docs |
 | `laporan` | Laporan | rekapitulasi + ekspor ke Google Sheets / CSV |
 | `sampah` | Tempat Sampah | kegiatan/catatan/dokumen/foto/laporan terhapus, pulihkan sebelum 30 hari |
-| `pengaturan` | Pengaturan | tema, status akun & Drive, sinkron folder, cadangan JSON, info aplikasi; sejak v1.8.76 kartu cadangan juga punya tombol **Cadangkan ke Drive** (berkas JSON disimpan ke `Agenda-Arsip/Cadangan`, 12 berkas terbaru dipertahankan) dan daftar cadangan di Drive dengan tombol **Pulihkan** yang menaruh berkas di pratinjau impor |
+| `pengaturan` | Pengaturan | sejak v2.13.1 dua belas kartu dikelompokkan menjadi empat bagian berjudul (Tampilan & Preferensi, Akun & Google Drive, Data & Perawatan, Tentang) dengan satu baris ringkasan keadaan per kelompok; tema, status akun & Drive, sinkron folder, cadangan JSON, info aplikasi; sejak v1.8.76 kartu cadangan juga punya tombol **Cadangkan ke Drive** (berkas JSON disimpan ke `Agenda-Arsip/Cadangan`, 12 berkas terbaru dipertahankan) dan daftar cadangan di Drive dengan tombol **Pulihkan** yang menaruh berkas di pratinjau impor |
 
 Menu didefinisikan di `public/js/sidebar/menu-bagian.js` (`MENU_SECTIONS`), diimpor ulang
 oleh `public/js/sidebar.js` sehingga konsumen lama tidak perlu diubah. Urutan array menentukan

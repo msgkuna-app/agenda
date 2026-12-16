@@ -21,7 +21,8 @@ import {
 } from "../kategori/index.js";
 import {
   manajerKategoriKegiatan,
-  getDaftarKegiatan
+  getDaftarKegiatan,
+  statusOtomatisAktif
 } from "../../modules/kegiatan/index.js";
 import {
   manajerKategoriDokumen,
@@ -131,7 +132,17 @@ export function pastikanKerangkaHalamanPengaturan() {
       <span id="pengaturan-feedback-text"></span>
     </div>
 
-    <div id="pengaturan-grid" class="settings-grid">
+    <!-- Halaman disusun dalam empat kelompok agar dua belas kartu tidak tampil
+         berderet panjang (v2.13.1). Setiap kelompok membawa satu baris ringkasan
+         keadaan yang diperbarui segarkanTampilanPengaturan(). -->
+    <div id="pengaturan-grid" class="settings-groups">
+      <!-- Kelompok A. Tampilan & Preferensi -->
+      <section class="settings-group" aria-labelledby="settings-grup-tampilan">
+        <div class="settings-group-header">
+          <h3 id="settings-grup-tampilan" class="settings-group-title">Tampilan &amp; Preferensi</h3>
+          <p id="settings-grup-tampilan-ringkasan" class="settings-group-summary">Memuat preferensi...</p>
+        </div>
+        <div class="settings-grid">
       <!-- B1. Tema Tampilan -->
       <section class="dash-card" aria-labelledby="settings-tema-heading">
         <div class="dash-card-header">
@@ -173,6 +184,42 @@ export function pastikanKerangkaHalamanPengaturan() {
           </div>
         </div>
       </section>
+
+      <!-- B3d. Status Kegiatan Otomatis (v2.9.0) -->
+      <section class="dash-card" aria-labelledby="settings-otomatis-heading">
+        <div class="dash-card-header">
+          <div class="dash-card-heading-group">
+            <h3 id="settings-otomatis-heading" class="dash-card-title">Status Kegiatan Otomatis</h3>
+            <span class="dash-card-caption">Sesuaikan status dengan jadwal tanpa menunggu</span>
+          </div>
+        </div>
+        <div class="dash-card-body">
+          <label class="form-checkbox-label">
+            <input type="checkbox" id="settings-status-otomatis" class="form-checkbox" checked />
+            <span>Ubah status kegiatan mengikuti jadwalnya</span>
+          </label>
+          <p class="field-hint-text">
+            Bila aktif, kegiatan berubah <strong>Rencana &rarr; Berjalan</strong> saat jadwalnya tiba
+            dan <strong>Berjalan &rarr; Selesai</strong> saat jadwalnya lewat. Status
+            &ldquo;Dibatalkan&rdquo; tidak pernah diubah. Matikan bila Anda ingin menentukan status
+            sendiri, misalnya untuk kegiatan yang batal tetapi jadwalnya tetap terisi.
+          </p>
+          <p class="field-hint-text">
+            Pengaturan ini tersimpan di perangkat ini saja. Bila jam perangkat berbeda jauh dari jam
+            server, perubahan status otomatis dilewati agar jadwal tidak salah dinilai.
+          </p>
+        </div>
+      </section>
+        </div>
+      </section>
+
+      <!-- Kelompok B. Akun & Google Drive -->
+      <section class="settings-group" aria-labelledby="settings-grup-akun">
+        <div class="settings-group-header">
+          <h3 id="settings-grup-akun" class="settings-group-title">Akun &amp; Google Drive</h3>
+          <p id="settings-grup-akun-ringkasan" class="settings-group-summary">Memeriksa akun dan folder...</p>
+        </div>
+        <div class="settings-grid">
 
       <!-- B2. Status Akun & Izin Google Drive -->
       <section class="dash-card" aria-labelledby="settings-akun-heading">
@@ -239,153 +286,16 @@ export function pastikanKerangkaHalamanPengaturan() {
           </button>
         </div>
       </section>
-
-      <!-- B3d. Status Kegiatan Otomatis (v2.9.0) -->
-      <section class="dash-card" aria-labelledby="settings-otomatis-heading">
-        <div class="dash-card-header">
-          <div class="dash-card-heading-group">
-            <h3 id="settings-otomatis-heading" class="dash-card-title">Status Kegiatan Otomatis</h3>
-            <span class="dash-card-caption">Sesuaikan status dengan jadwal tanpa menunggu</span>
-          </div>
-        </div>
-        <div class="dash-card-body">
-          <label class="form-checkbox-label">
-            <input type="checkbox" id="settings-status-otomatis" class="form-checkbox" checked />
-            <span>Ubah status kegiatan mengikuti jadwalnya</span>
-          </label>
-          <p class="field-hint-text">
-            Bila aktif, kegiatan berubah <strong>Rencana &rarr; Berjalan</strong> saat jadwalnya tiba
-            dan <strong>Berjalan &rarr; Selesai</strong> saat jadwalnya lewat. Status
-            &ldquo;Dibatalkan&rdquo; tidak pernah diubah. Matikan bila Anda ingin menentukan status
-            sendiri, misalnya untuk kegiatan yang batal tetapi jadwalnya tetap terisi.
-          </p>
-          <p class="field-hint-text">
-            Pengaturan ini tersimpan di perangkat ini saja. Bila jam perangkat berbeda jauh dari jam
-            server, perubahan status otomatis dilewati agar jadwal tidak salah dinilai.
-          </p>
         </div>
       </section>
 
-      <!-- B3e. Batas Item Rahasia (v2.10.0) -->
-      <section class="dash-card" aria-labelledby="settings-rahasia-heading">
-        <div class="dash-card-header">
-          <div class="dash-card-heading-group">
-            <h3 id="settings-rahasia-heading" class="dash-card-title">Batas Item Rahasia</h3>
-            <span class="dash-card-caption">Penyamaran tampilan, bukan enkripsi isi</span>
-          </div>
+      <!-- Kelompok C. Data & Perawatan -->
+      <section class="settings-group" aria-labelledby="settings-grup-data">
+        <div class="settings-group-header">
+          <h3 id="settings-grup-data" class="settings-group-title">Data &amp; Perawatan</h3>
+          <p id="settings-grup-data-ringkasan" class="settings-group-summary">Memeriksa cadangan dan kesehatan data...</p>
         </div>
-        <div class="dash-card-body">
-          <div class="alert-box alert-box-warning" role="note">
-            <span>
-              Penanda <strong>rahasia</strong> hanya <strong>menyamarkan tampilan</strong> di
-              aplikasi. Ini melindungi dari orang yang melihat layar, bukan dari kebocoran data.
-            </span>
-          </div>
-          <p class="field-hint-text">
-            Judul dan isi kegiatan, catatan, foto, serta dokumen yang ditandai rahasia tetap
-            tersimpan <strong>apa adanya (tanpa enkripsi)</strong> di Firestore, Google Drive, dan
-            berkas cadangan JSON — termasuk cadangan yang tersimpan di Drive. Siapa pun yang dapat
-            membuka akun Google, konsol Firebase, atau berkas cadangan dapat membacanya.
-          </p>
-          <p class="field-hint-text">
-            Sandi rahasia hanya menentukan kapan item boleh dibuka di layar; sandi itu tidak
-            mengenkripsi isi. Untuk menyimpan kata sandi secara terenkripsi, gunakan
-            <strong>Brankas</strong>.
-          </p>
-        </div>
-      </section>
-
-      <!-- B4. Informasi Aplikasi & Pembaruan PWA -->
-      <section class="dash-card" aria-labelledby="settings-appinfo-heading">
-        <div class="dash-card-header">
-          <div class="dash-card-heading-group">
-            <h3 id="settings-appinfo-heading" class="dash-card-title">Informasi Aplikasi</h3>
-            <span class="dash-card-caption">Versi cache Service Worker &amp; kesiapan PWA</span>
-          </div>
-        </div>
-        <div class="dash-card-body">
-          <dl class="detail-meta-grid">
-            <div class="detail-meta-row">
-              <dt>Aplikasi</dt>
-              <dd>Agenda &amp; Arsip</dd>
-            </div>
-            <div class="detail-meta-row">
-              <dt>Versi</dt>
-              <dd id="settings-sw-version">Memuat versi...</dd>
-            </div>
-            <div class="detail-meta-row">
-              <dt>Pekerja</dt>
-              <dd id="settings-sw-state">Memeriksa Service Worker...</dd>
-            </div>
-          </dl>
-          <p id="settings-update-status" class="field-hint-text" role="status" aria-live="polite" hidden></p>
-        </div>
-        <div class="dash-card-footer">
-          <button type="button" id="btn-settings-check-update" class="btn-secondary settings-full-btn-mobile">
-            ${IKON_SEGAR}
-            <span>Periksa pembaruan</span>
-          </button>
-        </div>
-      </section>
-
-      <!-- B4c. Pintasan Lokasi (v2.1.0) -->
-      <details id="settings-lokasi-card" class="dash-card dash-card-lipat" aria-labelledby="settings-lokasi-heading" style="grid-column: 1 / -1;">
-        <summary class="dash-card-header dash-card-summary">
-          <div class="dash-card-heading-group">
-            <h3 id="settings-lokasi-heading" class="dash-card-title">Pintasan Lokasi</h3>
-            <span class="dash-card-caption">Nama pendek berisi alamat &amp; koordinat, sekali klik mengisi kolom Lokasi kegiatan</span>
-          </div>
-          <span class="dash-card-chevron" aria-hidden="true">${IKON_CHEVRON}</span>
-        </summary>
-        <div class="dash-card-body">
-          <div id="settings-lokasi-body">
-            <p class="field-hint-text">Memuat pintasan lokasi...</p>
-          </div>
-        </div>
-      </details>
-
-      <!-- B4b. Teknologi yang Digunakan (kartu terlipat) -->
-      <details class="dash-card dash-card-lipat" aria-labelledby="settings-tech-heading" style="grid-column: 1 / -1;">
-        <summary class="dash-card-header dash-card-summary">
-          <div class="dash-card-heading-group">
-            <h3 id="settings-tech-heading" class="dash-card-title">Teknologi yang Digunakan</h3>
-            <span class="dash-card-caption">Fondasi aplikasi: tanpa bundler, langsung di peramban</span>
-          </div>
-          <span class="dash-card-chevron" aria-hidden="true">${IKON_CHEVRON}</span>
-        </summary>
-        <div class="dash-card-body">
-          <dl class="detail-meta-grid">
-            <div class="detail-meta-row">
-              <dt>Antarmuka</dt>
-              <dd>HTML5, CSS3, JavaScript ES Module (vanilla, tanpa framework/bundler)</dd>
-            </div>
-            <div class="detail-meta-row">
-              <dt>Database</dt>
-              <dd>Cloud Firestore (Firebase Web SDK v11.4.0)</dd>
-            </div>
-            <div class="detail-meta-row">
-              <dt>Autentikasi</dt>
-              <dd>Firebase Authentication (Google) + Google Identity Services (OAuth 2.0)</dd>
-            </div>
-            <div class="detail-meta-row">
-              <dt>Penyimpanan Berkas</dt>
-              <dd>Google Drive API v3 (scope <code>drive.file</code>)</dd>
-            </div>
-            <div class="detail-meta-row">
-              <dt>Laporan &amp; Ekspor</dt>
-              <dd>Google Sheets API v4, Google Docs API, ekspor JSON/CSV lokal</dd>
-            </div>
-            <div class="detail-meta-row">
-              <dt>Hosting</dt>
-              <dd>Firebase Hosting (<code>msgkuna.web.app</code>)</dd>
-            </div>
-            <div class="detail-meta-row">
-              <dt>Mode Luring</dt>
-              <dd>Progressive Web App dengan Service Worker (cache aplikasi)</dd>
-            </div>
-          </dl>
-        </div>
-      </details>
+        <div class="settings-grid">
 
       <!-- B4c. Kapasitas Layanan (kartu terlipat, terbuka bawaan) -->
       <details class="dash-card dash-card-lipat" aria-labelledby="settings-capacity-heading" style="grid-column: 1 / -1;" open>
@@ -591,7 +501,6 @@ export function pastikanKerangkaHalamanPengaturan() {
           </div>
         </div>
       </details>
-    </div>
 
     <!-- C. Ekspor dan Impor Cadangan JSON (kartu terlipat) -->
     <details id="settings-backup-card" class="dash-card dash-card-lipat" aria-labelledby="settings-backup-heading">
@@ -744,6 +653,141 @@ export function pastikanKerangkaHalamanPengaturan() {
         </div>
       </div>
     </details>
+        </div>
+      </section>
+
+      <!-- Kelompok D. Tentang -->
+      <section class="settings-group" aria-labelledby="settings-grup-tentang">
+        <div class="settings-group-header">
+          <h3 id="settings-grup-tentang" class="settings-group-title">Tentang</h3>
+          <p id="settings-grup-tentang-ringkasan" class="settings-group-summary">Informasi versi, teknologi, dan batas aplikasi</p>
+        </div>
+        <div class="settings-grid">
+
+      <!-- B3e. Batas Item Rahasia (v2.10.0) -->
+      <section class="dash-card" aria-labelledby="settings-rahasia-heading">
+        <div class="dash-card-header">
+          <div class="dash-card-heading-group">
+            <h3 id="settings-rahasia-heading" class="dash-card-title">Batas Item Rahasia</h3>
+            <span class="dash-card-caption">Penyamaran tampilan, bukan enkripsi isi</span>
+          </div>
+        </div>
+        <div class="dash-card-body">
+          <div class="alert-box alert-box-warning" role="note">
+            <span>
+              Penanda <strong>rahasia</strong> hanya <strong>menyamarkan tampilan</strong> di
+              aplikasi. Ini melindungi dari orang yang melihat layar, bukan dari kebocoran data.
+            </span>
+          </div>
+          <p class="field-hint-text">
+            Judul dan isi kegiatan, catatan, foto, serta dokumen yang ditandai rahasia tetap
+            tersimpan <strong>apa adanya (tanpa enkripsi)</strong> di Firestore, Google Drive, dan
+            berkas cadangan JSON — termasuk cadangan yang tersimpan di Drive. Siapa pun yang dapat
+            membuka akun Google, konsol Firebase, atau berkas cadangan dapat membacanya.
+          </p>
+          <p class="field-hint-text">
+            Sandi rahasia hanya menentukan kapan item boleh dibuka di layar; sandi itu tidak
+            mengenkripsi isi. Untuk menyimpan kata sandi secara terenkripsi, gunakan
+            <strong>Brankas</strong>.
+          </p>
+        </div>
+      </section>
+
+      <!-- B4. Informasi Aplikasi & Pembaruan PWA -->
+      <section class="dash-card" aria-labelledby="settings-appinfo-heading">
+        <div class="dash-card-header">
+          <div class="dash-card-heading-group">
+            <h3 id="settings-appinfo-heading" class="dash-card-title">Informasi Aplikasi</h3>
+            <span class="dash-card-caption">Versi cache Service Worker &amp; kesiapan PWA</span>
+          </div>
+        </div>
+        <div class="dash-card-body">
+          <dl class="detail-meta-grid">
+            <div class="detail-meta-row">
+              <dt>Aplikasi</dt>
+              <dd>Agenda &amp; Arsip</dd>
+            </div>
+            <div class="detail-meta-row">
+              <dt>Versi</dt>
+              <dd id="settings-sw-version">Memuat versi...</dd>
+            </div>
+            <div class="detail-meta-row">
+              <dt>Pekerja</dt>
+              <dd id="settings-sw-state">Memeriksa Service Worker...</dd>
+            </div>
+          </dl>
+          <p id="settings-update-status" class="field-hint-text" role="status" aria-live="polite" hidden></p>
+        </div>
+        <div class="dash-card-footer">
+          <button type="button" id="btn-settings-check-update" class="btn-secondary settings-full-btn-mobile">
+            ${IKON_SEGAR}
+            <span>Periksa pembaruan</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- B4c. Pintasan Lokasi (v2.1.0) -->
+      <details id="settings-lokasi-card" class="dash-card dash-card-lipat" aria-labelledby="settings-lokasi-heading" style="grid-column: 1 / -1;">
+        <summary class="dash-card-header dash-card-summary">
+          <div class="dash-card-heading-group">
+            <h3 id="settings-lokasi-heading" class="dash-card-title">Pintasan Lokasi</h3>
+            <span class="dash-card-caption">Nama pendek berisi alamat &amp; koordinat, sekali klik mengisi kolom Lokasi kegiatan</span>
+          </div>
+          <span class="dash-card-chevron" aria-hidden="true">${IKON_CHEVRON}</span>
+        </summary>
+        <div class="dash-card-body">
+          <div id="settings-lokasi-body">
+            <p class="field-hint-text">Memuat pintasan lokasi...</p>
+          </div>
+        </div>
+      </details>
+
+      <!-- B4b. Teknologi yang Digunakan (kartu terlipat) -->
+      <details class="dash-card dash-card-lipat" aria-labelledby="settings-tech-heading" style="grid-column: 1 / -1;">
+        <summary class="dash-card-header dash-card-summary">
+          <div class="dash-card-heading-group">
+            <h3 id="settings-tech-heading" class="dash-card-title">Teknologi yang Digunakan</h3>
+            <span class="dash-card-caption">Fondasi aplikasi: tanpa bundler, langsung di peramban</span>
+          </div>
+          <span class="dash-card-chevron" aria-hidden="true">${IKON_CHEVRON}</span>
+        </summary>
+        <div class="dash-card-body">
+          <dl class="detail-meta-grid">
+            <div class="detail-meta-row">
+              <dt>Antarmuka</dt>
+              <dd>HTML5, CSS3, JavaScript ES Module (vanilla, tanpa framework/bundler)</dd>
+            </div>
+            <div class="detail-meta-row">
+              <dt>Database</dt>
+              <dd>Cloud Firestore (Firebase Web SDK v11.4.0)</dd>
+            </div>
+            <div class="detail-meta-row">
+              <dt>Autentikasi</dt>
+              <dd>Firebase Authentication (Google) + Google Identity Services (OAuth 2.0)</dd>
+            </div>
+            <div class="detail-meta-row">
+              <dt>Penyimpanan Berkas</dt>
+              <dd>Google Drive API v3 (scope <code>drive.file</code>)</dd>
+            </div>
+            <div class="detail-meta-row">
+              <dt>Laporan &amp; Ekspor</dt>
+              <dd>Google Sheets API v4, Google Docs API, ekspor JSON/CSV lokal</dd>
+            </div>
+            <div class="detail-meta-row">
+              <dt>Hosting</dt>
+              <dd>Firebase Hosting (<code>msgkuna.web.app</code>)</dd>
+            </div>
+            <div class="detail-meta-row">
+              <dt>Mode Luring</dt>
+              <dd>Progressive Web App dengan Service Worker (cache aplikasi)</dd>
+            </div>
+          </dl>
+        </div>
+      </details>
+
+        </div>
+      </section>
+    </div>
   </div>`;
 
   terapkanTema(prefAwal);
@@ -1030,6 +1074,66 @@ export function segarkanTampilanPengaturan(opsi = {}) {
   const intervalSelect = document.getElementById("settings-backup-interval-select");
   if (intervalSelect instanceof HTMLSelectElement) {
     intervalSelect.value = String(statusCadangan.intervalHari);
+  }
+
+  perbaruiRingkasanKelompok({
+    online,
+    expired,
+    belumSinkron: belumSinkron.length,
+    totalKategoriDokumen: semuaKatDok.length
+  });
+}
+
+/** Label tema untuk baris ringkasan kelompok Tampilan. */
+function labelTemaSingkat() {
+  const pref = getPreferensiTema();
+  if (pref === "light") return "Terang";
+  if (pref === "dark") return "Gelap";
+  return "Ikuti sistem";
+}
+
+/**
+ * Mengisi satu baris ringkasan keadaan di bawah judul tiap kelompok kartu
+ * Pengaturan (v2.13.1) agar isi kelompok terbaca tanpa membuka kartunya.
+ */
+function perbaruiRingkasanKelompok({ online, expired, belumSinkron, totalKategoriDokumen }) {
+  const tampilanEl = document.getElementById("settings-grup-tampilan-ringkasan");
+  if (tampilanEl) {
+    tampilanEl.textContent = `Tema: ${labelTemaSingkat()} · Status otomatis: ${
+      statusOtomatisAktif() ? "aktif" : "nonaktif"
+    }`;
+  }
+
+  const akunEl = document.getElementById("settings-grup-akun-ringkasan");
+  if (akunEl) {
+    const drive = expired ? "izin Drive kedaluwarsa" : "izin Drive aktif";
+    const jaringan = online ? "daring" : "luring";
+    const folder =
+      totalKategoriDokumen === 0
+        ? "belum ada kategori dokumen"
+        : belumSinkron === 0
+          ? `semua ${totalKategoriDokumen} folder sinkron`
+          : `${belumSinkron} dari ${totalKategoriDokumen} folder belum sinkron`;
+    akunEl.textContent = `${drive} · ${jaringan} · ${folder}`;
+  }
+
+  const dataEl = document.getElementById("settings-grup-data-ringkasan");
+  if (dataEl) {
+    const cadangan = statusCadangan.terakhirEksporAt
+      ? `cadangan terakhir ${hitungSelisihHariCadangan(statusCadangan.terakhirEksporAt) ?? 0} hari lalu`
+      : "belum pernah mengekspor cadangan";
+    dataEl.textContent = `${cadangan} · ${getDaftarKegiatan().length} kegiatan · ${
+      getDaftarDokumen().length
+    } dokumen`;
+  }
+
+  const tentangEl = document.getElementById("settings-grup-tentang-ringkasan");
+  if (tentangEl) {
+    const luring =
+      "serviceWorker" in navigator && navigator.serviceWorker.controller
+        ? "siap luring"
+        : "mode luring belum aktif";
+    tentangEl.textContent = `Versi ${VERSI_CADANGAN_SW} · ${luring}`;
   }
 }
 

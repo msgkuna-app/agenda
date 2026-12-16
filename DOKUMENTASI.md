@@ -4,7 +4,7 @@
 > disimpan, dan bagaimana merawatnya**. Cocok dibaca sebagai pintu masuk sebelum masuk ke
 > dokumen teknis yang lebih rinci.
 >
-> Versi aplikasi: **v2.13.0** · Diperbarui: **2026-12-16** · Alamat: https://msgkuna.web.app
+> Versi aplikasi: **v2.13.1** · Diperbarui: **2026-12-16** · Alamat: https://msgkuna.web.app
 >
 > Dokumen lain:
 > - `PANDUAN-PEMILIK.md` — struktur berkas, database, Firebase, Google Cloud, serah terima
@@ -146,20 +146,40 @@ Pengelola kata sandi terenkripsi.
 
 ### 2.9 Pengaturan
 
+Sejak v2.13.1 kartu-kartu Pengaturan dikelompokkan menjadi empat bagian berjudul, masing-masing
+dengan satu baris ringkasan keadaan di bawah judulnya.
+
+**Tampilan & Preferensi** — ringkasan: tema aktif dan keadaan status otomatis.
+
 | Kartu | Fungsi |
 |---|---|
 | Tema Tampilan | terang/gelap/ikut sistem; tersimpan per perangkat |
+| Status Kegiatan Otomatis | sakelar per perangkat untuk penyesuaian status otomatis |
+
+**Akun & Google Drive** — ringkasan: izin Drive, jaringan, dan jumlah folder belum sinkron.
+
+| Kartu | Fungsi |
+|---|---|
 | Status Akun & Izin Drive | email pemilik, status izin Drive, tombol minta izin |
 | Sinkronisasi Folder Drive | membuat/menyegarkan folder kategori dokumen |
-| Status Kegiatan Otomatis | sakelar per perangkat untuk penyesuaian status otomatis |
-| Batas Item Rahasia | penjelasan bahwa penanda rahasia hanya menyamarkan tampilan |
-| Informasi Aplikasi | versi, nama, alamat |
-| Pintasan Lokasi | kelola daftar lokasi yang sering dipakai |
-| Teknologi yang Digunakan | ringkasan teknologi |
+
+**Data & Perawatan** — ringkasan: cadangan terakhir serta jumlah kegiatan dan dokumen.
+
+| Kartu | Fungsi |
+|---|---|
 | Kapasitas Layanan | perkiraan pemakaian kuota Firestore Spark |
 | Kesehatan Data | memeriksa kaitan kegiatan, tanggal, kategori, dan judul ganda; perbaikan aman dengan verifikasi ke server |
 | Hari Libur & Hari Besar | data libur nasional/cuti bersama dan tampilannya |
 | Cadangan Data (Ekspor & Impor JSON) | ekspor/impor JSON, **Cadangkan ke Drive**, daftar cadangan, pulihkan |
+
+**Tentang** — ringkasan: versi aplikasi dan kesiapan mode luring.
+
+| Kartu | Fungsi |
+|---|---|
+| Batas Item Rahasia | penjelasan bahwa penanda rahasia hanya menyamarkan tampilan |
+| Informasi Aplikasi | versi, nama, alamat |
+| Pintasan Lokasi | kelola daftar lokasi yang sering dipakai |
+| Teknologi yang Digunakan | ringkasan teknologi |
 
 ---
 
@@ -402,6 +422,7 @@ pembuatan indeks.
 
 | Versi | Pokok perubahan |
 |---|---|
+| v2.13.1 | Pengaturan: dua belas kartu dikelompokkan menjadi empat bagian + baris ringkasan |
 | v2.13.0 | Foto: pratinjau di dalam aplikasi (iframe Drive + panah antar-foto) |
 | v2.12.0 | Brankas: auto-lock 5 menit/tab tersembunyi, papan klip 30 detik, indikator kekuatan sandi |
 | v2.11.0 | Brankas: peringatan tanpa pemulihan + checkbox wajib, ekspor cadangan terenkripsi |

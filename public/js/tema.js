@@ -81,6 +81,9 @@ export function initTema() {
       // Abaikan kendala akses localStorage
     }
     terapkanTema(nilai);
+    // Beri tahu bagian lain (mis. ringkasan kelompok di halaman Pengaturan)
+    // bahwa preferensi tema berubah (v2.13.1).
+    document.dispatchEvent(new CustomEvent("tema-berubah", { detail: nilai }));
   });
 
   if (window.matchMedia) {
