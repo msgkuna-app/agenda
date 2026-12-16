@@ -7,7 +7,8 @@
 import {
   JENIS_CATATAN_SINGKAT,
   JENIS_CATATAN_GDOC,
-  KOLEKSI
+  KOLEKSI,
+  MAKS_PANJANG_ISI_CATATAN
 } from "../../config/constants.js";
 import {
   tambahItem,
@@ -122,6 +123,7 @@ export function bukaModalCatatanSingkat(catatanEdit = null, opsiAwal = {}) {
   const rahasiaInput = document.getElementById("catatan-singkat-rahasia");
   const submitBtn = document.getElementById("catatan-singkat-submit-btn");
   if (!modal) return;
+  const dialogEl = modal.querySelector(".modal-dialog-editor");
 
   fokusSebelumModalCatatan = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   setGalatModalSingkat("");
@@ -141,6 +143,9 @@ export function bukaModalCatatanSingkat(catatanEdit = null, opsiAwal = {}) {
     if (tanggalInput) tanggalInput.value = parseTanggal(catatanEdit.tanggal) ? catatanEdit.tanggal : hariIni();
     if (kategoriInput) kategoriInput.value = catatanEdit.kategori || "";
     if (isiField) isiField.hidden = gdoc;
+    // Dialog layar penuh hanya berguna saat isian Isi Catatan tampil; pada mode
+    // Ubah Info Google Docs dialog kembali ke ukuran normal (v2.14.2).
+    if (dialogEl) dialogEl.classList.toggle("is-tanpa-isi", gdoc);
     if (isiInput) isiInput.value = gdoc ? "" : catatanEdit.isi || "";
     if (tagInput) tagInput.value = Array.isArray(catatanEdit.tag) ? catatanEdit.tag.join(", ") : "";
     if (kegSelect instanceof HTMLSelectElement) {
@@ -160,6 +165,7 @@ export function bukaModalCatatanSingkat(catatanEdit = null, opsiAwal = {}) {
     if (tanggalInput) tanggalInput.value = tglAwal;
     if (kategoriInput) kategoriInput.value = "";
     if (isiField) isiField.hidden = false;
+    if (dialogEl) dialogEl.classList.remove("is-tanpa-isi");
     if (isiInput) isiInput.value = String(opsiAwal?.isi || "");
     if (tagInput) tagInput.value = "";
     if (kegSelect instanceof HTMLSelectElement) kegSelect.value = cariKegiatanId(kegAwal) ? kegAwal : "";
@@ -168,6 +174,7 @@ export function bukaModalCatatanSingkat(catatanEdit = null, opsiAwal = {}) {
   }
 
   singkatModalTerbuka = true;
+  perbaruiHitunganIsiSingkat();
   modal.hidden = false;
   requestAnimationFrame(() => { if (judulInput instanceof HTMLElement) judulInput.focus(); });
 }
@@ -196,7 +203,7 @@ async function simpanFormCatatanSingkat(e) {
   const judul = String(document.getElementById("catatan-singkat-judul")?.value || "").trim();
   const tanggal = String(document.getElementById("catatan-singkat-tanggal")?.value || "").trim();
   const kategori = String(document.getElementById("catatan-singkat-kategori")?.value || "").trim().slice(0, 40);
-  const isi = String(document.getElementById("catatan-singkat-isi")?.value || "").trim();
+  const isi = String(document.getElementById("catatan-singkat-isi")?.value || "").trim().slice(0, MAKS_PANJANG_ISI_CATATAN);
   const tag = uraiInputTag(document.getElementById("catatan-singkat-tag")?.value || "");
   const kegiatanId = String(document.getElementById("catatan-singkat-kegiatan")?.value || "").trim();
   const disematkan = Boolean(document.getElementById("catatan-singkat-pin")?.checked);
@@ -372,7 +379,7 @@ async function kirimFormGdoc(e) {
   const disematkan = Boolean(document.getElementById("catatan-gdoc-pin")?.checked);
   const rahasia = Boolean(document.getElementById("catatan-gdoc-rahasia")?.checked);
   // Isi tambahan hasil dikte/ketikan (v2.14.1) disalin ke templat dokumen.
-  const isiTambahan = String(document.getElementById("catatan-gdoc-isi")?.value || "").trim();
+  const isiTambahan = String(document.getElementById("catatan-gdoc-isi")?.value || "").trim().slice(0, MAKS_PANJANG_ISI_CATATAN);
 
   if (!judul) { setGalatModalGdoc("Judul catatan Google Docs wajib diisi.", false); return; }
   if (!tanggal || !parseTanggal(tanggal)) { setGalatModalGdoc("Tanggal wajib diisi dengan benar.", false); return; }
@@ -408,7 +415,7 @@ async function kirimFormGdoc(e) {
       judul,
       // Isi tambahan ikut disimpan (bukan hanya dikirim ke dokumen) agar dapat
       // ditemukan lewat pencarian catatan; kosong bila tidak diisi (v2.14.1).
-      isi: isiTambahan.slice(0, 5000),
+      isi: isiTambahan.slice(0, MAKS_PANJANG_ISI_CATATAN),
       kategori,
       tag,
       kegiatanId: kegObj ? kegObj.id : "",
@@ -691,7 +698,25 @@ function ikatModalSingkat() {
   document.getElementById("catatan-singkat-cancel-btn")?.addEventListener("click", () => tutupModalCatatanSingkat(true));
   singkatModal?.addEventListener("click", (e) => { if (e.target === singkatModal) tutupModalCatatanSingkat(true); });
   document.getElementById("catatan-singkat-form")?.addEventListener("submit", simpanFormCatatanSingkat);
+  document.getElementById("catatan-singkat-isi")?.addEventListener("input", perbaruiHitunganIsiSingkat);
   ikatDikteCatatanSingkat();
+}
+
+/* ---------- Penghitung panjang isi catatan (v2.14.2) ---------- */
+
+/**
+ * Menampilkan jumlah karakter isi catatan terhadap batas aturan Firestore,
+ * sehingga pengguna tahu sisa ruang sebelum menyimpan catatan panjang.
+ */
+function perbaruiHitunganIsiSingkat() {
+  const isiInput = document.getElementById("catatan-singkat-isi");
+  const hitungEl = document.getElementById("catatan-singkat-isi-hitung");
+  if (!hitungEl) return;
+  const panjang = isiInput instanceof HTMLTextAreaElement ? isiInput.value.length : 0;
+  const format = (n) => n.toLocaleString("id-ID");
+  hitungEl.textContent = `${format(panjang)} / ${format(MAKS_PANJANG_ISI_CATATAN)} karakter`;
+  if (panjang >= MAKS_PANJANG_ISI_CATATAN) hitungEl.setAttribute("data-tipe", "penuh");
+  else hitungEl.removeAttribute("data-tipe");
 }
 
 /* ---------- Dikte suara pada isian catatan (v2.14.0) ---------- */

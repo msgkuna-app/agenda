@@ -140,6 +140,11 @@ export const MAKS_PANJANG_CUPLIKAN = 90;
 export const JENIS_CATATAN_SINGKAT = "singkat";
 export const JENIS_CATATAN_GDOC = "gdoc";
 
+// Batas panjang isi catatan (v2.14.2). Sama dengan batas aturan Firestore
+// (`strOps(..., 'isi', 100000)`), sehingga teks sepanjang ini tetap tersimpan
+// dan tidak terpotong diam-diam oleh aplikasi.
+export const MAKS_PANJANG_ISI_CATATAN = 100000;
+
 // "Dibatalkan" adalah status akhir pilihan pengguna. Status otomatis tidak
 // pernah mengubahnya (lihat modules/kegiatan/otomatis.js).
 export const DAFTAR_STATUS_KEGIATAN = Object.freeze(["Rencana", "Berjalan", "Selesai", "Dibatalkan"]);
@@ -186,7 +191,7 @@ export const JEDA_AUTO_KUNCI_BRANKAS_MS = 5 * 60 * 1000;
 export const JEDA_KOSONGKAN_PAPAN_KLIP_MS = 30 * 1000;
 
 // Versi cadangan bila sw.js tidak terbaca. WAJIB sama dengan VERSION di sw.js (skrip klasik, tidak bisa mengimpor).
-export const VERSI_CADANGAN_SW = "agenda-arsip-v2.14.1";
+export const VERSI_CADANGAN_SW = "agenda-arsip-v2.14.2";
 
 // Batas paket gratis Firestore (Spark). Nilai teks dipakai pada kartu "Kapasitas Layanan"
 // di Pengaturan; nilai angka dipakai untuk menghitung persentase perkiraan pemakaian lokal.

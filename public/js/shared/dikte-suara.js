@@ -62,9 +62,13 @@ function sisipkanKeTextarea(textarea, teks) {
   const perluSpasiBelakang = sesudah.length > 0 && !/^\s/.test(sesudah);
 
   const baru = `${sebelum}${perluSpasiDepan ? " " : ""}${potongan}${perluSpasiBelakang ? " " : ""}${sesudah}`;
-  textarea.value = baru;
+  // Hormati `maxlength` isian: penyisipan lewat skrip tidak dibatasi peramban,
+  // jadi teks dipotong di sini agar penyimpanan tidak ditolak aturan Firestore.
+  const batas = textarea.maxLength;
+  const nilaiAkhir = batas > 0 && baru.length > batas ? baru.slice(0, batas) : baru;
+  textarea.value = nilaiAkhir;
 
-  const posisi = sebelum.length + (perluSpasiDepan ? 1 : 0) + potongan.length;
+  const posisi = Math.min(sebelum.length + (perluSpasiDepan ? 1 : 0) + potongan.length, nilaiAkhir.length);
   try {
     textarea.setSelectionRange(posisi, posisi);
   } catch (_e) {

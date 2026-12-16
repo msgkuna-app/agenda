@@ -37,11 +37,11 @@ Kebijakan ini diterapkan bersama aturan "versi SW wajib naik" yang sudah berlaku
 ### Kondisi saat ini (hasil audit 2026-11-21)
 ```
 public/
-  index.html            (2.662 baris — semua section+modal dalam satu berkas)
+  index.html            (2.950 baris — semua section+modal dalam satu berkas)
   manifest.webmanifest
   sw.js                 (149 baris)
   css/
-    style.css           (6.028 baris)
+    style.css           (6.636 baris)
   icons/                (7 berkas ikon)
   js/
     main.js             (entry point/orkestrator; Tahap 5: rename dari app.js; dashboard SUDAH dipindah)
@@ -51,7 +51,7 @@ public/
       pengaturan/       (Tahap 3b+3b-2, Tahap 6e: libur.js, cadangan.js, pemeriksa-kesehatan.js (v1.8.79 — pemindaian data + perbaikan aman), state.js — pintu re-export, view.js, controller.js, index.js; jembatan pengaturan.js SUDAH DIHAPUS; v1.8.76: cadangan JSON ke Google Drive — unggah, daftar, pangkas 12 berkas, pulihkan; logika Drive-nya di services/driveService.js, tanpa berkas baru; v2.10.0: kartu "Batas Item Rahasia" — penanda rahasia hanya menyamarkan tampilan, isi tetap polos di Firestore/Drive/cadangan; v2.13.1: dua belas kartu dikelompokkan menjadi empat bagian; v2.13.2: keempat bagian tampil sebagai tab (`.settings-tabs`/`.settings-tablist`/`.settings-tabpanel`) dengan `terapkanTabPengaturan()` di view.js, tab terakhir diingat di localStorage, plus satu baris ringkasan per panel dari `perbaruiRingkasanKelompok()`)
       dokumen/          (Tahap 3d+3d-2, Tahap 6c: inti.js, kueri.js, langganan.js, state.js — pintu re-export, format.js, view.js, controller.js, index.js, kegiatan-view.js — blok dokumen terkait di kartu kegiatan; folder.js — penyiapan folder kategori bersama; unggah-kegiatan.js — unggah dokumen dari form kegiatan; v1.8.77: pratinjau dokumen di dalam aplikasi — modal iframe Drive `/preview` diatur di view.js + controller.js; jembatan dokumen.js SUDAH DIHAPUS)
       kegiatan/         (Tahap 3e+3e-2, Tahap 6a; v1.8.75: inti.js, kueri.js, langganan.js, otomatis.js — status otomatis terhadap jadwal; v1.8.76: muatArsipTahun di kueri.js + lupakanKegiatanTambahan di inti.js untuk Arsip Tahun; state.js — pintu re-export, format.js, view.js, controller.js, index.js; jembatan kegiatan.js SUDAH DIHAPUS; v1.8.78: saran lokasi dari riwayat di form (controller.js, tanpa berkas baru); v2.9.2: combobox lokasi kustom menggantikan `<datalist>`; v2.8.3: kartu.js — satu-satunya perender kartu kegiatan; v2.9.0: preferensi-otomatis.js — sakelar status otomatis per perangkat)
-      catatan/          (Tahap 3+3-2, Tahap 6d: inti.js, mutasi.js, kueri.js, langganan.js, state.js — pintu re-export, format.js, view.js, controller.js, index.js; jembatan catatan.js SUDAH DIHAPUS; v2.14.0: dikte suara pada isian Isi Catatan lewat js/shared/dikte-suara.js; v2.14.1: dikte juga pada isian Isi Catatan Tambahan formulir Google Docs — teks masuk ke templat lewat isiTambahan() dan disimpan pada isi catatan)
+      catatan/          (Tahap 3+3-2, Tahap 6d: inti.js, mutasi.js, kueri.js, langganan.js, state.js — pintu re-export, format.js, view.js, controller.js, index.js; jembatan catatan.js SUDAH DIHAPUS; v2.14.0: dikte suara pada isian Isi Catatan lewat js/shared/dikte-suara.js; v2.14.1: dikte juga pada isian Isi Catatan Tambahan formulir Google Docs — teks masuk ke templat lewat isiTambahan() dan disimpan pada isi catatan; v2.14.2: formulir Catatan Singkat menjadi editor layar penuh — `.modal-dialog-editor` + textarea `catatan-isi-editor` yang tinggi, penghitung karakter `#catatan-singkat-isi-hitung`, dan batas isi 100.000 karakter dari `MAKS_PANJANG_ISI_CATATAN`)
       laporan/          (Tahap 3+3-2, Tahap 6b: inti.js, sumber.js, penyusun.js, penyusun-rekap.js, penyusun-jenis.js, opsi-kategori.js, riwayat.js, state.js — pintu re-export, format.js, view.js, controller.js, index.js; jembatan laporan.js SUDAH DIHAPUS; panggilan Sheets kini di services/sheetsService.js Tahap 2d)
       kategori/         (Tahap 3+3-2, Tahap 6g: inti.js, langganan.js, mutasi.js, state.js — perakit `buatManajerKategori`, format.js, view.js, controller.js, index.js; jembatan kategori.js SUDAH DIHAPUS)
       foto/             (foto kegiatan TERINTEGRASI di kartu Kegiatan: state.js, view.js, controller.js, index.js, v1.8.77: kompresi.js — kompresi kanvas sebelum unggah; koleksi Firestore "foto"; folder Drive "Foto Kegiatan"; halaman Foto tersendiri DIHAPUS; v2.13.0: pratinjau foto dalam aplikasi — modal iframe Drive `/preview` + panah antar-foto, diatur di view.js + controller.js, tanpa berkas baru)
@@ -116,7 +116,7 @@ Baris "DIHAPUS" dipertahankan sebagai jejak lokasi baru. Kolom "Kondisi": S=serv
 | js/pencarian-global.js | ±10 | V | main | v2.8.3: kini pintu re-export saja (dulu 955 baris); isi di `js/pencarian/`; tarik data via `ambilSemuaXSekaliPakai` (OK); v2.9.1: data pencarian penuh kedaluwarsa setelah `WAKTU_KEDALUWARSA_DATA_PENCARIAN_MS` (10 menit) dan dimuat ulang hanya lewat tombol; sekaligus memperbaiki tombol "Cari di semua data" yang sejak dulu tidak pernah memuat karena penanda muat dinyalakan terlalu awal |
 | js/sampah.js | - | DIHAPUS (3-2) | - | isi kini di modules/sampah/; 2 konsumen (app.js, dashboard/controller.js) impor dari modules/sampah/index.js |
 | js/jadwal.js | ±30 | V | main, dashboard, pengaturan | v2.8.3: kini pintu re-export saja (dulu 933 baris); isi di `js/jadwal/` |
-| js/shared/dikte-suara.js | 255 | U | modules/catatan/controller.js | v2.14.0 (baru): pembungkus Web Speech API (id-ID) — buatDikteSuara() menyisipkan hasil dikte ke textarea pada posisi kursor, menyalakan ulang sesi, dan diterjemahkan ke pesan galat Indonesia |
+| js/shared/dikte-suara.js | 259 | U | modules/catatan/controller.js | v2.14.0 (baru): pembungkus Web Speech API (id-ID) — buatDikteSuara() menyisipkan hasil dikte ke textarea pada posisi kursor, menyalakan ulang sesi, dan diterjemahkan ke pesan galat Indonesia; v2.14.2: penyisipan menghormati `maxlength` textarea |
 | js/sidebar.js | 591 | V+U | 10 modul | **[SELESAI Tahap 4b/4c]** `tampilkanToast` → `shared/toast.js`, `escapeHtml` → `util-html.js`; sidebar.js kini hanya fungsi sidebar asli |
 | js/timeline-harian.js | 546 | U+V | app | sudah bersih |
 | js/auth.js | - | DIHAPUS (Tahap 2c) | - | isi kini di services/authService.js (GIS token + Firebase Auth) |

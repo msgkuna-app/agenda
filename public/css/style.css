@@ -3646,6 +3646,42 @@ html[data-drawer="open"] .app-sidebar {
 .modal-dialog-help {
   max-width: 34rem;
 }
+/* Editor catatan layar penuh (v2.14.2): formulir Catatan Singkat memakai hampir
+   seluruh tinggi layar agar isian Isi Catatan lega untuk catatan panjang. */
+.modal-dialog-editor {
+  max-width: 52rem;
+  height: min(95dvh, 60rem);
+  max-height: 95dvh;
+}
+/* Saat isian Isi Catatan disembunyikan (Ubah Info Catatan Google Docs), dialog
+   kembali ke ukuran normal agar tidak menyisakan ruang kosong besar. */
+.modal-dialog-editor.is-tanpa-isi {
+  max-width: 38rem;
+  height: auto;
+  max-height: min(90dvh, 46rem);
+}
+.catatan-isi-field {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.catatan-isi-editor {
+  flex: 1 1 auto;
+  /* Isian isi mengambil sebagian besar tinggi layar (v2.14.2); sisanya dapat
+     digulir bila formulir lebih panjang daripada dialog. */
+  min-height: clamp(18rem, 45dvh, 34rem);
+  font-family: var(--font-sans, inherit);
+  line-height: 1.6;
+  resize: vertical;
+}
+.isi-counter-text {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  text-align: right;
+}
+.isi-counter-text[data-tipe="penuh"] {
+  color: var(--color-danger-text);
+}
 .shortcut-help-list {
   display: flex;
   flex-direction: column;

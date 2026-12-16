@@ -2102,7 +2102,7 @@
       aria-labelledby="catatan-singkat-title"
       hidden
     >
-      <div class="modal-dialog modal-dialog-wide modal-sheet-panel">
+      <div class="modal-dialog modal-dialog-wide modal-dialog-editor modal-sheet-panel">
         <div class="modal-header-row">
           <h2 id="catatan-singkat-title" class="modal-title">
             Tambah Catatan Singkat
@@ -2204,7 +2204,7 @@
             </div>
           </div>
 
-          <div id="catatan-singkat-isi-field" class="form-field">
+          <div id="catatan-singkat-isi-field" class="form-field catatan-isi-field">
             <div class="form-label-row">
               <label for="catatan-singkat-isi" class="form-label"
                 >Isi Catatan <span class="required-mark">*</span></label
@@ -2222,11 +2222,13 @@
             </div>
             <textarea
               id="catatan-singkat-isi"
-              class="form-textarea"
-              rows="5"
-              placeholder="Tulis rincian catatan singkat di sini..."
+              class="form-textarea catatan-isi-editor"
+              rows="12"
+              maxlength="100000"
+              placeholder="Tulis rincian catatan di sini. Ruang ini dapat menampung catatan panjang hingga 100.000 karakter."
             ></textarea>
             <p id="catatan-singkat-dikte-status" class="dikte-status" role="status" aria-live="polite" hidden></p>
+            <p id="catatan-singkat-isi-hitung" class="isi-counter-text" aria-live="off">0 karakter</p>
           </div>
 
           <div class="form-row-2col">
@@ -2468,7 +2470,8 @@
             <textarea
               id="catatan-gdoc-isi"
               class="form-textarea"
-              rows="4"
+              rows="7"
+              maxlength="100000"
               placeholder="Diktekan atau tulis isi catatan; teks ini dimasukkan ke bagian Catatan Tambahan dokumen Google Docs."
             ></textarea>
             <p id="catatan-gdoc-dikte-status" class="dikte-status" role="status" aria-live="polite" hidden></p>

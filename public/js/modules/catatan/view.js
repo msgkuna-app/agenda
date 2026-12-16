@@ -136,7 +136,7 @@ export function pastikanKerangkaHalamanCatatan() {
         <div class="search-field-wrap compact-search-wrap">
           <label for="catatan-search-input" class="sr-only">Cari catatan</label>
           ${svgIkon('<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>', 18, 2, "search-field-icon")}
-          <input type="search" id="catatan-search-input" class="form-input input-with-icon" placeholder="Cari judul, isi catatan singkat, atau tag..." autocomplete="off" />
+          <input type="search" id="catatan-search-input" class="form-input input-with-icon" placeholder="Cari judul, isi catatan, atau tag..." autocomplete="off" />
         </div>
         <button
           type="button"
