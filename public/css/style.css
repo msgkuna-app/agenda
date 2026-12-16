@@ -3660,15 +3660,18 @@ html[data-drawer="open"] .app-sidebar {
   height: auto;
   max-height: min(90dvh, 46rem);
 }
+/* Kelompok isian Isi Catatan pada editor. Tidak memakai flex-grow: kelompok ini
+   adalah anak .form-stack yang dapat digulir, dan memaksa tingginya mengecil
+   membuat textarea setinggi min-height melimpah menimpa isian di bawahnya. */
 .catatan-isi-field {
-  flex: 1 1 auto;
-  min-height: 0;
+  /* Jangan pernah menyusut: tinggi kelompok mengikuti isinya, sehingga textarea
+     setinggi min-height tidak melimpah menimpa isian di bawahnya (v2.14.3). */
+  flex: 0 0 auto;
 }
 .catatan-isi-editor {
-  flex: 1 1 auto;
-  /* Isian isi mengambil sebagian besar tinggi layar (v2.14.2); sisanya dapat
-     digulir bila formulir lebih panjang daripada dialog. */
-  min-height: clamp(18rem, 45dvh, 34rem);
+  /* Isian isi mengambil sebagian besar tinggi layar; formulir tetap digulir
+     bila seluruh isian tidak muat. */
+  min-height: clamp(16rem, 42dvh, 32rem);
   font-family: var(--font-sans, inherit);
   line-height: 1.6;
   resize: vertical;
@@ -3681,6 +3684,14 @@ html[data-drawer="open"] .app-sidebar {
 }
 .isi-counter-text[data-tipe="penuh"] {
   color: var(--color-danger-text);
+}
+/* Layar pendek (mis. ponsel mendatar): isian isi tidak perlu setinggi itu,
+   supaya isian lain di bawahnya tidak terdorong jauh ke luar layar. */
+@media (max-height: 520px) {
+  .catatan-isi-editor {
+    height: 9rem;
+    min-height: 9rem;
+  }
 }
 .shortcut-help-list {
   display: flex;

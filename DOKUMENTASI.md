@@ -4,7 +4,7 @@
 > disimpan, dan bagaimana merawatnya**. Cocok dibaca sebagai pintu masuk sebelum masuk ke
 > dokumen teknis yang lebih rinci.
 >
-> Versi aplikasi: **v2.14.2** · Diperbarui: **2026-12-16** · Alamat: https://msgkuna.web.app
+> Versi aplikasi: **v2.14.3** · Diperbarui: **2026-12-16** · Alamat: https://msgkuna.web.app
 >
 > Dokumen lain:
 > - `PANDUAN-PEMILIK.md` — struktur berkas, database, Firebase, Google Cloud, serah terima
@@ -443,6 +443,7 @@ pembuatan indeks.
 
 | Versi | Pokok perubahan |
 |---|---|
+| v2.14.3 | Catatan: perbaikan isian isi yang bertumpuk dengan isian di bawahnya pada editor |
 | v2.14.2 | Catatan: formulir Catatan Singkat jadi editor layar penuh, isi hingga 100.000 karakter + penghitung |
 | v2.14.1 | Catatan Google Docs: isian Isi Catatan Tambahan + Dikte, masuk ke templat dokumen |
 | v2.14.0 | Catatan: dikte suara ke isian Isi Catatan (Web Speech API, id-ID) |
