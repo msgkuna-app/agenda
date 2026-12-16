@@ -175,8 +175,38 @@ export function bukaModalCatatanSingkat(catatanEdit = null, opsiAwal = {}) {
 
   singkatModalTerbuka = true;
   perbaruiHitunganIsiSingkat();
+  // Mode Ubah Info Google Docs tidak punya isian isi, jadi tab Isi Catatan
+  // disembunyikan dan formulir selalu dibuka pada tab Detail (v2.14.4).
+  const tabIsiBtn = document.getElementById("catatan-singkat-tab-isi");
+  if (tabIsiBtn) tabIsiBtn.hidden = jenisInput?.value === JENIS_CATATAN_GDOC;
+  terapkanTabCatatanSingkat("detail");
   modal.hidden = false;
   requestAnimationFrame(() => { if (judulInput instanceof HTMLElement) judulInput.focus(); });
+}
+
+/* ---------- Tab formulir Catatan Singkat (v2.14.4) ---------- */
+
+const DAFTAR_TAB_CATATAN = ["detail", "isi"];
+
+/**
+ * Memilih tab formulir Catatan Singkat. Panel yang tidak aktif disembunyikan
+ * dengan atribut `hidden`, sehingga formulir tidak lagi terlalu panjang ke bawah.
+ */
+function terapkanTabCatatanSingkat(nama) {
+  const tabIsiTersedia = !document.getElementById("catatan-singkat-tab-isi")?.hidden;
+  let aktif = DAFTAR_TAB_CATATAN.includes(nama) ? nama : "detail";
+  if (aktif === "isi" && !tabIsiTersedia) aktif = "detail";
+
+  document.querySelectorAll("[data-catatan-tab]").forEach((tombol) => {
+    const dipilih = tombol.getAttribute("data-catatan-tab") === aktif;
+    tombol.classList.toggle("is-active", dipilih);
+    tombol.setAttribute("aria-selected", dipilih ? "true" : "false");
+    tombol.tabIndex = dipilih ? 0 : -1;
+  });
+  document.querySelectorAll("[data-catatan-panel]").forEach((panel) => {
+    panel.hidden = panel.getAttribute("data-catatan-panel") !== aktif;
+  });
+  return aktif;
 }
 
 function tutupModalCatatanSingkat(kembalikanFokus = true) {
@@ -209,9 +239,15 @@ async function simpanFormCatatanSingkat(e) {
   const disematkan = Boolean(document.getElementById("catatan-singkat-pin")?.checked);
   const rahasia = Boolean(document.getElementById("catatan-singkat-rahasia")?.checked);
 
-  if (!judul) { setGalatModalSingkat("Judul catatan wajib diisi."); return; }
-  if (!tanggal || !parseTanggal(tanggal)) { setGalatModalSingkat("Tanggal wajib diisi dengan benar."); return; }
-  if (jenisEdit === JENIS_CATATAN_SINGKAT && !isi) { setGalatModalSingkat("Isi catatan singkat wajib diisi."); return; }
+  if (!judul) { setGalatModalSingkat("Judul catatan wajib diisi."); terapkanTabCatatanSingkat("detail"); return; }
+  if (!tanggal || !parseTanggal(tanggal)) { setGalatModalSingkat("Tanggal wajib diisi dengan benar."); terapkanTabCatatanSingkat("detail"); return; }
+  if (jenisEdit === JENIS_CATATAN_SINGKAT && !isi) {
+    // Galat isi harus terlihat: pindahkan pengguna ke tab Isi Catatan (v2.14.4).
+    setGalatModalSingkat("Isi catatan singkat wajib diisi.");
+    terapkanTabCatatanSingkat("isi");
+    document.getElementById("catatan-singkat-isi")?.focus();
+    return;
+  }
 
   const submitBtn = document.getElementById("catatan-singkat-submit-btn");
   const sekarang = new Date().toISOString();
@@ -699,6 +735,25 @@ function ikatModalSingkat() {
   singkatModal?.addEventListener("click", (e) => { if (e.target === singkatModal) tutupModalCatatanSingkat(true); });
   document.getElementById("catatan-singkat-form")?.addEventListener("submit", simpanFormCatatanSingkat);
   document.getElementById("catatan-singkat-isi")?.addEventListener("input", perbaruiHitunganIsiSingkat);
+  document.querySelector(".catatan-tablist")?.addEventListener("click", (e) => {
+    const btn = e.target instanceof Element ? e.target.closest("[data-catatan-tab]") : null;
+    if (!btn || btn.hidden) return;
+    const tab = terapkanTabCatatanSingkat(btn.getAttribute("data-catatan-tab") || "");
+    if (tab === "isi") document.getElementById("catatan-singkat-isi")?.focus();
+  });
+  // Navigasi panah kiri/kanan antar tab formulir, mengikuti pola WAI-ARIA.
+  document.querySelector(".catatan-tablist")?.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    const tombol = [...document.querySelectorAll("[data-catatan-tab]")].filter((b) => !b.hidden);
+    if (tombol.length < 2) return;
+    const sekarang = tombol.findIndex((b) => b.getAttribute("aria-selected") === "true");
+    const berikut = e.key === "ArrowRight"
+      ? (sekarang + 1) % tombol.length
+      : (sekarang - 1 + tombol.length) % tombol.length;
+    e.preventDefault();
+    const tab = terapkanTabCatatanSingkat(tombol[berikut].getAttribute("data-catatan-tab") || "");
+    document.getElementById(`catatan-singkat-tab-${tab}`)?.focus();
+  });
   ikatDikteCatatanSingkat();
 }
 

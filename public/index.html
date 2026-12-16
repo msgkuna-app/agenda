@@ -2162,6 +2162,39 @@
             <span id="catatan-singkat-alert-text"></span>
           </div>
 
+          <div class="catatan-tablist" role="tablist" aria-label="Bagian formulir catatan">
+            <button
+              type="button"
+              id="catatan-singkat-tab-detail"
+              class="catatan-tab is-active"
+              role="tab"
+              aria-selected="true"
+              aria-controls="catatan-singkat-panel-detail"
+              data-catatan-tab="detail"
+            >
+              Detail Catatan
+            </button>
+            <button
+              type="button"
+              id="catatan-singkat-tab-isi"
+              class="catatan-tab"
+              role="tab"
+              aria-selected="false"
+              aria-controls="catatan-singkat-panel-isi"
+              data-catatan-tab="isi"
+              tabindex="-1"
+            >
+              Isi Catatan <span class="required-mark">*</span>
+            </button>
+          </div>
+
+          <div
+            id="catatan-singkat-panel-detail"
+            class="catatan-tabpanel"
+            role="tabpanel"
+            aria-labelledby="catatan-singkat-tab-detail"
+            data-catatan-panel="detail"
+          >
           <div class="form-field">
             <label for="catatan-singkat-judul" class="form-label"
               >Judul Catatan <span class="required-mark">*</span></label
@@ -2204,33 +2237,6 @@
             </div>
           </div>
 
-          <div id="catatan-singkat-isi-field" class="form-field catatan-isi-field">
-            <div class="form-label-row">
-              <label for="catatan-singkat-isi" class="form-label"
-                >Isi Catatan <span class="required-mark">*</span></label
-              >
-              <button
-                type="button"
-                id="catatan-singkat-dikte-btn"
-                class="btn-dikte"
-                aria-pressed="false"
-                title="Isi isian dengan bicara"
-              >
-                <span class="btn-dikte-ikon" aria-hidden="true">🎤</span>
-                <span class="btn-dikte-label">Dikte</span>
-              </button>
-            </div>
-            <textarea
-              id="catatan-singkat-isi"
-              class="form-textarea catatan-isi-editor"
-              rows="12"
-              maxlength="100000"
-              placeholder="Tulis rincian catatan di sini. Ruang ini dapat menampung catatan panjang hingga 100.000 karakter."
-            ></textarea>
-            <p id="catatan-singkat-dikte-status" class="dikte-status" role="status" aria-live="polite" hidden></p>
-            <p id="catatan-singkat-isi-hitung" class="isi-counter-text" aria-live="off">0 karakter</p>
-          </div>
-
           <div class="form-row-2col">
             <div class="form-field">
               <label for="catatan-singkat-kegiatan" class="form-label"
@@ -2264,6 +2270,43 @@
             <input type="checkbox" id="catatan-singkat-rahasia" />
             <span>Tandai sebagai item rahasia (butuh sandi rahasia untuk dibuka)</span>
           </label>
+          </div>
+
+          <div
+            id="catatan-singkat-panel-isi"
+            class="catatan-tabpanel"
+            role="tabpanel"
+            aria-labelledby="catatan-singkat-tab-isi"
+            data-catatan-panel="isi"
+            hidden
+          >
+          <div id="catatan-singkat-isi-field" class="form-field catatan-isi-field">
+            <div class="form-label-row">
+              <label for="catatan-singkat-isi" class="form-label"
+                >Isi Catatan <span class="required-mark">*</span></label
+              >
+              <button
+                type="button"
+                id="catatan-singkat-dikte-btn"
+                class="btn-dikte"
+                aria-pressed="false"
+                title="Isi isian dengan bicara"
+              >
+                <span class="btn-dikte-ikon" aria-hidden="true">🎤</span>
+                <span class="btn-dikte-label">Dikte</span>
+              </button>
+            </div>
+            <textarea
+              id="catatan-singkat-isi"
+              class="form-textarea catatan-isi-editor"
+              rows="12"
+              maxlength="100000"
+              placeholder="Tulis rincian catatan di sini. Ruang ini dapat menampung catatan panjang hingga 100.000 karakter."
+            ></textarea>
+            <p id="catatan-singkat-dikte-status" class="dikte-status" role="status" aria-live="polite" hidden></p>
+            <p id="catatan-singkat-isi-hitung" class="isi-counter-text" aria-live="off">0 karakter</p>
+          </div>
+          </div>
 
           <div class="modal-actions modal-actions-sticky">
             <button

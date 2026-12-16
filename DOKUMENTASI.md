@@ -4,7 +4,7 @@
 > disimpan, dan bagaimana merawatnya**. Cocok dibaca sebagai pintu masuk sebelum masuk ke
 > dokumen teknis yang lebih rinci.
 >
-> Versi aplikasi: **v2.14.3** · Diperbarui: **2026-12-16** · Alamat: https://msgkuna.web.app
+> Versi aplikasi: **v2.14.4** · Diperbarui: **2026-12-16** · Alamat: https://msgkuna.web.app
 >
 > Dokumen lain:
 > - `PANDUAN-PEMILIK.md` — struktur berkas, database, Firebase, Google Cloud, serah terima
@@ -115,6 +115,12 @@ Pada formulir **Buat Catatan Google Docs** (v2.14.1) tersedia isian **Isi Catata
 yang juga dapat didikte. Teksnya disalin ke templat dokumen — bagian *Catatan Tambahan*
 (Notulensi), *Ringkasan* (Catatan Harian), atau badan dokumen (Catatan Kosong) — dan ikut
 disimpan pada catatan sehingga dapat dicari.
+
+**Tab formulir (v2.14.4):** formulir Catatan Singkat dibagi menjadi dua tab — **Detail Catatan**
+dan **Isi Catatan** — sehingga formulir tidak memanjang ke bawah. Isian isi (beserta tombol Dikte
+dan penghitung karakter) berada di tab kedua; bila disimpan tanpa isi, formulir otomatis berpindah
+ke tab itu. Hasil dikte dirapikan menjadi beberapa baris: kalimat dipisah per tanda baca dan
+kalimat yang sangat panjang dipecah pada kata sambung, sehingga hasil rekaman mudah dibaca.
 
 **Ruang menulis (v2.14.2):** formulir Catatan Singkat kini tampil sebagai **editor layar penuh**
 — dialog lebih lebar dan tinggi, dengan isian *Isi Catatan* mengambil sebagian besar tinggi layar.
@@ -443,6 +449,7 @@ pembuatan indeks.
 
 | Versi | Pokok perubahan |
 |---|---|
+| v2.14.4 | Catatan: formulir bertab (Detail/Isi) + hasil dikte dirapikan per kalimat dan baris |
 | v2.14.3 | Catatan: perbaikan isian isi yang bertumpuk dengan isian di bawahnya pada editor |
 | v2.14.2 | Catatan: formulir Catatan Singkat jadi editor layar penuh, isi hingga 100.000 karakter + penghitung |
 | v2.14.1 | Catatan Google Docs: isian Isi Catatan Tambahan + Dikte, masuk ke templat dokumen |

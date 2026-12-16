@@ -45,30 +45,137 @@ function pesanGalatDikte(kode) {
   }
 }
 
+/** Panjang baris maksimum (karakter) sebelum kalimat panjang dipecah. */
+const MAKS_KARAKTER_PER_BARIS = 90;
+
+/** Baris terakhir yang lebih pendek dari ini digabung ke baris sebelumnya. */
+const MIN_KARAKTER_BARIS_AKHIR = 30;
+
+/** Kata sambung yang layak menjadi awal baris baru pada kalimat panjang. */
+const KATA_SAMBUNG_PEMISAH = [
+  "kemudian", "selanjutnya", "berikutnya", "lalu", "sedangkan", "sementara itu",
+  "tetapi", "namun", "karena", "sebab", "sehingga", "setelah", "sesudah",
+  "sebelum", "sambil", "agar", "supaya", "jadi", "oleh karena itu"
+];
+
+/** Kata penghubung yang tidak boleh mengakhiri baris (dipindah ke baris berikutnya). */
+const KATA_PENGHUBUNG_AKHIR = ["dan", "serta", "atau", "yang", "untuk", "dengan", "pada", "dari", "di", "ke"];
+
+function kapitalHurufPertama(teks) {
+  return teks ? teks.charAt(0).toUpperCase() + teks.slice(1) : teks;
+}
+
 /**
- * Menyisipkan teks pada posisi kursor di dalam `<textarea>`, dengan spasi pemisah
- * bila karakter sebelumnya bukan spasi/awal baris. Fokus dan kursor dikembalikan
- * ke ujung teks yang baru disisipkan.
+ * Memecah satu kalimat yang terlalu panjang menjadi beberapa baris pada kata
+ * sambung, supaya hasil dikte tidak tampil sebagai satu baris menjemukan.
+ * Tanda baca asli dipertahankan; kata sambung memulai baris berikutnya sehingga
+ * hubungan antarbagian tetap terbaca.
+ */
+function pecahKalimatPanjang(kalimat) {
+  if (kalimat.length <= MAKS_KARAKTER_PER_BARIS) return [kalimat];
+
+  const baris = [];
+  let bagian = kalimat.split(" ");
+
+  const panjangKata = (daftar) => daftar.join(" ").length;
+
+  while (panjangKata(bagian) > MAKS_KARAKTER_PER_BARIS && bagian.length > 1) {
+    // Titik potong awal: kata sebanyak mungkin yang masih muat dalam satu baris.
+    let potongDi = 1;
+    let panjang = bagian[0].length;
+    while (potongDi < bagian.length && panjang + 1 + bagian[potongDi].length <= MAKS_KARAKTER_PER_BARIS) {
+      panjang += 1 + bagian[potongDi].length;
+      potongDi += 1;
+    }
+    // Bila dekat titik potong ada kata sambung, potong tepat di depannya agar
+    // baris berikutnya dimulai dengan kata sambung yang jelas hubungannya.
+    for (let i = Math.max(1, Math.floor(potongDi * 0.6)); i < potongDi; i += 1) {
+      if (KATA_SAMBUNG_PEMISAH.includes(bagian[i].toLowerCase())) {
+        potongDi = i;
+        break;
+      }
+    }
+    // Kata sambung/penghubung di ujung potongan dipindah ke awal baris berikutnya
+    // agar tidak ada baris yang berakhir dengan "dan" / "lalu" tanpa lanjutan.
+    while (
+      potongDi > 1 &&
+      (KATA_SAMBUNG_PEMISAH.includes(bagian[potongDi - 1].toLowerCase()) ||
+        KATA_PENGHUBUNG_AKHIR.includes(bagian[potongDi - 1].toLowerCase()))
+    ) {
+      potongDi -= 1;
+    }
+    baris.push(bagian.slice(0, potongDi).join(" ").replace(/[,;:]$/, ""));
+    bagian = bagian.slice(potongDi);
+  }
+  if (bagian.length) baris.push(bagian.join(" "));
+  // Baris terakhir yang terlalu pendek (mis. satu kata) digabung kembali ke baris
+  // sebelumnya agar tidak ada potongan menggantung.
+  if (baris.length > 1 && baris[baris.length - 1].length < MIN_KARAKTER_BARIS_AKHIR) {
+    const ekor = baris.pop();
+    baris[baris.length - 1] = `${baris[baris.length - 1]} ${ekor}`;
+  }
+  return baris;
+}
+
+/**
+ * Merapikan hasil dikte agar mudah dibaca: kalimat dipisah per tanda baca, dan
+ * kalimat yang sangat panjang dipecah menjadi beberapa baris pada kata sambung.
+ *
+ * @param {string} teks - hasil akhir (final) dari Web Speech API.
+ * @returns {string[]} baris-baris siap disisipkan.
+ */
+function rapikanHasilDikte(teks) {
+  const bersih = String(teks || "").replace(/\s+/g, " ").trim();
+  if (!bersih) return [];
+
+  // Pisahkan kalimat berdasarkan tanda baca yang sudah diucapkan peramban.
+  const kalimat = [];
+  let sisa = bersih;
+  while (sisa) {
+    const cocok = sisa.match(/^([\s\S]*?[.!?])(\s+|$)/);
+    if (!cocok) {
+      kalimat.push(sisa.trim());
+      break;
+    }
+    kalimat.push(cocok[1].trim());
+    sisa = sisa.slice(cocok[0].length);
+  }
+
+  const baris = [];
+  for (const k of kalimat.filter(Boolean)) {
+    const utuh = /[.!?]$/.test(k) ? k : `${k}.`;
+    for (const b of pecahKalimatPanjang(utuh)) baris.push(kapitalHurufPertama(b.trim()));
+  }
+  return baris;
+}
+
+/**
+ * Menyisipkan hasil dikte pada posisi kursor dalam `<textarea>`. Tiap potongan
+ * ditempatkan pada baris sendiri (dengan pemisah baris baru) sehingga catatan
+ * panjang hasil dikte tetap enak dibaca. Fokus dan kursor dikembalikan ke ujung
+ * teks yang baru disisipkan.
  */
 function sisipkanKeTextarea(textarea, teks) {
-  const potongan = String(teks || "").replace(/\s+/g, " ").trim();
-  if (!potongan) return;
+  const baris = rapikanHasilDikte(teks);
+  if (!baris.length) return;
+  const potongan = baris.join("\n");
 
   const awal = typeof textarea.selectionStart === "number" ? textarea.selectionStart : textarea.value.length;
   const akhir = typeof textarea.selectionEnd === "number" ? textarea.selectionEnd : textarea.value.length;
   const sebelum = textarea.value.slice(0, awal);
   const sesudah = textarea.value.slice(akhir);
-  const perluSpasiDepan = sebelum.length > 0 && !/\s$/.test(sebelum);
-  const perluSpasiBelakang = sesudah.length > 0 && !/^\s/.test(sesudah);
+  const perluBarisBaru = sebelum.length > 0 && !/\n$/.test(sebelum);
+  const perluSpasiBelakang = sesudah.length > 0 && !/^[\n\s]/.test(sesudah);
+  const awalan = perluBarisBaru ? "\n" : "";
 
-  const baru = `${sebelum}${perluSpasiDepan ? " " : ""}${potongan}${perluSpasiBelakang ? " " : ""}${sesudah}`;
+  const baru = `${sebelum}${awalan}${potongan}${perluSpasiBelakang ? " " : ""}${sesudah}`;
   // Hormati `maxlength` isian: penyisipan lewat skrip tidak dibatasi peramban,
   // jadi teks dipotong di sini agar penyimpanan tidak ditolak aturan Firestore.
   const batas = textarea.maxLength;
   const nilaiAkhir = batas > 0 && baru.length > batas ? baru.slice(0, batas) : baru;
   textarea.value = nilaiAkhir;
 
-  const posisi = Math.min(sebelum.length + (perluSpasiDepan ? 1 : 0) + potongan.length, nilaiAkhir.length);
+  const posisi = Math.min(sebelum.length + awalan.length + potongan.length, nilaiAkhir.length);
   try {
     textarea.setSelectionRange(posisi, posisi);
   } catch (_e) {
