@@ -191,7 +191,7 @@ export const JEDA_AUTO_KUNCI_BRANKAS_MS = 5 * 60 * 1000;
 export const JEDA_KOSONGKAN_PAPAN_KLIP_MS = 30 * 1000;
 
 // Versi cadangan bila sw.js tidak terbaca. WAJIB sama dengan VERSION di sw.js (skrip klasik, tidak bisa mengimpor).
-export const VERSI_CADANGAN_SW = "agenda-arsip-v2.14.4";
+export const VERSI_CADANGAN_SW = "agenda-arsip-v2.14.5";
 
 // Batas paket gratis Firestore (Spark). Nilai teks dipakai pada kartu "Kapasitas Layanan"
 // di Pengaturan; nilai angka dipakai untuk menghitung persentase perkiraan pemakaian lokal.

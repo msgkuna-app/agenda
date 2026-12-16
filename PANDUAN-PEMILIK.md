@@ -4,7 +4,7 @@
 > Firestore / Google Cloud Console, serta langkah-langkah bila kepemilikan aplikasi
 > dialihkan ke pemilik (akun Google) lain.
 >
-> Diperbarui: 2026-12-16 — versi aplikasi **v2.14.4** (formulir Catatan Singkat memakai editor layar penuh dan
+> Diperbarui: 2026-12-16 — versi aplikasi **v2.14.5** (formulir Catatan Singkat memakai editor layar penuh dan
 > isi catatan boleh sampai **100.000 karakter**; sebelumnya dikte suara pada isian catatan singkat **dan** isian Isi
 > Catatan Tambahan untuk pembuatan catatan Google Docs; sebelumnya halaman Pengaturan memakai empat tab dengan baris ringkasan; sebelumnya pratinjau foto di dalam aplikasi lewat
 > modal iframe Drive dengan panah antar-foto; Brankas: penguncian otomatis, cadangan terenkripsi,

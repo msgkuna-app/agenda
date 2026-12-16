@@ -3646,18 +3646,19 @@ html[data-drawer="open"] .app-sidebar {
 .modal-dialog-help {
   max-width: 34rem;
 }
-/* Editor catatan layar penuh (v2.14.2): formulir Catatan Singkat memakai hampir
-   seluruh tinggi layar agar isian Isi Catatan lega untuk catatan panjang. */
+/* Editor catatan (v2.14.2): formulir Catatan Singkat memakai ruang lega untuk
+   isian Isi Catatan. Tinggi dialog mengikuti isi tab yang sedang dibuka
+   (`height: auto`) dengan batas 95% tinggi layar, supaya tab Detail yang
+   pendek tidak menyisakan ruang kosong lebar di bawah formulir (v2.14.5). */
 .modal-dialog-editor {
   max-width: 52rem;
-  height: min(95dvh, 60rem);
-  max-height: 95dvh;
+  height: auto;
+  max-height: min(95dvh, 60rem);
 }
 /* Saat isian Isi Catatan disembunyikan (Ubah Info Catatan Google Docs), dialog
    kembali ke ukuran normal agar tidak menyisakan ruang kosong besar. */
 .modal-dialog-editor.is-tanpa-isi {
   max-width: 38rem;
-  height: auto;
   max-height: min(90dvh, 46rem);
 }
 /* Kelompok isian Isi Catatan pada editor. Tidak memakai flex-grow: kelompok ini
