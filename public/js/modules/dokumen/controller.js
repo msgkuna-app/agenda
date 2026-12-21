@@ -607,7 +607,7 @@ function bukaDialogHapusDokumen(item) {
 
   const label = item.namaTampilan || item.namaFile || "dokumen ini";
   if (desc) {
-    desc.textContent = `"${label}" (${formatUkuranBerkas(item.ukuran)}) akan dipindahkan ke Tempat Sampah. Berkas aslinya tetap tersimpan di Google Drive, dan Anda dapat memulihkannya dalam 30 hari.`;
+    desc.textContent = `"${label}" (${formatUkuranBerkas(item.ukuran)}) akan dipindahkan ke Sampah. Berkas aslinya tetap tersimpan di Google Drive, dan Anda dapat memulihkannya dalam 30 hari.`;
   }
 
   hapusModalTerbuka = true;
@@ -1446,13 +1446,13 @@ function pasangEventModalHapus() {
       // dipindahkan ke Sampah Drive saat dokumen dihapus permanen dari Tempat Sampah.
       await hapusLunakDokumen(target.id);
       tutupDialogHapusDokumen(false);
-      tampilkanToast("Dokumen dipindahkan ke Tempat Sampah.", "success");
+      tampilkanToast("Dokumen dipindahkan ke Sampah.", "success");
     } catch (err) {
       setPesanGalatModalHapus(formatPesanGalatFirestore(err));
     } finally {
       if (deleteConfirmBtn instanceof HTMLButtonElement) {
         deleteConfirmBtn.disabled = false;
-        deleteConfirmBtn.textContent = "Pindahkan ke Tempat Sampah";
+        deleteConfirmBtn.textContent = "Pindahkan ke Sampah";
       }
     }
   });

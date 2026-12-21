@@ -182,7 +182,7 @@ export function buatMutasiKategori(inti) {
 
     if (jumlahServer > 0) {
       const galatDipakai = new Error(
-        `Kategori ini masih dipakai ${jumlahServer} ${inti.labelItemPemakai} (termasuk yang ada di Tempat Sampah) dan tidak bisa dihapus.`
+        `Kategori ini masih dipakai ${jumlahServer} ${inti.labelItemPemakai} (termasuk yang ada di Sampah) dan tidak bisa dihapus.`
       );
       galatDipakai.jumlahPemakai = jumlahServer;
       throw galatDipakai;

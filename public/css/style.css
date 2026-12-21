@@ -564,9 +564,14 @@ html[data-drawer="open"] .app-sidebar {
   min-width: 0;
   padding-left: var(--space-1);
 }
+/* Tanda merek sekaligus tombol ciutkan bilah sisi (v2.15.2). Sejak tombol
+   panah "<" dihapus, ikon aplikasi inilah satu-satunya kendali ciut/perluas
+   pada layar >= 600 px; di layar HP ikon ini murni logo (diatur di sidebar.js:
+   tidak difokuskan dan diabaikan pembaca layar karena drawer tidak diciutkan). */
 .sidebar-brand-mark {
   width: 2.25rem;
   height: 2.25rem;
+  padding: 0;
   border-radius: var(--radius-md);
   background: var(--color-accent);
   color: var(--color-text-on-accent);
@@ -574,6 +579,20 @@ html[data-drawer="open"] .app-sidebar {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+.sidebar-brand-mark:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+/* Di bawah 600 px bilah sisi berupa drawer yang tidak dapat diciutkan, jadi ikon
+   merek kembali menjadi logo biasa (status tombolnya diatur sidebar.js). */
+@media (max-width: 599.98px) {
+  .sidebar-brand-mark {
+    cursor: default;
+  }
+  .sidebar-brand-mark:hover:not(:disabled) {
+    background: var(--color-accent);
+  }
 }
 .sidebar-brand-text {
   display: flex;
@@ -630,9 +649,6 @@ html[data-drawer="open"] .app-sidebar {
   background: var(--color-bg-surface);
 }
 
-.sidebar-collapse-btn {
-  display: none;
-}
 .sidebar-mobile-close-btn {
   display: inline-flex;
 }
@@ -4243,9 +4259,6 @@ html[data-kosmos="aktif"][data-theme="dark"] .latar-kosmis {
   .sidebar-backdrop {
     display: none !important;
   }
-  .sidebar-collapse-btn {
-    display: inline-flex;
-  }
   .app-sidebar {
     position: relative;
     inset: auto;
@@ -4307,9 +4320,6 @@ html[data-kosmos="aktif"][data-theme="dark"] .latar-kosmis {
   html[data-sidebar="collapsed"] .account-profile {
     flex: 0 0 auto;
     justify-content: center;
-  }
-  html[data-sidebar="collapsed"] .sidebar-collapse-btn svg {
-    transform: rotate(180deg);
   }
 }
 
@@ -5651,7 +5661,7 @@ html[data-drawer="open"] .sw-update-banner {
 }
 
 /* ==========================================================================
-   Gaya Halaman Tempat Sampah & Tombol Aksi Toast (Fase 7)
+   Gaya Halaman Sampah & Tombol Aksi Toast (Fase 7)
    ========================================================================== */
 
 .toast-action-btn {

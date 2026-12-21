@@ -422,10 +422,10 @@ export function bukaDialogHapusKegiatan(item) {
   fokusSebelumModalKegiatan = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   idKegiatanAkanDihapus = item.id;
   if (title) {
-    title.textContent = "Pindahkan ke Tempat Sampah?";
+    title.textContent = "Pindahkan ke Sampah?";
   }
   if (desc) {
-    desc.textContent = `Kegiatan "${item.judul}" pada ${formatTanggalTampilan(item.tanggal)} akan dipindahkan ke Tempat Sampah. Dapat dipulihkan selama 30 hari.`;
+    desc.textContent = `Kegiatan "${item.judul}" pada ${formatTanggalTampilan(item.tanggal)} akan dipindahkan ke Sampah. Dapat dipulihkan selama 30 hari.`;
   }
 
   hapusModalTerbuka = true;
@@ -1135,7 +1135,7 @@ export function initHalamanKegiatan() {
         if (detailModal && !detailModal.hidden) {
           detailModal.hidden = true;
         }
-        tampilkanToast("Kegiatan dipindahkan ke Tempat Sampah", "info", {
+        tampilkanToast("Kegiatan dipindahkan ke Sampah", "info", {
           aksiLabel: "Urungkan",
           aksiOnClick: async () => {
             try {

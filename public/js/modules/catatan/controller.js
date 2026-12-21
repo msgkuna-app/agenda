@@ -604,8 +604,8 @@ function bukaDialogHapusSingkat(item) {
   if (!modal || !item) return;
   fokusSebelumModalCatatan = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   idCatatanSingkatHapus = item.id;
-  if (title) title.textContent = "Pindahkan ke Tempat Sampah?";
-  if (desc) desc.textContent = `Catatan singkat "${item.judul}" pada ${formatTanggalCatatan(item.tanggal)} akan dipindahkan ke Tempat Sampah. Dapat dipulihkan selama 30 hari.`;
+  if (title) title.textContent = "Pindahkan ke Sampah?";
+  if (desc) desc.textContent = `Catatan singkat "${item.judul}" pada ${formatTanggalCatatan(item.tanggal)} akan dipindahkan ke Sampah. Dapat dipulihkan selama 30 hari.`;
   hapusSingkatModalTerbuka = true;
   modal.hidden = false;
   requestAnimationFrame(() => { if (cancelBtn instanceof HTMLElement) cancelBtn.focus(); });
@@ -662,7 +662,7 @@ async function konfirmasiHapusSingkat(e) {
   try {
     await hapusLunakCatatan(targetId, false);
     tutupDialogHapusSingkat(false);
-    tampilkanToast("Catatan dipindahkan ke Tempat Sampah", "info", {
+    tampilkanToast("Catatan dipindahkan ke Sampah", "info", {
       aksiLabel: "Urungkan",
       aksiOnClick: async () => {
         try {
@@ -702,7 +702,7 @@ async function konfirmasiHapusGdoc(e) {
     }
     await hapusLunakCatatan(target.id, hapusDiDrive);
     tutupDialogHapusGdoc(false);
-    tampilkanToast("Catatan Google Docs dipindahkan ke Tempat Sampah", "info", {
+    tampilkanToast("Catatan Google Docs dipindahkan ke Sampah", "info", {
       aksiLabel: "Urungkan",
       aksiOnClick: async () => {
         try {

@@ -1,6 +1,6 @@
 /**
  * View Modul Sampah (Tahap 3: dipisah dari sampah.js; Tahap B: berbasis tabel jenis)
- * Membangun kerangka halaman Tempat Sampah (termasuk dua modal), banner galat,
+ * Membangun kerangka halaman Sampah (termasuk dua modal), banner galat,
  * dan merender daftar item. Semua penulisan DOM modul ini ada di sini.
  *
  * Opsi filter dan kartu item dibangun dari tabel tampilan TAMPILAN_JENIS yang
@@ -80,13 +80,13 @@ export function pastikanKerangkaHalamanSampah() {
     <div class="page-stack">
       <div class="section-header-bar">
         <div class="section-heading-group">
-          <h2 class="section-heading-title">Tempat Sampah</h2>
+          <h2 class="section-heading-title">Sampah</h2>
           <p class="section-heading-subtitle">Item dihapus permanen setelah 30 hari.</p>
         </div>
         <div class="section-header-actions">
           <button type="button" id="sampah-btn-kosongkan" class="btn-danger">
             ${IKON_SAMPAH}
-            <span>Kosongkan Tempat Sampah</span>
+            <span>Kosongkan Sampah</span>
           </button>
         </div>
       </div>
@@ -99,7 +99,7 @@ export function pastikanKerangkaHalamanSampah() {
       <div id="sampah-toolbar" class="filter-card filter-toolbar-shell">
         <div class="compact-toolbar-row">
           <div class="search-field-wrap compact-search-wrap">
-            <label for="sampah-search-input" class="sr-only">Cari item tempat sampah</label>
+            <label for="sampah-search-input" class="sr-only">Cari item sampah</label>
             ${svgIkon('<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>', 18, 2, "search-field-icon")}
             <input type="search" id="sampah-search-input" class="form-input input-with-icon" placeholder="Cari judul atau isi item..." autocomplete="off" />
           </div>
@@ -117,7 +117,7 @@ export function pastikanKerangkaHalamanSampah() {
           </button>
         </div>
 
-        <div id="sampah-filter-panel" class="filter-collapsible" data-filter-panel role="region" aria-label="Filter tempat sampah" aria-hidden="true" inert>
+        <div id="sampah-filter-panel" class="filter-collapsible" data-filter-panel role="region" aria-label="Filter sampah" aria-hidden="true" inert>
           <div class="filter-collapsible-inner">
             <div class="filter-panel-content">
               <div class="filter-controls-grid">
@@ -164,7 +164,7 @@ export function pastikanKerangkaHalamanSampah() {
       </div>
     </div>
 
-    <!-- Modal Konfirmasi Kosongkan Tempat Sampah -->
+    <!-- Modal Konfirmasi Kosongkan Sampah -->
     <div
       id="sampah-kosongkan-modal"
       class="modal-overlay"
@@ -175,7 +175,7 @@ export function pastikanKerangkaHalamanSampah() {
       hidden
     >
       <div class="modal-dialog">
-        <h2 id="sampah-kosongkan-title" class="modal-title">Kosongkan Tempat Sampah?</h2>
+        <h2 id="sampah-kosongkan-title" class="modal-title">Kosongkan Sampah?</h2>
         <p id="sampah-kosongkan-desc" class="modal-desc"></p>
         <div class="modal-actions">
           <button type="button" id="sampah-kosongkan-cancel-btn" class="btn-secondary">Batal</button>
@@ -295,8 +295,8 @@ export function renderHalamanSampah() {
     if (totalSemua > 0) {
       barSummary.hidden = false;
       txtSummary.textContent = adaFilter
-        ? `Menampilkan ${daftarTampil.length} dari ${totalSemua} item di Tempat Sampah`
-        : `Menampilkan total ${totalSemua} item di Tempat Sampah`;
+        ? `Menampilkan ${daftarTampil.length} dari ${totalSemua} item di Sampah`
+        : `Menampilkan total ${totalSemua} item di Sampah`;
     } else {
       barSummary.hidden = true;
     }
@@ -306,7 +306,7 @@ export function renderHalamanSampah() {
     region.innerHTML = `
       <div class="empty-stage-card">
         <div class="empty-stage-icon" aria-hidden="true">${IKON_SAMPAH}</div>
-        <h3 class="empty-stage-title">Tempat Sampah Kosong</h3>
+        <h3 class="empty-stage-title">Sampah Kosong</h3>
         <p class="empty-stage-desc">Tidak ada item yang dihapus sementara. Item yang Anda hapus akan disimpan di sini selama 30 hari sebelum dihapus permanen.</p>
       </div>
     `;
@@ -317,7 +317,7 @@ export function renderHalamanSampah() {
     region.innerHTML = `
       <div class="empty-stage-card">
         <h3 class="empty-stage-title">Tidak Ada Item yang Cocok</h3>
-        <p class="empty-stage-desc">Tidak ditemukan item di Tempat Sampah yang sesuai dengan pencarian atau filter jenis item.</p>
+        <p class="empty-stage-desc">Tidak ditemukan item di Sampah yang sesuai dengan pencarian atau filter jenis item.</p>
       </div>
     `;
     return;

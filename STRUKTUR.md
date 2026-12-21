@@ -37,11 +37,11 @@ Kebijakan ini diterapkan bersama aturan "versi SW wajib naik" yang sudah berlaku
 ### Kondisi saat ini (hasil audit 2026-11-21)
 ```
 public/
-  index.html            (2.993 baris — semua section+modal dalam satu berkas)
+  index.html            (2.911 baris — semua section+modal dalam satu berkas)
   manifest.webmanifest
-  sw.js                 (149 baris)
+  sw.js                 (329 baris)
   css/
-    style.css           (6.945 baris)
+    style.css           (6.955 baris)
   icons/                (7 berkas ikon)
   js/
     main.js             (entry point/orkestrator; Tahap 5: rename dari app.js; dashboard SUDAH dipindah)
@@ -60,7 +60,7 @@ public/
       rahasia/          (v2.3.0: inti.js — status sesi rahasia + pengaturan/rahasia (garam+verifikasi) + setel/buka/kunci + gantiSandiRahasia (v2.4.0); view.js — modal buka, buat, dan kelola (kunci sesi + ganti sandi); controller.js — mintaBukaRahasia (Promise<boolean>) + mintaSetelSandiRahasia + tombol header #header-rahasia-btn + init/subscribe/lepas; index.js — pintu re-export)
       sampah/           (Tahap 3+3-2 & Tahap B, Tahap 6f: inti.js, hapus.js, langganan.js, state.js — pintu re-export, format.js, normalisasi.js, view.js, controller.js, index.js; jembatan sampah.js SUDAH DIHAPUS; v1.8.44 melanggan LIMA jenis: kegiatan, catatan, dokumen, foto, laporan)
     config/
-      constants.js      (82)
+      constants.js      (216)
       firebase.js       (33)
     pwa.js
     keluar-otomatis.js  (v1.8.77: penghitung 30 menit tanpa aktivitas + peringatan 2 menit; hanya menjadwalkan, keluar sesi dijalankan main.js)
@@ -73,7 +73,7 @@ public/
     pencarian-global.js (v2.8.3: pintu re-export; isi dipecah ke pencarian/)
     pencarian/        (v2.8.3: kueri.js, riwayat.js, state.js, data.js, tampilan.js, hasil.js, dialog.js, pilihan.js, pintasan.js, controller.js)
     jaring-sesi.js    (Tahap 7a: skrip klasik sinkron <head> — jaring pengaman layar "Memeriksa sesi masuk...")
-    sidebar.js        (Tahap 7b: initSidebar + pintu re-export 10 nama; logikanya dipecah ke sidebar/)
+    sidebar.js        (Tahap 7b: initSidebar + pintu re-export 10 nama; logikanya dipecah ke sidebar/; v2.15.2: tanda merek `.sidebar-brand-mark` menjadi tombol ciut `#sidebar-collapse-btn` — hanya aktif pada layar ≥ 600 px, sedangkan di mode laci ikon murni lambang)
     sidebar/          (Tahap 7b: menu-bagian.js, gulir.js, status-koneksi.js, akun.js, drawer.js, tooltip.js, navigasi.js)
     tema.js   hari-libur.js  templat-dokumen.js
     filter-panel.js  timeline-harian.js
@@ -117,7 +117,7 @@ Baris "DIHAPUS" dipertahankan sebagai jejak lokasi baru. Kolom "Kondisi": S=serv
 | js/sampah.js | - | DIHAPUS (3-2) | - | isi kini di modules/sampah/; 2 konsumen (app.js, dashboard/controller.js) impor dari modules/sampah/index.js |
 | js/jadwal.js | ±30 | V | main, dashboard, pengaturan | v2.8.3: kini pintu re-export saja (dulu 933 baris); isi di `js/jadwal/` |
 | js/shared/dikte-suara.js | 366 | U | modules/catatan/controller.js | v2.14.0 (baru): pembungkus Web Speech API (id-ID) — buatDikteSuara() menyisipkan hasil dikte ke textarea pada posisi kursor, menyalakan ulang sesi, dan diterjemahkan ke pesan galat Indonesia; v2.14.2: penyisipan menghormati `maxlength` textarea; v2.14.4: hasil dikte dirapikan (`rapikanHasilDikte`) — kalimat dipisah per tanda baca, kalimat di atas 90 karakter dipecah pada kata sambung, tiap potongan menjadi baris sendiri |
-| js/sidebar.js | 591 | V+U | 10 modul | **[SELESAI Tahap 4b/4c]** `tampilkanToast` → `shared/toast.js`, `escapeHtml` → `util-html.js`; sidebar.js kini hanya fungsi sidebar asli |
+| js/sidebar.js | 138 | V+U | 10 modul | **[SELESAI Tahap 4b/4c]** `tampilkanToast` → `shared/toast.js`, `escapeHtml` → `util-html.js`; sidebar.js kini hanya fungsi sidebar asli; v2.15.2: tombol panah `<` dihapus — ikon aplikasi (`#sidebar-collapse-btn`) menciutkan/melabarkan bilah sisi, label `aria`/`title`/`data-tooltip` disinkronkan lewat `matchMedia("(min-width: 600px)")` |
 | js/timeline-harian.js | 546 | U+V | app | sudah bersih |
 | js/auth.js | - | DIHAPUS (Tahap 2c) | - | isi kini di services/authService.js (GIS token + Firebase Auth) |
 | js/filter-panel.js | 314 | V+U | catatan, dokumen, kegiatan | sudah bersih |

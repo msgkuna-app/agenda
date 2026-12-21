@@ -1,6 +1,6 @@
 /**
  * Controller Modul Sampah (Tahap 3: dipisah dari sampah.js; Tahap B: berbasis tabel jenis)
- * Mengikat antarmuka halaman Tempat Sampah (delegasi klik, dua modal konfirmasi,
+ * Mengikat antarmuka halaman Sampah (delegasi klik, dua modal konfirmasi,
  * tombol Escape), mengorkestrasi langganan Firestore lewat state, dan menampilkan
  * toast. Semua operasi Firestore ada di state.js; semua render di view.js.
  *
@@ -37,7 +37,7 @@ import {
 } from "./view.js";
 
 /**
- * Perilaku per jenis item Tempat Sampah.
+ * Perilaku per jenis item Sampah.
  * - `pulihkan(id, item)`: mengembalikan item; boleh mengembalikan
  *   `{ pesanDrive }` untuk pesan tambahan (catatan Google Docs).
  * - `hapusPermanen(id, item)`: menghapus dari Firestore; untuk dokumen dan foto,
@@ -164,7 +164,7 @@ function bukaDialogKosongkanSampah() {
 
   const total = hitungTotalItemSampah();
   if (total === 0) {
-    tampilkanToast("Tempat Sampah sudah kosong", "info");
+    tampilkanToast("Sampah sudah kosong", "info");
     return;
   }
 
@@ -174,7 +174,7 @@ function bukaDialogKosongkanSampah() {
 
   if (desc) {
     const bagian = [
-      `Semua ${total} item di Tempat Sampah akan dihapus permanen dari Firestore. Tindakan ini tidak dapat dibatalkan.`
+      `Semua ${total} item di Sampah akan dihapus permanen dari Firestore. Tindakan ini tidak dapat dibatalkan.`
     ];
     if (jumlahBerberkas > 0) {
       bagian.push(
@@ -336,7 +336,7 @@ export function initHalamanSampah() {
     });
   }
 
-  // Modal Kosongkan Tempat Sampah
+  // Modal Kosongkan Sampah
   const modalKosongkan = document.getElementById("sampah-kosongkan-modal");
   const cancelKosongkanBtn = document.getElementById("sampah-kosongkan-cancel-btn");
   const confirmKosongkanBtn = document.getElementById("sampah-kosongkan-confirm-btn");
@@ -367,7 +367,7 @@ export function initHalamanSampah() {
         const sisa = hitungTotalItemSampah();
         tampilkanToast(
           sisa === 0
-            ? "Tempat Sampah berhasil dikosongkan"
+            ? "Sampah berhasil dikosongkan"
             : `Sebagian item berhasil dihapus permanen; ${sisa} item tersisa karena berkas Google Drive-nya gagal dipindahkan`,
           sisa === 0 ? "success" : "warning"
         );
@@ -397,7 +397,7 @@ export function initHalamanSampah() {
 }
 
 /**
- * Memulai langganan query mandiri Tempat Sampah untuk setiap jenis aktif
+ * Memulai langganan query mandiri Sampah untuk setiap jenis aktif
  * (kelima koleksi hapus lunak): where("dihapusAt", "!=", null).
  */
 export function subscribeSampah() {

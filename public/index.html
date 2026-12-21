@@ -389,12 +389,17 @@
         <!-- Bagian atas sidebar (logo & menu navigasi): flex: 1 1 auto; min-height: 0; overflow-y: auto -->
         <div class="sidebar-upper">
           <div class="sidebar-top">
-            <div
-              class="sidebar-brand"
-              data-tooltip="Agenda &amp; Arsip"
-              title="Agenda &amp; Arsip"
-            >
-              <span class="sidebar-brand-mark" aria-hidden="true">
+            <div class="sidebar-brand" title="Agenda &amp; Arsip">
+              <button
+                type="button"
+                id="sidebar-collapse-btn"
+                class="sidebar-brand-mark"
+                aria-expanded="true"
+                aria-controls="app-sidebar"
+                aria-label="Ciutkan bilah sisi"
+                title="Ciutkan bilah sisi"
+                data-tooltip="Ciutkan bilah sisi"
+              >
                 <svg
                   viewBox="0 0 24 24"
                   width="18"
@@ -404,13 +409,14 @@
                   stroke-width="2"
                   stroke-linecap="round"
                   stroke-linejoin="round"
+                  aria-hidden="true"
                 >
                   <rect x="3" y="4" width="18" height="17" rx="2.5" />
                   <line x1="8" y1="2.5" x2="8" y2="6" />
                   <line x1="16" y1="2.5" x2="16" y2="6" />
                   <line x1="3" y1="9.5" x2="21" y2="9.5" />
                 </svg>
-              </span>
+              </button>
               <span class="sidebar-brand-text" title="Agenda &amp; Arsip">
                 <span class="sidebar-brand-title" title="Agenda &amp; Arsip"
                   >Agenda &amp; Arsip</span
@@ -420,29 +426,6 @@
                 >
               </span>
             </div>
-
-            <button
-              type="button"
-              id="sidebar-collapse-btn"
-              class="icon-btn sidebar-collapse-btn"
-              aria-expanded="true"
-              aria-label="Ciutkan bilah sisi"
-              title="Ciutkan bilah sisi"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                width="18"
-                height="18"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <polyline points="15 18 9 12 15 6" />
-              </svg>
-            </button>
 
             <button
               type="button"
@@ -1108,7 +1091,7 @@
     >
       <div class="modal-dialog">
         <h2 id="kegiatan-delete-title" class="modal-title">
-          Pindahkan ke Tempat Sampah?
+          Pindahkan ke Sampah?
         </h2>
         <p id="kegiatan-delete-desc" class="modal-desc"></p>
         <div class="modal-actions">
@@ -1861,7 +1844,7 @@
       hidden
     >
       <div class="modal-dialog modal-dialog-medium">
-        <h2 id="dokumen-delete-title" class="modal-title">Pindahkan Dokumen ke Tempat Sampah?</h2>
+        <h2 id="dokumen-delete-title" class="modal-title">Pindahkan Dokumen ke Sampah?</h2>
         <p id="dokumen-delete-desc" class="modal-desc"></p>
 
         <div id="dokumen-delete-alert" class="alert-box" role="alert" hidden>
@@ -1896,7 +1879,7 @@
             id="dokumen-delete-confirm-btn"
             class="btn-danger"
           >
-            Pindahkan ke Tempat Sampah
+            Pindahkan ke Sampah
           </button>
         </div>
       </div>
@@ -2509,7 +2492,7 @@
     >
       <div class="modal-dialog">
         <h2 id="catatan-singkat-delete-title" class="modal-title">
-          Pindahkan ke Tempat Sampah?
+          Pindahkan ke Sampah?
         </h2>
         <p id="catatan-singkat-delete-desc" class="modal-desc"></p>
         <div class="modal-actions">
@@ -2655,7 +2638,7 @@
     >
       <div class="modal-dialog modal-dialog-medium">
         <h2 id="laporan-delete-title" class="modal-title">
-          Pindahkan ke Tempat Sampah?
+          Pindahkan ke Sampah?
         </h2>
         <p id="laporan-delete-desc" class="modal-desc"></p>
 
@@ -2691,7 +2674,7 @@
             id="laporan-delete-confirm-btn"
             class="btn-danger"
           >
-            Pindahkan ke Tempat Sampah
+            Pindahkan ke Sampah
           </button>
         </div>
       </div>

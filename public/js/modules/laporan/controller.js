@@ -80,7 +80,7 @@ function bukaModalHapusRiwayat(idRiwayat) {
 
   if (alertBox) alertBox.hidden = true;
   if (desc) {
-    desc.textContent = `Catatan "${item.nama || "Laporan"}" akan dipindahkan ke Tempat Sampah dan dapat dipulihkan dalam 30 hari. Berkas spreadsheet asli di Google Drive Anda TIDAK ikut dihapus.`;
+    desc.textContent = `Catatan "${item.nama || "Laporan"}" akan dipindahkan ke Sampah dan dapat dipulihkan dalam 30 hari. Berkas spreadsheet asli di Google Drive Anda TIDAK ikut dihapus.`;
   }
 
   modal.hidden = false;
@@ -116,7 +116,7 @@ async function konfirmasiHapusRiwayatLaporan() {
     await hapusLunakRiwayatLaporan(itemRiwayatAkanDihapus.id);
     tutupModalHapusRiwayat(true);
     tampilkanNotifikasiLaporan({
-      pesan: "Riwayat laporan dipindahkan ke Tempat Sampah dan dapat dipulihkan dalam 30 hari.",
+      pesan: "Riwayat laporan dipindahkan ke Sampah dan dapat dipulihkan dalam 30 hari.",
       tipe: "success"
     });
   } catch (err) {

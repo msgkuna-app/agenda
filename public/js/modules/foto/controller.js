@@ -213,14 +213,14 @@ async function unggahBerkasTerpilih(kegiatanId, berkas, tanggalLampiran = "", ra
 async function hapusFoto(id) {
   const target = getDaftarFoto().find((f) => f.id === id);
   if (!target) return;
-  if (!confirm(`Pindahkan foto "${target.namaFile}" ke Tempat Sampah? Berkas aslinya tetap tersimpan di Google Drive dan dapat dipulihkan dalam 30 hari.`)) return;
+  if (!confirm(`Pindahkan foto "${target.namaFile}" ke Sampah? Berkas aslinya tetap tersimpan di Google Drive dan dapat dipulihkan dalam 30 hari.`)) return;
 
   try {
     // Hapus lunak: hanya metadata yang ditandai, Drive tidak disentuh sama sekali,
     // sehingga berhasil juga saat luring. Berkas dipindahkan ke Sampah Drive saat
     // foto dihapus permanen dari Tempat Sampah.
     await hapusLunakFoto(id);
-    tampilkanToast("Foto dipindahkan ke Tempat Sampah.", "success");
+    tampilkanToast("Foto dipindahkan ke Sampah.", "success");
   } catch (err) {
     tampilkanToast(`Gagal memindahkan foto: ${formatPesanGalatFirestore(err)}`, "danger");
   }

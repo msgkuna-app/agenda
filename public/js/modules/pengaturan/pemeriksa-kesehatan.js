@@ -186,7 +186,7 @@ function periksaLampiran(lampiran, petaKegiatan, hasilVerifikasi, findings) {
         id: `foto:${id}:tanpa-kegiatan`,
         jenis: "foto",
         judul: "Foto tanpa kaitan kegiatan",
-        pesan: `Foto “${label}” tidak memiliki kegiatanId. Aturan Firestore mewajibkan foto memiliki kegiatan; pindahkan foto ini ke Tempat Sampah.`,
+        pesan: `Foto “${label}” tidak memiliki kegiatanId. Aturan Firestore mewajibkan foto memiliki kegiatan; pindahkan foto ini ke Sampah.`,
         tingkat: "danger",
       });
     }
@@ -203,7 +203,7 @@ function periksaLampiran(lampiran, petaKegiatan, hasilVerifikasi, findings) {
   if (!induk) {
     const pesanKhusus =
       lampiran.jenis === "foto"
-        ? `Aturan Firestore mewajibkan foto memiliki kegiatan. Pindahkan foto “${label}” ke Tempat Sampah atau pulihkan kegiatan induknya.`
+        ? `Aturan Firestore mewajibkan foto memiliki kegiatan. Pindahkan foto “${label}” ke Sampah atau pulihkan kegiatan induknya.`
         : `Kaitan kegiatan pada ${lampiran.jenis} “${label}” dapat dilepas tanpa menghapus isinya.`;
     tambahTemuan(findings, {
       id: `${lampiran.jenis}:${id}:kegiatan-yatim`,
@@ -227,8 +227,8 @@ function periksaLampiran(lampiran, petaKegiatan, hasilVerifikasi, findings) {
     tambahTemuan(findings, {
       id: `${lampiran.jenis}:${id}:induk-sampah`,
       jenis: lampiran.jenis,
-      judul: "Kegiatan induk ada di Tempat Sampah",
-      pesan: `“${label}” masih terhubung ke kegiatan “${labelKegiatan(induk)}” yang berada di Tempat Sampah. Pulihkan kegiatannya atau pindahkan lampiran ke Tempat Sampah.`,
+      judul: "Kegiatan induk ada di Sampah",
+      pesan: `“${label}” masih terhubung ke kegiatan “${labelKegiatan(induk)}” yang berada di Sampah. Pulihkan kegiatannya atau pindahkan lampiran ke Sampah.`,
     });
     return;
   }

@@ -4,7 +4,7 @@
 > disimpan, dan bagaimana merawatnya**. Cocok dibaca sebagai pintu masuk sebelum masuk ke
 > dokumen teknis yang lebih rinci.
 >
-> Versi aplikasi: **v2.15.1** · Diperbarui: **2026-12-21** · Alamat: https://msgkuna.web.app
+> Versi aplikasi: **v2.15.2** · Diperbarui: **2026-12-21** · Alamat: https://msgkuna.web.app
 >
 > Dokumen lain:
 > - `PANDUAN-PEMILIK.md` — struktur berkas, database, Firebase, Google Cloud, serah terima
@@ -55,7 +55,7 @@ Ringkasan sekali lihat:
 
 Halaman utama pengelolaan agenda.
 
-- Tambah, ubah, duplikat, dan hapus kegiatan (hapus = masuk Tempat Sampah).
+- Tambah, ubah, duplikat, dan hapus kegiatan (hapus = masuk Sampah).
 - **Kegiatan berturutan** — isi `tanggal selesai` untuk kegiatan beberapa hari; kartu
   dikelompokkan per tanggal dan lampiran dapat menempel pada hari tertentu.
 - **Status**: `Rencana`, `Berjalan`, `Selesai`, `Dibatalkan`. Status juga dapat berubah
@@ -145,13 +145,14 @@ Empat jenis laporan:
 - **Unduh CSV** → berkas lokal, dapat dipakai saat luring.
 - Riwayat laporan tersimpan di Firestore (metadata + tautan).
 
-### 2.7 Tempat Sampah
+### 2.7 Sampah
 
 - Kegiatan, catatan, dokumen, foto, dan laporan yang dihapus **tidak langsung hilang**.
 - Item dapat **dipulihkan** sebelum **30 hari**.
 - **Hapus permanen** menghapus dokumen Firestore dan memindahkan berkas Drive terkait ke
   Sampah Google Drive (butuh koneksi; ditolak saat luring agar berkas tidak menjadi yatim).
 - Item lama tanpa penanda `dihapusAt` dapat dimigrasikan lewat Pengaturan.
+- Hingga v2.15.1 halaman ini bernama "Tempat Sampah"; sejak v2.15.2 namanya "Sampah".
 
 ### 2.8 Brankas
 
@@ -450,6 +451,7 @@ pembuatan indeks.
 
 | Versi | Pokok perubahan |
 |---|---|
+| v2.15.2 | Sampah: nama halaman "Tempat Sampah" → "Sampah"; sidebar: panah `<` dihapus, ikon aplikasi di sudut kiri atas menjadi tombol ciut bilah sisi (≥ 600 px) |
 | v2.15.1 | Tampilan: bintang kosmis lebih rapat (24/20/12 per ubin) & sebagian lebih besar; bulan sabit turun ke bawah bilah kepala (atau margin kanan pada layar lebar) agar utuh terlihat |
 | v2.14.5 | Catatan: tinggi dialog mengikuti isi tab, ruang kosong di bawah formulir hilang |
 | v2.14.6 | Catatan: perpindahan tab dianimasikan (tinggi dialog berubah bertahap, panel memudar masuk) |

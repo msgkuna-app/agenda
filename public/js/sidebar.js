@@ -41,20 +41,46 @@ export function initSidebar(options = {}) {
   renderKerangkaBagianAwal();
 
   const root = document.documentElement;
+  // Sejak v2.15.2 tombol ciutkan adalah ikon merek aplikasi itu sendiri
+  // (.sidebar-brand-mark). Pada layar < 600 px bilah sisi berupa drawer yang tidak
+  // dapat diciutkan, sehingga ikon itu kembali menjadi logo biasa: tidak bisa
+  // difokuskan, diabaikan pembaca layar, dan kliknya tidak mengubah state apa pun.
   const btnCollapse = document.getElementById("sidebar-collapse-btn");
+  const mediaDesktop =
+    typeof window.matchMedia === "function" ? window.matchMedia("(min-width: 600px)") : null;
   const sinkronTombolCollapse = () => {
+    if (!btnCollapse) return;
     const collapsed = root.getAttribute("data-sidebar") === "collapsed";
-    if (btnCollapse) {
+    const bisaCiut = !mediaDesktop || mediaDesktop.matches;
+    if (bisaCiut) {
       btnCollapse.setAttribute("aria-expanded", collapsed ? "false" : "true");
       const label = collapsed ? "Perluas bilah sisi" : "Ciutkan bilah sisi";
       btnCollapse.setAttribute("aria-label", label);
       btnCollapse.setAttribute("title", label);
+      btnCollapse.setAttribute("data-tooltip", label);
+      btnCollapse.removeAttribute("aria-hidden");
+      btnCollapse.removeAttribute("tabindex");
+    } else {
+      btnCollapse.removeAttribute("aria-expanded");
+      btnCollapse.removeAttribute("aria-label");
+      btnCollapse.setAttribute("title", "Agenda & Arsip");
+      btnCollapse.removeAttribute("data-tooltip");
+      btnCollapse.setAttribute("aria-hidden", "true");
+      btnCollapse.setAttribute("tabindex", "-1");
     }
   };
   sinkronTombolCollapse();
+  if (mediaDesktop) {
+    if (typeof mediaDesktop.addEventListener === "function") {
+      mediaDesktop.addEventListener("change", sinkronTombolCollapse);
+    } else if (typeof mediaDesktop.addListener === "function") {
+      mediaDesktop.addListener(sinkronTombolCollapse);
+    }
+  }
 
   if (btnCollapse) {
     btnCollapse.addEventListener("click", () => {
+      if (mediaDesktop && !mediaDesktop.matches) return;
       const sekarang = root.getAttribute("data-sidebar") === "collapsed" ? "expanded" : "collapsed";
       root.setAttribute("data-sidebar", sekarang);
       try {

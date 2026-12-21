@@ -4,7 +4,8 @@
 > Firestore / Google Cloud Console, serta langkah-langkah bila kepemilikan aplikasi
 > dialihkan ke pemilik (akun Google) lain.
 >
-> Diperbarui: 2026-12-21 — versi aplikasi **v2.15.1** (latar kosmis: bintang lebih rapat — 24/20/12 per ubin — dan sebagian lebih besar, bulan sabit turun ke bawah bilah kepala pada lebar < 1620 px atau ke margin kanan pada 24vh di lebar >= 1620 px agar utuh terlihat;
+> Diperbarui: 2026-12-21 — versi aplikasi **v2.15.2** (halaman "Tempat Sampah" dinamai "Sampah" di menu, judul, tombol, dan pesan; panah `<` di sudut kiri atas bilah sisi dihapus dan ikon aplikasi kalender menjadi tombol ciut/melabar di layar ≥ 600 px, sedangkan di mode laci ikon tetap murni lambang;
+> sebelumnya v2.15.1 membuat bintang lebih rapat — 24/20/12 per ubin — dan sebagian lebih besar, bulan sabit turun ke bawah bilah kepala pada lebar < 1620 px atau ke margin kanan pada 24vh di lebar >= 1620 px agar utuh terlihat;
 > sebelumnya v2.15.0 menambah latar kosmis bintang, bulan sabit, & nebula murni CSS pada tema gelap dengan sakelar di Pengaturan, sekaligus menghapus pemilih tema bilah sisi;
 > sebelumnya kedua tab formulir Catatan Singkat setinggi sama, jadi berpindah tab tidak melompat;
 > sebelumnya formulir Catatan Singkat memakai editor layar penuh dan isi catatan boleh sampai **100.000 karakter**; sebelumnya dikte suara pada isian catatan singkat **dan** isian Isi
@@ -133,7 +134,7 @@ Aturan yang wajib dipatuhi saat mengubah kode:
 | `dokumen` | Dokumen | arsip dokumen Google Drive + kategori/folder; sejak v1.8.77 setiap dokumen ber-`driveFileId` dapat **dipratinjau di dalam aplikasi** (tombol ikon mata atau menu ⋮ → Pratinjau) lewat iframe `drive.google.com/.../preview`, dengan tombol "Buka di Drive" bila perlu |
 | `catatan` | Catatan | catatan singkat + catatan Google Docs; sejak v2.14.0 isian **Isi Catatan** pada formulir Catatan Singkat punya tombol **Dikte** (Web Speech API, id-ID) yang menyisipkan hasil bicara pada posisi kursor — tombol disembunyikan di peramban tanpa dukungan, mikrofon dimatikan saat modal ditutup; sejak v2.14.1 formulir Google Docs punya isian **Isi Catatan Tambahan** yang juga dapat didikte dan disalin ke templat dokumen serta disimpan pada catatan; sejak v2.14.2 formulir Catatan Singkat tampil sebagai editor layar penuh dengan isian Isi Catatan yang tinggi dan penghitung karakter (batas 100.000); sejak v2.14.4 formulir dibagi menjadi tab **Detail Catatan** dan **Isi Catatan**, dan hasil dikte dirapikan menjadi beberapa baris/kalimat pendek |
 | `laporan` | Laporan | rekapitulasi + ekspor ke Google Sheets / CSV |
-| `sampah` | Tempat Sampah | kegiatan/catatan/dokumen/foto/laporan terhapus, pulihkan sebelum 30 hari |
+| `sampah` | Sampah | kegiatan/catatan/dokumen/foto/laporan terhapus, pulihkan sebelum 30 hari (sejak v2.15.2; sebelumnya "Tempat Sampah") |
 | `pengaturan` | Pengaturan | sejak v2.13.2 dua belas kartu dikelompokkan menjadi empat bagian yang tampil sebagai tab (Tampilan, Akun & Drive, Data, Tentang) dengan satu baris ringkasan keadaan per tab, pilihan tab diingat per perangkat, dan kartu cadangan selebar penuh; tema, status akun & Drive, sinkron folder, cadangan JSON, info aplikasi; sejak v1.8.76 kartu cadangan juga punya tombol **Cadangkan ke Drive** (berkas JSON disimpan ke `Agenda-Arsip/Cadangan`, 12 berkas terbaru dipertahankan) dan daftar cadangan di Drive dengan tombol **Pulihkan** yang menaruh berkas di pratinjau impor |
 
 Menu didefinisikan di `public/js/sidebar/menu-bagian.js` (`MENU_SECTIONS`), diimpor ulang
@@ -181,7 +182,7 @@ Setiap modul mengikuti pola yang sama:
   pembaruan berikutnya hanya menghitung dokumen baru/berubah.
 - **Pemeriksa kesehatan data (v1.8.79).** Tombol **Periksa Data** di Pengaturan memindai data
   yang sudah dimuat: tanggal/rentang tidak sah, kategori tak dikenal, judul ganda, kaitan
-  kegiatan yatim, induk di Tempat Sampah, dan tanggal lampiran di luar rentang. Kartu hasil
+  kegiatan yatim, induk di Sampah, dan tanggal lampiran di luar rentang. Kartu hasil
   terbuka otomatis. Perbaikan otomatis hanya melepas kaitan `kegiatanId` pada catatan/dokumen
   setelah konfirmasi; sebelum menulis, data dan kegiatan induk diperiksa ulang agar perubahan
   dari tab/perangkat lain tidak ikut terhapus. Temuan foto hanya dilaporkan karena foto wajib
@@ -336,14 +337,14 @@ ada **dua** perintah deploy karena `firestore.rules` ikut berubah.
 Bila menambah kueri gabungan baru, Firestore akan menolak dengan tautan pembuatan indeks —
 salin indeks itu ke berkas ini agar ikut ter-deploy.
 
-### 3.5 Hapus lunak & Tempat Sampah
+### 3.5 Hapus lunak & Sampah
 
 - **Kelima koleksi** — `kegiatan`, `catatan`, `dokumen`, `foto`, `laporan` — memakai `dihapusAt`
   (ISO string). Item terhapus **tidak** ikut kueri halaman biasa karena setiap kueri daftar
-  menyaring `where("dihapusAt", "==", null)` di server; Tempat Sampah memakai
+  menyaring `where("dihapusAt", "==", null)` di server; halaman Sampah memakai
   `where("dihapusAt", "!=", null)`.
 - Dokumen lama yang dibuat sebelum fitur ini **tidak punya** field `dihapusAt`, sehingga tidak
-  cocok dengan `== null` (dan tidak muncul di Tempat Sampah). Pengaturan menyediakan tombol
+  cocok dengan `== null` (dan tidak muncul di Sampah). Pengaturan menyediakan tombol
   **Migrasi `dihapusAt`** untuk menambahkan field itu secara idempoten (batch maks 500) pada
   kelima koleksi. Setiap jalur pembuatan dokumen baru juga wajib menulis `dihapusAt: null`.
 - Hapus lunak **tidak menyentuh Google Drive**, sehingga berhasil juga saat luring. Berkas Drive
@@ -757,7 +758,7 @@ Setelah itu **pemilik lama sebaiknya mencabut perannya sendiri** agar benar-bena
       "Tetap masuk"; biarkan 2 menit lagi tanpa menyentuh apa pun → sesi berakhir dan layar
       login muncul. Membuka modal menunda keluar.
 - [ ] Hapus satu item dari tiap jenis (kegiatan, catatan, dokumen, foto, laporan) → semuanya
-      muncul di Tempat Sampah, dapat dipulihkan, dan hapus permanen satu dokumen berberkas
+      muncul di Sampah, dapat dipulihkan, dan hapus permanen satu dokumen berberkas
       memindahkan berkasnya ke Sampah Google Drive.
 - [ ] Kelola Kategori (kegiatan & dokumen): tambah, ubah warna, geser urutan, dan penghitung
       pemakai menolak penghapusan kategori yang masih dipakai.
