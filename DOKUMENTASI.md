@@ -176,11 +176,12 @@ Tentang — sehingga hanya satu bagian terlihat pada satu waktu. Tab terakhir ya
 per perangkat, dan navigasi papan ketik (panah kiri/kanan, Home/End) tersedia. Setiap panel diawali
 satu baris ringkasan keadaan.
 
-**Tab Tampilan** — ringkasan: tema aktif dan keadaan status otomatis.
+**Tab Tampilan** — ringkasan: tema aktif, sakelar latar kosmis, dan keadaan status otomatis.
 
 | Kartu | Fungsi |
 |---|---|
-| Tema Tampilan | terang/gelap/ikut sistem; tersimpan per perangkat |
+| Tema Tampilan | terang/gelap/ikut sistem; tersimpan per perangkat (sejak v2.15.0 satu-satunya pemilih tema — yang di bilah sisi dihapus) |
+| Latar Kosmis | sakelar per perangkat (v2.15.0): bintang berkelip, bulan sabit, dan nebula murni CSS pada tema gelap |
 | Status Kegiatan Otomatis | sakelar per perangkat untuk penyesuaian status otomatis |
 
 **Tab Akun & Drive** — ringkasan: izin Drive, jaringan, dan jumlah folder belum sinkron.
@@ -308,7 +309,7 @@ Aturan yang dipegang:
 
 ### 4.3 Alur muat
 
-1. `boot-tema.js` memasang tema sebelum render; `jaring-sesi.js` memasang jaring pengaman
+1. `boot-tema.js` memasang tema, status sidebar, dan latar kosmis sebelum render; `jaring-sesi.js` memasang jaring pengaman
    layar "Memeriksa sesi masuk…".
 2. `main.js` membaca pintasan URL, memasang tema, mendaftarkan service worker.
 3. Bila konfigurasi Firebase belum diisi → layar galat konfigurasi.
@@ -351,8 +352,8 @@ Agenda-Arsip/
 ### 5.3 Per perangkat (tidak tersinkron)
 
 `localStorage`: tema, status sidebar, preferensi dashboard, penundaan pembaruan SW, pengingat
-cadangan, hari libur, **sakelar status otomatis**. `sessionStorage`: hanya sisa token lama yang
-dibersihkan. IndexedDB: cache Firestore persisten.
+cadangan, hari libur, **sakelar status otomatis**, **sakelar latar kosmis** (bawaan aktif).
+`sessionStorage`: hanya sisa token lama yang dibersihkan. IndexedDB: cache Firestore persisten.
 
 ### 5.4 Kuota Spark
 

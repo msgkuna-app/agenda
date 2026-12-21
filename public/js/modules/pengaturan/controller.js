@@ -69,6 +69,7 @@ import {
 } from "../../modules/catatan/index.js";
 import { getDaftarLaporan } from "../../modules/laporan/index.js";
 import { getDaftarLokasi } from "../../modules/lokasi/index.js";
+import { setelKosmosLatar } from "../../tema.js";
 import {
   getPengaturanBrankasCadangan,
   getDaftarEntriTerenkripsi,
@@ -1362,6 +1363,24 @@ export function initHalamanPengaturan() {
         nilai === 0
           ? "Pengingat cadangan dinonaktifkan."
           : `Pengingat cadangan diatur setiap ${nilai} hari.`,
+        "success"
+      );
+    });
+  }
+
+  // Sakelar latar kosmis (v2.15.0). Nilai awal sudah dipasang di HTML oleh view.js
+  // dari kosmosLatarAktif(); perubahan langsung menerapkan atribut data-kosmos.
+  const chkKosmosLatar = document.getElementById("settings-kosmos-latar");
+  if (chkKosmosLatar instanceof HTMLInputElement) {
+    chkKosmosLatar.addEventListener("change", () => {
+      const tersimpan = setelKosmosLatar(chkKosmosLatar.checked);
+      chkKosmosLatar.checked = tersimpan;
+      // Ringkasan kelompok Tampilan memuat keadaan sakelar ini.
+      segarkanTampilanPengaturan();
+      tampilkanToast(
+        tersimpan
+          ? "Latar kosmis diaktifkan untuk tema gelap."
+          : "Latar kosmis dimatikan.",
         "success"
       );
     });

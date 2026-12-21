@@ -495,6 +495,9 @@ button:disabled {
   height: 100dvh;
   overflow: hidden;
   background: var(--color-bg-canvas);
+  /* Konteks tumpukan sendiri agar .latar-kosmis (z-index: -1) berada di atas
+     latar .app-shell tetapi di bawah seluruh konten (v2.15.0). */
+  isolation: isolate;
 }
 
 .sidebar-backdrop {
@@ -753,6 +756,179 @@ html[data-drawer="open"] .app-sidebar {
   background: var(--color-bg-surface);
   color: var(--color-accent-text);
   box-shadow: var(--shadow-sm);
+}
+
+/* ==========================================================================
+   Latar Kosmis Dekoratif (v2.15.0) — bintang berkelip, bulan sabit bercahaya,
+   dan nebula bergeser perlahan. Murni CSS: tanpa berkas JS khusus, tanpa gambar.
+   Hanya tampil pada tema GELAP saat sakelar "Latar kosmis" aktif: atribut
+   data-kosmos="aktif" pada <html> dipasang boot-tema.js (awal) dan tema.js
+   (saat tema/sakelar berubah), sekaligus memeriksa tema efektif. Tema terang
+   selalu polos. prefers-reduced-motion menghentikan animasinya.
+   ========================================================================== */
+.latar-kosmis {
+  --kosmos-bintang: rgba(226, 240, 255, 0.92);
+  --kosmos-bintang-redup: rgba(186, 214, 240, 0.55);
+  position: fixed;
+  inset: 0;
+  /* -1 di dalam konteks tumpukan .app-shell (isolation: isolate): di atas
+     latar .app-shell, di bawah sidebar, header, kartu, dan teks. */
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  display: none;
+  background-color: #081220;
+  /* Palet langit malam: biru tua, ungu, dan sian samar. */
+  background-image:
+    radial-gradient(ellipse 90% 60% at 18% 12%, rgba(56, 86, 168, 0.34), transparent 62%),
+    radial-gradient(ellipse 70% 55% at 86% 24%, rgba(124, 58, 170, 0.28), transparent 66%),
+    radial-gradient(ellipse 85% 60% at 62% 96%, rgba(14, 116, 144, 0.26), transparent 68%),
+    radial-gradient(circle at 78% 16%, rgba(125, 211, 252, 0.16), transparent 32%),
+    linear-gradient(180deg, #081220 0%, #0c1a2c 44%, #0f1d27 100%);
+}
+
+/* Tampil hanya saat tema efektif gelap DAN sakelar aktif. JavaScript sudah
+   memasang/mencabut data-kosmos sesuai tema efektif; penguncian tema di CSS
+   ini membuat latar kosmis tidak pernah tampil pada tema terang meskipun
+   atribut tertinggal (mis. dari dokumen lama di cache). */
+html[data-kosmos="aktif"][data-theme="dark"] .latar-kosmis {
+  display: block;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-kosmos="aktif"]:not([data-theme="light"]) .latar-kosmis {
+    display: block;
+  }
+}
+
+.latar-kosmis > * {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Bintang: tiga lapis gambar bintang berbeda ukuran dan kerapatan. Ukuran
+   latar tiap lapis sengaja berbeda-beda (prima) supaya pola tidak berulang
+   terlalu jelas saat halaman lebar. */
+.latar-kosmis-bintang {
+  background-repeat: repeat;
+}
+.latar-kosmis-bintang--jauh {
+  opacity: 0.55;
+  background-size: 220px 220px;
+  background-image:
+    radial-gradient(1px 1px at 20px 30px, var(--kosmos-bintang-redup), transparent),
+    radial-gradient(1px 1px at 70px 110px, var(--kosmos-bintang-redup), transparent),
+    radial-gradient(1px 1px at 130px 50px, var(--kosmos-bintang-redup), transparent),
+    radial-gradient(1px 1px at 180px 160px, var(--kosmos-bintang-redup), transparent),
+    radial-gradient(1px 1px at 40px 190px, var(--kosmos-bintang-redup), transparent),
+    radial-gradient(1px 1px at 105px 175px, var(--kosmos-bintang-redup), transparent);
+  animation: kosmos-kelip 5.6s ease-in-out infinite alternate;
+}
+.latar-kosmis-bintang--sedang {
+  opacity: 0.75;
+  background-size: 310px 310px;
+  background-image:
+    radial-gradient(1.4px 1.4px at 60px 80px, var(--kosmos-bintang), transparent),
+    radial-gradient(1.4px 1.4px at 210px 40px, var(--kosmos-bintang), transparent),
+    radial-gradient(1.4px 1.4px at 150px 220px, var(--kosmos-bintang), transparent),
+    radial-gradient(1.4px 1.4px at 280px 170px, var(--kosmos-bintang), transparent),
+    radial-gradient(1.4px 1.4px at 30px 260px, var(--kosmos-bintang), transparent);
+  animation: kosmos-kelip 4.2s ease-in-out infinite alternate;
+  animation-delay: -1.8s;
+}
+.latar-kosmis-bintang--dekat {
+  opacity: 0.9;
+  background-size: 430px 430px;
+  background-image:
+    radial-gradient(2px 2px at 90px 120px, #ffffff, transparent),
+    radial-gradient(2px 2px at 330px 70px, var(--kosmos-bintang), transparent),
+    radial-gradient(1.8px 1.8px at 240px 320px, var(--kosmos-bintang), transparent),
+    radial-gradient(2px 2px at 390px 270px, #ffffff, transparent);
+  animation: kosmos-kelip 3.4s ease-in-out infinite alternate;
+  animation-delay: -0.9s;
+}
+
+/* Kilau bintang: empat sudut tipis di sekitar dua bintang paling terang. */
+.latar-kosmis-bintang--dekat::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat;
+  background-size: 430px 430px;
+  background-image:
+    radial-gradient(10px 1px at 90px 120px, rgba(255, 255, 255, 0.55), transparent),
+    radial-gradient(1px 10px at 90px 120px, rgba(255, 255, 255, 0.55), transparent),
+    radial-gradient(9px 1px at 390px 270px, rgba(255, 255, 255, 0.5), transparent),
+    radial-gradient(1px 9px at 390px 270px, rgba(255, 255, 255, 0.5), transparent);
+  animation: kosmos-kilau 7s ease-in-out infinite;
+}
+
+@keyframes kosmos-kelip {
+  0% { opacity: 0.35; }
+  50% { opacity: 1; }
+  100% { opacity: 0.5; }
+}
+@keyframes kosmos-kilau {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+
+/* Nebula: tiga gumpalan cahaya lembut yang bergeser sangat lambat. */
+.latar-kosmis-nebula {
+  opacity: 0.85;
+  background-repeat: no-repeat;
+  background-image:
+    radial-gradient(ellipse 46% 38% at 22% 26%, rgba(99, 102, 241, 0.32), transparent 68%),
+    radial-gradient(ellipse 40% 34% at 78% 68%, rgba(14, 165, 233, 0.26), transparent 70%),
+    radial-gradient(ellipse 30% 26% at 58% 12%, rgba(168, 85, 247, 0.2), transparent 72%);
+  animation: kosmos-nebula 36s ease-in-out infinite alternate;
+}
+@keyframes kosmos-nebula {
+  0% { transform: translate3d(-3%, -2%, 0) scale(1.04); }
+  100% { transform: translate3d(3%, 2%, 0) scale(1.1); }
+}
+
+/* Bulan sabit: piringan pucat dipotong mask membentuk sabit, berhalo lembut. */
+.latar-kosmis-bulan {
+  inset: auto;
+  top: clamp(1.25rem, 5vh, 3.5rem);
+  right: clamp(1.5rem, 6vw, 5rem);
+  width: clamp(3.25rem, 6vw, 5rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fdfbf3 0%, #e8eef8 45%, #b9c9e0 100%);
+  box-shadow:
+    0 0 18px rgba(226, 238, 255, 0.55),
+    0 0 52px rgba(147, 197, 253, 0.32),
+    0 0 110px rgba(125, 211, 252, 0.18);
+  -webkit-mask: radial-gradient(circle at 68% 30%, transparent 0 58%, #000 60%);
+  mask: radial-gradient(circle at 68% 30%, transparent 0 58%, #000 60%);
+  animation: kosmos-bulan-cahaya 9s ease-in-out infinite alternate;
+}
+@keyframes kosmos-bulan-cahaya {
+  0% { filter: brightness(0.96); }
+  100% { filter: brightness(1.08); }
+}
+
+/* Konten berada di atas lapisan kosmis berkat konteks tumpukan .app-shell
+   (isolation: isolate) dan z-index: -1 pada .latar-kosmis. Sidebar, header,
+   dan dialog sudah memiliki z-index lebih tinggi sendiri, sedangkan kartu
+   bersifat solid sehingga menutupi kosmis di area masing-masing. */
+
+@media (max-width: 599.98px) {
+  .latar-kosmis-bulan {
+    top: auto;
+    bottom: clamp(1rem, 4vh, 2.5rem);
+    right: clamp(1rem, 5vw, 2rem);
+    opacity: 0.85;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .latar-kosmis > *,
+  .latar-kosmis-bintang--dekat::after {
+    animation: none !important;
+  }
 }
 
 .account-row {
@@ -4051,10 +4227,6 @@ html[data-drawer="open"] .app-sidebar {
     padding: var(--space-2) var(--space-2)
       calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
     align-items: center;
-  }
-  html[data-sidebar="collapsed"] .app-sidebar .theme-switcher {
-    grid-template-columns: 1fr;
-    width: 100%;
   }
   html[data-sidebar="collapsed"] .account-row {
     flex-direction: column;

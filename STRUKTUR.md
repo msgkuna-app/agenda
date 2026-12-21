@@ -3,7 +3,7 @@
 > Berkas acuan untuk Project Claude. Perbarui setiap selesai satu tahap refactoring,
 > lalu hapus versi lama di Project dan unggah versi baru.
 
-Terakhir diperbarui: 2026-12-16
+Terakhir diperbarui: 2026-12-21
 
 > Isi berkas ini: aturan arsitektur, struktur folder, daftar berkas, dan pelajaran wajib.
 > Riwayat perubahan ada di `CHANGELOG.md`; usulan yang belum dikerjakan ada di `RENCANA.md`.
@@ -45,7 +45,7 @@ public/
   icons/                (7 berkas ikon)
   js/
     main.js             (entry point/orkestrator; Tahap 5: rename dari app.js; dashboard SUDAH dipindah)
-    boot-tema.js        (skrip klasik sinkron <head>, anti-FOUC: tema + status sidebar; kunci localStorage dari atribut data-kunci-* pada <html>, BUKAN duplikat literal)
+    boot-tema.js        (skrip klasik sinkron <head>, anti-FOUC: tema + status sidebar + latar kosmis; kunci localStorage dari atribut data-kunci-* pada <html>, BUKAN duplikat literal)
     modules/
       dashboard/        (Tahap 3a: state.js, view.js, controller.js, index.js)
       pengaturan/       (Tahap 3b+3b-2, Tahap 6e: libur.js, cadangan.js, pemeriksa-kesehatan.js (v1.8.79 — pemindaian data + perbaikan aman), state.js — pintu re-export, view.js, controller.js, index.js; jembatan pengaturan.js SUDAH DIHAPUS; v1.8.76: cadangan JSON ke Google Drive — unggah, daftar, pangkas 12 berkas, pulihkan; logika Drive-nya di services/driveService.js, tanpa berkas baru; v2.10.0: kartu "Batas Item Rahasia" — penanda rahasia hanya menyamarkan tampilan, isi tetap polos di Firestore/Drive/cadangan; v2.13.1: dua belas kartu dikelompokkan menjadi empat bagian; v2.13.2: keempat bagian tampil sebagai tab (`.settings-tabs`/`.settings-tablist`/`.settings-tabpanel`) dengan `terapkanTabPengaturan()` di view.js, tab terakhir diingat di localStorage, plus satu baris ringkasan per panel dari `perbaruiRingkasanKelompok()`)
@@ -124,12 +124,12 @@ Baris "DIHAPUS" dipertahankan sebagai jejak lokasi baru. Kolom "Kondisi": S=serv
 | js/templat-dokumen.js | 315 | U+D | catatan | D=data templat; v2.14.1: parameter `isiTambahan` menggantikan teks penanda pada Catatan Tambahan/Ringkasan/badan dokumen |
 | js/hari-libur.js | 297 | U+D | app, jadwal, kegiatan, pengaturan | |
 | js/pwa.js | 236 | S | app, pengaturan | sudah terpisah dari app.js |
-| js/boot-tema.js | 178 | V (boot) | index.html (sinkron) | hardcode "agenda_arsip_tema" — duplikasi kunci dgn constants |
+| js/boot-tema.js | 80 | V (boot) | index.html (sinkron) | v2.15.0: juga memasang `data-kosmos="aktif"` pada `<html>` bila tema efektif gelap dan sakelar latar kosmis tidak dimatikan; kunci dari atribut `data-kunci-kosmos` |
 | js/firebase-config.js | - | DIHAPUS (Tahap 2a) | - | isi kini di services/firestoreService.js (inisialisasi) + services/firestoreRepository.js (SDK & CRUD) |
 | js/util-html.js | 101 | U | 6 modul | sumber kebenaran escapeHtml/svgIkon/nama hari-bulan |
 | js/jam-acuan.js | 84 | U | modules/kegiatan/controller.js | v2.9.0 (baru): `periksaJamPerangkat` — membandingkan jam perangkat dengan header `Date` dari HEAD halaman sendiri (satu origin, tanpa CORS); hasil di-cache `MASA_BERLAKU_CEK_JAM_MS`; gagal -> `null`; tanpa DOM |
-| js/tema.js | 90 | U+V | app, pengaturan | v2.13.1: memancarkan peristiwa `tema-berubah` agar ringkasan kelompok Tampilan di Pengaturan ikut segar |
-| js/config/constants.js | 82 | config | 13 modul | terpusat, bagus |
+| js/tema.js | 147 | U+V | app, pengaturan | v2.13.1: memancarkan peristiwa `tema-berubah` agar ringkasan kelompok Tampilan di Pengaturan ikut segar; v2.15.0: `kosmosLatarAktif()`/`setelKosmosLatar()` memegang sakelar latar kosmis per perangkat dan `terapkanTema()` ikut memasang/mencabut `data-kosmos` sesuai tema efektif; pemilih tema hanya ada di Pengaturan (yang di bilah sisi dihapus) |
+| js/config/constants.js | 216 | config | 13 modul | terpusat, bagus; v2.15.0: `KUNCI_STORAGE_KOSMOS` (dari atribut `data-kunci-kosmos`) |
 | js/util-tanggal.js | 81 | U | 10 modul | sudah bersih |
 | js/lampiran-hari.js | 195 | U | jadwal, kegiatan/view, foto/{view,controller}, dokumen/{kegiatan-view,controller} | Tahap 8b (baru): logika lampiran per hari, tanpa DOM kecuali tiga pembantu pemilih hari; impor hanya config/constants + util-tanggal + util-html |
 | js/modules/kegiatan/otomatis.js | 169 | T | modules/kegiatan/controller.js | v1.8.75 (baru): `batasWaktuKegiatan`, `statusSesuaiJadwal`, `periksaStatusKegiatanOtomatis` — menyesuaikan status dengan jadwal (tanggal + jam), hanya bergerak maju; tanpa DOM dan tanpa pembacaan Firestore tambahan; v1.8.77: status "Dibatalkan" dilewati eksplisit |

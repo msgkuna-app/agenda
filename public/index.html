@@ -3,6 +3,7 @@
   lang="id"
   data-kunci-tema="agenda_arsip_tema"
   data-kunci-sidebar="agenda_arsip_sidebar"
+  data-kunci-kosmos="agenda_arsip_latar_kosmis"
 >
   <head>
     <meta charset="UTF-8" />
@@ -372,6 +373,16 @@
 
     <!-- 4. Pembungkus Utama Aplikasi (Pola App Shell: 100dvh, overflow: hidden) -->
     <div id="app-shell" class="app-shell" hidden>
+      <!-- Latar kosmis dekoratif (v2.15.0): bintang, bulan sabit, dan nebula.
+           Murni CSS, hanya tampil pada tema gelap saat sakelar "Latar kosmis"
+           di Pengaturan aktif; tidak menangkap sentuhan dan diabaikan pembaca layar. -->
+      <div id="latar-kosmis" class="latar-kosmis" aria-hidden="true">
+        <div class="latar-kosmis-nebula"></div>
+        <div class="latar-kosmis-bintang latar-kosmis-bintang--jauh"></div>
+        <div class="latar-kosmis-bintang latar-kosmis-bintang--sedang"></div>
+        <div class="latar-kosmis-bintang latar-kosmis-bintang--dekat"></div>
+        <div class="latar-kosmis-bulan"></div>
+      </div>
       <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
 
       <aside id="app-sidebar" class="app-sidebar" aria-label="Navigasi utama">
@@ -462,85 +473,9 @@
           </nav>
         </div>
 
-        <!-- Bagian bawah sidebar: flex-shrink: 0, selalu diam di dasar sidebar -->
+        <!-- Bagian bawah sidebar: flex-shrink: 0, selalu diam di dasar sidebar.
+             Pemilih tema di sini dihapus v2.15.0 — pilihannya sudah ada di Pengaturan. -->
         <div class="sidebar-bottom">
-          <div class="theme-switcher" role="group" aria-label="Pemilih tema">
-            <button
-              type="button"
-              class="theme-choice-btn"
-              data-theme-choice="light"
-              data-tooltip="Tema Terang"
-              aria-label="Tema Terang"
-              title="Tema Terang"
-              aria-pressed="false"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                width="17"
-                height="17"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <circle cx="12" cy="12" r="4" />
-                <path
-                  d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
-                />
-              </svg>
-            </button>
-            <button
-              type="button"
-              class="theme-choice-btn"
-              data-theme-choice="dark"
-              data-tooltip="Tema Gelap"
-              aria-label="Tema Gelap"
-              title="Tema Gelap"
-              aria-pressed="false"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                width="17"
-                height="17"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              class="theme-choice-btn"
-              data-theme-choice="system"
-              data-tooltip="Ikuti Sistem"
-              aria-label="Ikuti Sistem"
-              title="Ikuti Sistem"
-              aria-pressed="true"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                width="17"
-                height="17"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <rect x="2" y="3" width="20" height="14" rx="2" />
-                <line x1="8" y1="21" x2="16" y2="21" />
-                <line x1="12" y1="17" x2="12" y2="21" />
-              </svg>
-            </button>
-          </div>
-
           <div class="account-row">
             <div
               class="account-profile"

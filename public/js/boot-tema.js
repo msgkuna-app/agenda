@@ -18,6 +18,8 @@
   var kunciTema = root.getAttribute("data-kunci-tema") || "agenda_arsip_tema";
   var kunciSidebar =
     root.getAttribute("data-kunci-sidebar") || "agenda_arsip_sidebar";
+  var kunciKosmos =
+    root.getAttribute("data-kunci-kosmos") || "agenda_arsip_latar_kosmis";
 
   // 1. Tema: terang / gelap / ikuti sistem
   var prefTema = "system";
@@ -63,4 +65,16 @@
         : "collapsed";
   }
   root.setAttribute("data-sidebar", statusSidebar);
+
+  // 3. Latar kosmis (v2.15.0): hanya pada tema efektif gelap dan sakelar aktif.
+  // Nilai selain "nonaktif" (termasuk belum pernah diatur) dianggap aktif.
+  var kosmosNonaktif = false;
+  try {
+    kosmosNonaktif = localStorage.getItem(kunciKosmos) === "nonaktif";
+  } catch (_e3) {}
+  if (efektif === "dark" && !kosmosNonaktif) {
+    root.setAttribute("data-kosmos", "aktif");
+  } else {
+    root.removeAttribute("data-kosmos");
+  }
 })();

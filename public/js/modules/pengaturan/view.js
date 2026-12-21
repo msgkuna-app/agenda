@@ -7,7 +7,7 @@
  */
 import { VERSI_CADANGAN_SW, KUOTA_FIRESTORE_SPARK, KUOTA_FIRESTORE_SPARK_ANGKA, KUNCI_STORAGE_TAB_PENGATURAN } from "../../config/constants.js";
 import { getCurrentUser, isDriveTokenExpired } from "../../services/authService.js";
-import { getPreferensiTema, terapkanTema } from "../../tema.js";
+import { getPreferensiTema, terapkanTema, kosmosLatarAktif } from "../../tema.js";
 import { parseTanggal, tanggalLokal } from "../../util-tanggal.js";
 import { formatTanggalLengkapIndonesia } from "../../jadwal.js";
 import {
@@ -152,7 +152,7 @@ export function pastikanKerangkaHalamanPengaturan() {
         <div class="dash-card-header">
           <div class="dash-card-heading-group">
             <h3 id="settings-tema-heading" class="dash-card-title">Tema Tampilan</h3>
-            <span class="dash-card-caption">Selaras langsung dengan pemilih tema di bilah sisi</span>
+            <span class="dash-card-caption">Satu-satunya tempat memilih tema (pemilih di bilah sisi dihapus v2.15.0)</span>
           </div>
         </div>
         <div class="dash-card-body">
@@ -186,6 +186,28 @@ export function pastikanKerangkaHalamanPengaturan() {
               <span>Ikuti Sistem</span>
             </button>
           </div>
+        </div>
+      </section>
+
+      <!-- B1b. Latar Kosmis (v2.15.0) -->
+      <section class="dash-card" aria-labelledby="settings-kosmos-heading">
+        <div class="dash-card-header">
+          <div class="dash-card-heading-group">
+            <h3 id="settings-kosmos-heading" class="dash-card-title">Latar Kosmis</h3>
+            <span class="dash-card-caption">Bintang, bulan sabit, dan nebula di latar belakang</span>
+          </div>
+        </div>
+        <div class="dash-card-body">
+          <label class="form-checkbox-label">
+            <input type="checkbox" id="settings-kosmos-latar" class="form-checkbox"${kosmosLatarAktif() ? " checked" : ""} />
+            <span>Tampilkan latar kosmis pada tema gelap</span>
+          </label>
+          <p class="field-hint-text">
+            Bila aktif, latar langit malam berbintang tampil pada tema <strong>Gelap</strong>
+            (termasuk Ikuti Sistem saat perangkat gelap). Pada tema Terang latar kosmis tidak
+            ditampilkan agar teks tetap tajam. Pengaturan ini tersimpan di perangkat ini saja dan
+            otomatis berhenti bergerak bila perangkat memilih gerakan dikurangi.
+          </p>
         </div>
       </section>
 
@@ -1135,9 +1157,9 @@ function labelTemaSingkat() {
 function perbaruiRingkasanKelompok({ online, expired, belumSinkron, totalKategoriDokumen }) {
   const tampilanEl = document.getElementById("settings-grup-tampilan-ringkasan");
   if (tampilanEl) {
-    tampilanEl.textContent = `Tema: ${labelTemaSingkat()} · Status otomatis: ${
-      statusOtomatisAktif() ? "aktif" : "nonaktif"
-    }`;
+    tampilanEl.textContent = `Tema: ${labelTemaSingkat()} · Latar kosmis: ${
+      kosmosLatarAktif() ? "aktif" : "nonaktif"
+    } · Status otomatis: ${statusOtomatisAktif() ? "aktif" : "nonaktif"}`;
   }
 
   const akunEl = document.getElementById("settings-grup-akun-ringkasan");

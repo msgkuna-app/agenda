@@ -53,6 +53,9 @@ function kunciDariHtml(namaAtribut, cadangan) {
 
 export const STORAGE_KEY_TEMA = kunciDariHtml("data-kunci-tema", "agenda_arsip_tema");
 export const STORAGE_SIDEBAR_KEY = kunciDariHtml("data-kunci-sidebar", "agenda_arsip_sidebar");
+// Sakelar latar kosmis (v2.15.0). Bawaan aktif: latar kosmis tampil secara
+// otomatis pada tema gelap; pemilik dapat mematikannya di Pengaturan.
+export const KUNCI_STORAGE_KOSMOS = kunciDariHtml("data-kunci-kosmos", "agenda_arsip_latar_kosmis");
 export const KUNCI_STORAGE_TAMPILAN_HARI_INI = "agenda_arsip_dashboard_hari_ini";
 export const KUNCI_TUNDA_UPDATE_SW = "agenda_arsip_update_ditunda";
 export const KUNCI_STORAGE_CADANGAN_TERAKHIR = "agenda_arsip_cadangan_terakhir";
@@ -191,7 +194,7 @@ export const JEDA_AUTO_KUNCI_BRANKAS_MS = 5 * 60 * 1000;
 export const JEDA_KOSONGKAN_PAPAN_KLIP_MS = 30 * 1000;
 
 // Versi cadangan bila sw.js tidak terbaca. WAJIB sama dengan VERSION di sw.js (skrip klasik, tidak bisa mengimpor).
-export const VERSI_CADANGAN_SW = "agenda-arsip-v2.14.7";
+export const VERSI_CADANGAN_SW = "agenda-arsip-v2.15.0";
 
 // Batas paket gratis Firestore (Spark). Nilai teks dipakai pada kartu "Kapasitas Layanan"
 // di Pengaturan; nilai angka dipakai untuk menghitung persentase perkiraan pemakaian lokal.

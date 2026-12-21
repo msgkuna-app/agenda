@@ -3,7 +3,7 @@
  * Menyimpan preferensi di localStorage dan memperbarui atribut data-theme pada <html>.
  */
 
-import { STORAGE_KEY_TEMA } from "./config/constants.js";
+import { STORAGE_KEY_TEMA, KUNCI_STORAGE_KOSMOS } from "./config/constants.js";
 
 /**
  * Warna bilah peramban (meta theme-color).
@@ -30,6 +30,52 @@ export function getPreferensiTema() {
 }
 
 /**
+ * Membaca preferensi latar kosmis (v2.15.0).
+ * Hanya tema gelap yang menampilkannya; tema terang selalu polos.
+ * @returns {boolean} true bila latar kosmis diaktifkan
+ */
+export function kosmosLatarAktif() {
+  try {
+    return localStorage.getItem(KUNCI_STORAGE_KOSMOS) !== "nonaktif";
+  } catch (_e) {
+    // localStorage tidak dapat dibaca: anggap aktif seperti bawaan
+  }
+  return true;
+}
+
+/**
+ * Menyimpan preferensi latar kosmis dan langsung menerapkannya.
+ * @param {boolean} aktif
+ * @returns {boolean} nilai yang benar-benar tersimpan
+ */
+export function setelKosmosLatar(aktif) {
+  try {
+    localStorage.setItem(KUNCI_STORAGE_KOSMOS, aktif ? "aktif" : "nonaktif");
+  } catch (_err) {
+    // Gagal menyimpan: preferensi tetap berlaku untuk sesi ini saja
+  }
+  // Terapkan ulang memakai tema efektif yang sedang berlaku, agar perubahan
+  // sakelar langsung terlihat tanpa menunggu muat ulang halaman.
+  terapkanTema(getPreferensiTema());
+  return Boolean(aktif);
+}
+
+/**
+ * Memasang/mencabut atribut data-kosmos pada <html> sesuai tema efektif.
+ * Dipanggil boot-tema.js saat halaman dibuka dan terapkanTema() setiap
+ * tema berganti, sehingga kosmis tidak pernah tampil pada tema terang.
+ * @param {"light" | "dark"} temaEfektif
+ */
+function terapkanKosmos(temaEfektif) {
+  const root = document.documentElement;
+  if (temaEfektif === "dark" && kosmosLatarAktif()) {
+    root.setAttribute("data-kosmos", "aktif");
+  } else {
+    root.removeAttribute("data-kosmos");
+  }
+}
+
+/**
  * Menerapkan tema ke elemen <html>, meta theme-color, dan tombol pemilih.
  * @param {"light" | "dark" | "system"} pilihan
  */
@@ -46,6 +92,7 @@ export function terapkanTema(pilihan) {
     root.removeAttribute("data-theme");
   }
   root.style.colorScheme = efektif;
+  terapkanKosmos(efektif);
 
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) {

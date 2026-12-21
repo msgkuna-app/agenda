@@ -55,10 +55,10 @@ C:\agenda-arsip\
     index.html             seluruh kerangka layar, section, dan modal (satu berkas)
     manifest.webmanifest   metadata PWA (nama, ikon, pintasan, share_target v1.8.81)
     sw.js                  service worker; VERSION + APP_SHELL
-    css\style.css          seluruh gaya (termasuk tema terang/gelap; token warna memakai light-dark())
+    css\style.css          seluruh gaya (termasuk tema terang/gelap dan latar kosmis v2.15.0; token warna memakai light-dark())
     icons\                 7 berkas ikon (SVG + PNG 32/192/512/maskable/apple-touch)
     js\
-      boot-tema.js         skrip klasik sinkron di <head> (anti kilasan tema & ukuran sidebar)
+      boot-tema.js         skrip klasik sinkron di <head> (anti kilasan tema, ukuran sidebar, & latar kosmis)
       jaring-sesi.js       skrip klasik sinkron di <head> (jaring pengaman layar "Memeriksa sesi masuk...")
       main.js              ENTRY POINT tunggal: orkestrasi, login, navigasi, langganan data
       sidebar.js           initSidebar + pintu re-export; logikanya di sidebar\
@@ -152,7 +152,7 @@ Setiap modul mengikuti pola yang sama:
 
 ### 2.5 Alur muat aplikasi
 
-1. `boot-tema.js` (sinkron) memasang tema & status sidebar sebelum CSS dirender;
+1. `boot-tema.js` (sinkron) memasang tema, status sidebar, & latar kosmis sebelum CSS dirender;
    `jaring-sesi.js` (sinkron, sesudahnya) memasang jaring pengaman layar "Memeriksa sesi masuk...".
 2. `main.js` → `mulaiAplikasi()`: baca pintasan URL, `initTema()`, registrasi service worker.
 3. Bila `isFirebaseConfigured()` gagal → layar `config-error` (panduan isi `firebase.js`).
@@ -604,7 +604,7 @@ Token akses Google **tidak pernah** disimpan ke Firestore maupun localStorage pe
 | `firestore.rules` | email pada `isOwner()`, nilai `pemilikUid()` |
 | `.firebaserc` | `projects.default`, `projects`/`targets` (project ID & site hosting) |
 | `firebase.json` | `hosting.target` (bila nama target berubah), CSP bila domain baru |
-| `public/index.html` | `og:url`, `og:image`, `twitter:image`, teks `#authorized-owner-email`, judul/deskripsi; **atribut `data-kunci-tema`/`data-kunci-sidebar` pada `<html>`** (sumber tunggal kunci localStorage — lihat catatan di bawah) |
+| `public/index.html` | `og:url`, `og:image`, `twitter:image`, teks `#authorized-owner-email`, judul/deskripsi; **atribut `data-kunci-tema`/`data-kunci-sidebar`/`data-kunci-kosmos` pada `<html>`** (sumber tunggal kunci localStorage — lihat catatan di bawah) |
 | `public/js/modules/pengaturan/view.js` | teks `msgkuna.web.app` pada kartu "Teknologi yang Digunakan" |
 | `public/manifest.webmanifest` | nama, deskripsi, ikon (bila rebranding) |
 | `public/js/boot-tema.js` | warna `theme-color` (`#0f172a` gelap / `#0B5FA5` terang) dan kunci localStorage cadangan — **kunci sebenarnya ada di atribut `<html>` pada index.html**; ubah keduanya bersamaan dengan `public/js/tema.js`, `public/manifest.webmanifest`, dan meta `theme-color` di index.html |
