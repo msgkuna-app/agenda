@@ -4,7 +4,9 @@
 > Firestore / Google Cloud Console, serta langkah-langkah bila kepemilikan aplikasi
 > dialihkan ke pemilik (akun Google) lain.
 >
-> Diperbarui: 2026-12-16 — versi aplikasi **v2.14.7** (kedua tab formulir Catatan Singkat kini setinggi sama, jadi berpindah tab tidak melompat;
+> Diperbarui: 2026-12-21 — versi aplikasi **v2.15.1** (latar kosmis: bintang lebih rapat — 24/20/12 per ubin — dan sebagian lebih besar, bulan sabit turun ke bawah bilah kepala pada lebar < 1620 px atau ke margin kanan pada 24vh di lebar >= 1620 px agar utuh terlihat;
+> sebelumnya v2.15.0 menambah latar kosmis bintang, bulan sabit, & nebula murni CSS pada tema gelap dengan sakelar di Pengaturan, sekaligus menghapus pemilih tema bilah sisi;
+> sebelumnya kedua tab formulir Catatan Singkat setinggi sama, jadi berpindah tab tidak melompat;
 > sebelumnya formulir Catatan Singkat memakai editor layar penuh dan isi catatan boleh sampai **100.000 karakter**; sebelumnya dikte suara pada isian catatan singkat **dan** isian Isi
 > Catatan Tambahan untuk pembuatan catatan Google Docs; sebelumnya halaman Pengaturan memakai empat tab dengan baris ringkasan; sebelumnya pratinjau foto di dalam aplikasi lewat
 > modal iframe Drive dengan panah antar-foto; Brankas: penguncian otomatis, cadangan terenkripsi,

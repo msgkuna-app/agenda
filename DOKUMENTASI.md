@@ -4,7 +4,7 @@
 > disimpan, dan bagaimana merawatnya**. Cocok dibaca sebagai pintu masuk sebelum masuk ke
 > dokumen teknis yang lebih rinci.
 >
-> Versi aplikasi: **v2.14.7** · Diperbarui: **2026-12-16** · Alamat: https://msgkuna.web.app
+> Versi aplikasi: **v2.15.1** · Diperbarui: **2026-12-21** · Alamat: https://msgkuna.web.app
 >
 > Dokumen lain:
 > - `PANDUAN-PEMILIK.md` — struktur berkas, database, Firebase, Google Cloud, serah terima
@@ -181,7 +181,7 @@ satu baris ringkasan keadaan.
 | Kartu | Fungsi |
 |---|---|
 | Tema Tampilan | terang/gelap/ikut sistem; tersimpan per perangkat (sejak v2.15.0 satu-satunya pemilih tema — yang di bilah sisi dihapus) |
-| Latar Kosmis | sakelar per perangkat (v2.15.0): bintang berkelip, bulan sabit, dan nebula murni CSS pada tema gelap |
+| Latar Kosmis | sakelar per perangkat (v2.15.0): bintang berkelip, bulan sabit, dan nebula murni CSS pada tema gelap; v2.15.1 bintang lebih rapat (24/20/12 per ubin) dengan sebagian lebih besar, dan bulan sabit diletakkan di bawah bilah kepala (lebar < 1620 px) atau di margin kanan pada 24vh (≥ 1620 px) agar tidak lagi terpotong |
 | Status Kegiatan Otomatis | sakelar per perangkat untuk penyesuaian status otomatis |
 
 **Tab Akun & Drive** — ringkasan: izin Drive, jaringan, dan jumlah folder belum sinkron.
@@ -450,6 +450,7 @@ pembuatan indeks.
 
 | Versi | Pokok perubahan |
 |---|---|
+| v2.15.1 | Tampilan: bintang kosmis lebih rapat (24/20/12 per ubin) & sebagian lebih besar; bulan sabit turun ke bawah bilah kepala (atau margin kanan pada layar lebar) agar utuh terlihat |
 | v2.14.5 | Catatan: tinggi dialog mengikuti isi tab, ruang kosong di bawah formulir hilang |
 | v2.14.6 | Catatan: perpindahan tab dianimasikan (tinggi dialog berubah bertahap, panel memudar masuk) |
 | v2.14.7 | Catatan: tinggi kedua tab formulir disamakan sehingga tidak ada lompatan tinggi atau bilah gulir berkedip |

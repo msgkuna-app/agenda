@@ -807,59 +807,107 @@ html[data-kosmos="aktif"][data-theme="dark"] .latar-kosmis {
 }
 
 /* Bintang: tiga lapis gambar bintang berbeda ukuran dan kerapatan. Ukuran
-   latar tiap lapis sengaja berbeda-beda (prima) supaya pola tidak berulang
-   terlalu jelas saat halaman lebar. */
+   latar tiap lapis sengaja berbeda-beda (bilangan prima: 197/283/389 px)
+   supaya pola tidak berulang terlalu jelas saat halaman lebar. v2.15.1:
+   kerapatan dinaikkan sekitar empat kali lipat (24/20/12 bintang per
+   ubin, dari 6/5/4) dan beberapa bintang terdekat diperbesar sampai
+   radius 3,6 px atas laporan pemilik. */
 .latar-kosmis-bintang {
   background-repeat: repeat;
 }
 .latar-kosmis-bintang--jauh {
-  opacity: 0.55;
-  background-size: 220px 220px;
+  opacity: 0.6;
+  background-size: 197px 197px;
   background-image:
-    radial-gradient(1px 1px at 20px 30px, var(--kosmos-bintang-redup), transparent),
-    radial-gradient(1px 1px at 70px 110px, var(--kosmos-bintang-redup), transparent),
-    radial-gradient(1px 1px at 130px 50px, var(--kosmos-bintang-redup), transparent),
-    radial-gradient(1px 1px at 180px 160px, var(--kosmos-bintang-redup), transparent),
-    radial-gradient(1px 1px at 40px 190px, var(--kosmos-bintang-redup), transparent),
-    radial-gradient(1px 1px at 105px 175px, var(--kosmos-bintang-redup), transparent);
+    radial-gradient(1px 1px at 12px 18px, var(--kosmos-bintang-redup), transparent),
+    radial-gradient(1px 1px at 47px 9px, var(--kosmos-bintang-redup), transparent),
+    radial-gradient(1px 1px at 83px 27px, var(--kosmos-bintang-redup), transparent),
+    radial-gradient(1px 1px at 121px 14px, var(--kosmos-bintang-redup), transparent),
+    radial-gradient(1px 1px at 157px 31px, var(--kosmos-bintang-redup), transparent),
+    radial-gradient(1px 1px at 186px 18px, var(--kosmos-bintang-redup), transparent),
+    radial-gradient(1px 1px at 24px 58px, var(--kosmos-bintang-redup), transparent),
+    radial-gradient(1px 1px at 61px 72px, var(--kosmos-bintang-redup), transparent),
+    radial-gradient(1px 1px at 99px 54px, var(--kosmos-bintang-redup), transparent),
+    radial-gradient(1px 1px at 136px 68px, var(--kosmos-bintang-redup), transparent),
+    radial-gradient(1px 1px at 170px 50px, var(--kosmos-bintang-redup), transparent),
+    radial-gradient(1px 1px at 188px 72px, var(--kosmos-bintang-redup), transparent),
+    radial-gradient(1px 1px at 8px 102px, var(--kosmos-bintang-redup), transparent),
+    radial-gradient(1px 1px at 44px 118px, var(--kosmos-bintang-redup), transparent),
+    radial-gradient(1px 1px at 81px 97px, var(--kosmos-bintang-redup), transparent),
+    radial-gradient(1px 1px at 117px 113px, var(--kosmos-bintang-redup), transparent),
+    radial-gradient(1px 1px at 154px 99px, var(--kosmos-bintang-redup), transparent),
+    radial-gradient(1px 1px at 182px 118px, var(--kosmos-bintang-redup), transparent),
+    radial-gradient(1px 1px at 20px 148px, var(--kosmos-bintang-redup), transparent),
+    radial-gradient(1px 1px at 57px 166px, var(--kosmos-bintang-redup), transparent),
+    radial-gradient(1px 1px at 94px 151px, var(--kosmos-bintang-redup), transparent),
+    radial-gradient(1px 1px at 130px 168px, var(--kosmos-bintang-redup), transparent),
+    radial-gradient(1px 1px at 167px 153px, var(--kosmos-bintang-redup), transparent),
+    radial-gradient(1px 1px at 184px 166px, var(--kosmos-bintang-redup), transparent);
   animation: kosmos-kelip 5.6s ease-in-out infinite alternate;
 }
 .latar-kosmis-bintang--sedang {
   opacity: 0.75;
-  background-size: 310px 310px;
+  background-size: 283px 283px;
   background-image:
-    radial-gradient(1.4px 1.4px at 60px 80px, var(--kosmos-bintang), transparent),
-    radial-gradient(1.4px 1.4px at 210px 40px, var(--kosmos-bintang), transparent),
-    radial-gradient(1.4px 1.4px at 150px 220px, var(--kosmos-bintang), transparent),
-    radial-gradient(1.4px 1.4px at 280px 170px, var(--kosmos-bintang), transparent),
-    radial-gradient(1.4px 1.4px at 30px 260px, var(--kosmos-bintang), transparent);
+    radial-gradient(1.4px 1.4px at 30px 32px, var(--kosmos-bintang), transparent),
+    radial-gradient(1.4px 1.4px at 78px 44px, var(--kosmos-bintang), transparent),
+    radial-gradient(2.2px 2.2px at 128px 28px, var(--kosmos-bintang), transparent),
+    radial-gradient(1.4px 1.4px at 180px 40px, var(--kosmos-bintang), transparent),
+    radial-gradient(1.4px 1.4px at 232px 34px, var(--kosmos-bintang), transparent),
+    radial-gradient(1.6px 1.6px at 36px 100px, var(--kosmos-bintang), transparent),
+    radial-gradient(1.8px 1.8px at 84px 112px, var(--kosmos-bintang), transparent),
+    radial-gradient(1.4px 1.4px at 136px 102px, var(--kosmos-bintang), transparent),
+    radial-gradient(1.4px 1.4px at 184px 116px, var(--kosmos-bintang), transparent),
+    radial-gradient(1.8px 1.8px at 236px 106px, var(--kosmos-bintang), transparent),
+    radial-gradient(1.6px 1.6px at 28px 170px, var(--kosmos-bintang), transparent),
+    radial-gradient(1.4px 1.4px at 80px 182px, var(--kosmos-bintang), transparent),
+    radial-gradient(1.4px 1.4px at 132px 168px, var(--kosmos-bintang), transparent),
+    radial-gradient(2px 2px at 182px 184px, var(--kosmos-bintang), transparent),
+    radial-gradient(1.4px 1.4px at 234px 172px, var(--kosmos-bintang), transparent),
+    radial-gradient(2px 2px at 40px 240px, var(--kosmos-bintang), transparent),
+    radial-gradient(1.4px 1.4px at 88px 252px, var(--kosmos-bintang), transparent),
+    radial-gradient(1.4px 1.4px at 138px 244px, var(--kosmos-bintang), transparent),
+    radial-gradient(1.4px 1.4px at 188px 256px, var(--kosmos-bintang), transparent),
+    radial-gradient(1.4px 1.4px at 238px 248px, var(--kosmos-bintang), transparent);
   animation: kosmos-kelip 4.2s ease-in-out infinite alternate;
   animation-delay: -1.8s;
 }
 .latar-kosmis-bintang--dekat {
   opacity: 0.9;
-  background-size: 430px 430px;
+  background-size: 389px 389px;
   background-image:
-    radial-gradient(2px 2px at 90px 120px, #ffffff, transparent),
-    radial-gradient(2px 2px at 330px 70px, var(--kosmos-bintang), transparent),
-    radial-gradient(1.8px 1.8px at 240px 320px, var(--kosmos-bintang), transparent),
-    radial-gradient(2px 2px at 390px 270px, #ffffff, transparent);
+    radial-gradient(3.6px 3.6px at 64px 82px, #ffffff, transparent),
+    radial-gradient(3.2px 3.2px at 310px 52px, #ffffff, transparent),
+    radial-gradient(2.9px 2.9px at 120px 224px, #ffffff, transparent),
+    radial-gradient(2.6px 2.6px at 154px 38px, var(--kosmos-bintang), transparent),
+    radial-gradient(2.6px 2.6px at 270px 150px, #ffffff, transparent),
+    radial-gradient(2.2px 2.2px at 236px 106px, var(--kosmos-bintang), transparent),
+    radial-gradient(2.1px 2.1px at 30px 188px, var(--kosmos-bintang), transparent),
+    radial-gradient(2.4px 2.4px at 208px 290px, var(--kosmos-bintang), transparent),
+    radial-gradient(2.8px 2.8px at 336px 232px, var(--kosmos-bintang), transparent),
+    radial-gradient(2.2px 2.2px at 150px 342px, var(--kosmos-bintang), transparent),
+    radial-gradient(2.1px 2.1px at 306px 352px, var(--kosmos-bintang), transparent),
+    radial-gradient(2.3px 2.3px at 52px 300px, var(--kosmos-bintang), transparent);
   animation: kosmos-kelip 3.4s ease-in-out infinite alternate;
   animation-delay: -0.9s;
 }
 
-/* Kilau bintang: empat sudut tipis di sekitar dua bintang paling terang. */
+/* Kilau bintang: sudut tipis di sekitar empat bintang paling terang. */
 .latar-kosmis-bintang--dekat::after {
   content: "";
   position: absolute;
   inset: 0;
   background-repeat: repeat;
-  background-size: 430px 430px;
+  background-size: 389px 389px;
   background-image:
-    radial-gradient(10px 1px at 90px 120px, rgba(255, 255, 255, 0.55), transparent),
-    radial-gradient(1px 10px at 90px 120px, rgba(255, 255, 255, 0.55), transparent),
-    radial-gradient(9px 1px at 390px 270px, rgba(255, 255, 255, 0.5), transparent),
-    radial-gradient(1px 9px at 390px 270px, rgba(255, 255, 255, 0.5), transparent);
+    radial-gradient(14px 1px at 64px 82px, rgba(255, 255, 255, 0.6), transparent),
+    radial-gradient(1px 14px at 64px 82px, rgba(255, 255, 255, 0.6), transparent),
+    radial-gradient(12px 1px at 310px 52px, rgba(255, 255, 255, 0.55), transparent),
+    radial-gradient(1px 12px at 310px 52px, rgba(255, 255, 255, 0.55), transparent),
+    radial-gradient(9px 1px at 120px 224px, rgba(255, 255, 255, 0.4), transparent),
+    radial-gradient(1px 9px at 120px 224px, rgba(255, 255, 255, 0.4), transparent),
+    radial-gradient(8px 1px at 270px 150px, rgba(255, 255, 255, 0.45), transparent),
+    radial-gradient(1px 8px at 270px 150px, rgba(255, 255, 255, 0.45), transparent);
   animation: kosmos-kilau 7s ease-in-out infinite;
 }
 
@@ -888,12 +936,23 @@ html[data-kosmos="aktif"][data-theme="dark"] .latar-kosmis {
   100% { transform: translate3d(3%, 2%, 0) scale(1.1); }
 }
 
-/* Bulan sabit: piringan pucat dipotong mask membentuk sabit, berhalo lembut. */
+/* Bulan sabit: piringan pucat dipotong mask membentuk sabit, berhalo lembut.
+   v2.15.1: dahulu menempel di tepi atas (top 5vh) sehingga terasa "terlalu
+   ke atas" dan setengah tertutup bilah kepala. Letaknya kini dibedakan:
+   - Lebar < 1620 px: kartu dashboard memenuhi seluruh lebar kerja, jadi
+     satu-satunya langit yang lapang ada di pita tepat di bawah bilah
+     kepala. Bulan dibuat lebih kecil agar utuh di pita itu (terukur 96-
+     100% sabit terlihat pada posisi gulir teratas, lebar 622-1602 px).
+   - Lebar >= 1620 px: kolom konten 75rem menyisakan margin kanan sekitar
+     120 px pada 1620 px (di luar ±17 px bilah gulir) dan makin lebar di
+     atasnya, sehingga bulan boleh turun ke 24vh dan duduk tenang di
+     margin itu dengan ukuran penuh.
+   Sisi sabit yang menyala menghadap kiri-bawah, ke arah pusat layar. */
 .latar-kosmis-bulan {
   inset: auto;
-  top: clamp(1.25rem, 5vh, 3.5rem);
-  right: clamp(1.5rem, 6vw, 5rem);
-  width: clamp(3.25rem, 6vw, 5rem);
+  top: calc(var(--header-height) + env(safe-area-inset-top, 0px) + 0.25rem);
+  right: clamp(0.75rem, 1vw, 1rem);
+  width: 2.5rem;
   aspect-ratio: 1;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 35%, #fdfbf3 0%, #e8eef8 45%, #b9c9e0 100%);
@@ -901,9 +960,19 @@ html[data-kosmos="aktif"][data-theme="dark"] .latar-kosmis {
     0 0 18px rgba(226, 238, 255, 0.55),
     0 0 52px rgba(147, 197, 253, 0.32),
     0 0 110px rgba(125, 211, 252, 0.18);
+  /* Lubang mask di kanan atas: sabit tersisa di sisi kiri-bawah piringan,
+     memakai bagian piringan yang paling terang. */
   -webkit-mask: radial-gradient(circle at 68% 30%, transparent 0 58%, #000 60%);
   mask: radial-gradient(circle at 68% 30%, transparent 0 58%, #000 60%);
   animation: kosmos-bulan-cahaya 9s ease-in-out infinite alternate;
+}
+/* Layar lebar (>= 1620 px): bulan turun ke 24vh di margin kanan yang kosong. */
+@media (min-width: 1620px) {
+  .latar-kosmis-bulan {
+    top: clamp(6.5rem, 24vh, 14rem);
+    right: clamp(1rem, 1.5vw, 2.5rem);
+    width: clamp(3.25rem, 6vw, 5rem);
+  }
 }
 @keyframes kosmos-bulan-cahaya {
   0% { filter: brightness(0.96); }
@@ -920,6 +989,8 @@ html[data-kosmos="aktif"][data-theme="dark"] .latar-kosmis {
     top: auto;
     bottom: clamp(1rem, 4vh, 2.5rem);
     right: clamp(1rem, 5vw, 2rem);
+    /* Ukuran ponsel dipertahankan seperti v2.15.0. */
+    width: clamp(3.25rem, 6vw, 5rem);
     opacity: 0.85;
   }
 }

@@ -41,7 +41,7 @@ public/
   manifest.webmanifest
   sw.js                 (149 baris)
   css/
-    style.css           (6.693 baris)
+    style.css           (6.945 baris)
   icons/                (7 berkas ikon)
   js/
     main.js             (entry point/orkestrator; Tahap 5: rename dari app.js; dashboard SUDAH dipindah)
