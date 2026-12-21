@@ -54,6 +54,8 @@ C:\agenda-arsip\
                            keamanan, cara pakai, deploy, dan batasan
   PANDUAN-AKUN-LAIN.md     panduan memakai aplikasi dengan akun Google lain (serah terima,
                            salinan terpisah, dua akun berbagi data, perangkat lain)
+  PANDUAN-TANPA-GOOGLE.md  panduan mengalihkan aplikasi tanpa infrastruktur Google (peta
+                           ketergantungan, kontrak layanan, ekspor data, pilihan pengganti)
   public\
     index.html             seluruh kerangka layar, section, dan modal (satu berkas)
     manifest.webmanifest   metadata PWA (nama, ikon, pintasan, share_target v1.8.81)

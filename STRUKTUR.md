@@ -166,3 +166,5 @@ Baris "DIHAPUS" dipertahankan sebagai jejak lokasi baru. Kolom "Kondisi": S=serv
 - `CHANGELOG.md` — riwayat versi, progres tahap refactor, catatan per versi & operasional, temuan audit 2026-11-21
 - `RENCANA.md` — usulan pengembangan yang belum dikerjakan, yang ditahan, dan yang sudah ditolak
 - `PANDUAN-PEMILIK.md` — struktur aplikasi, skema database, pengaturan Firebase/Google Cloud, panduan ganti pemilik
+- `PANDUAN-AKUN-LAIN.md` — memakai aplikasi dengan akun Google lain
+- `PANDUAN-TANPA-GOOGLE.md` — mengalihkan aplikasi tanpa infrastruktur Google (hosting, login, database, berkas)

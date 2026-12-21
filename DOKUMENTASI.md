@@ -9,6 +9,8 @@
 > Dokumen lain:
 > - `PANDUAN-PEMILIK.md` — struktur berkas, database, Firebase, Google Cloud, serah terima
 > - `PANDUAN-AKUN-LAIN.md` — memakai aplikasi dengan akun Google lain
+> - `PANDUAN-TANPA-GOOGLE.md` — mengalihkan aplikasi tanpa infrastruktur Google (hosting, login,
+>   database, penyimpanan berkas)
 > - `STRUKTUR.md` — catatan arsitektur & riwayat refactoring
 > - `CHANGELOG.md` — riwayat versi
 > - `RENCANA.md` — usulan yang belum dikerjakan

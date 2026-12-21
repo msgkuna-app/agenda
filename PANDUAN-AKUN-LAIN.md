@@ -4,7 +4,8 @@
 > Google selain `msgkuna.app@gmail.com`?**
 >
 > Dokumen pendamping: `PANDUAN-PEMILIK.md` (struktur aplikasi, database, Firebase, dan serah
-> terima proyek). Rencana pengembangan: `RENCANA.md`. Riwayat versi: `CHANGELOG.md`.
+> terima proyek). Bila yang diinginkan bukan akun lain melainkan **lepas dari infrastruktur
+> Google**, lihat `PANDUAN-TANPA-GOOGLE.md`. Rencana pengembangan: `RENCANA.md`. Riwayat versi: `CHANGELOG.md`.
 >
 > Diperbarui: 2026-12-16 — versi aplikasi **v2.12.0**
 
