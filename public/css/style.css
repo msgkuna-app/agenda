@@ -2004,6 +2004,22 @@ html[data-kosmos="aktif"][data-theme="dark"] .latar-kosmis {
   flex-shrink: 0;
   color: var(--color-text-secondary);
 }
+.aksi-menu-item-bahaya {
+  color: var(--color-danger-text);
+}
+.aksi-menu-item-bahaya:hover:not(:disabled) {
+  background: var(--color-danger-bg);
+}
+.aksi-menu-item-bahaya > svg {
+  color: var(--color-danger-text);
+}
+/* Popover menu membalik ke atas tombol pemicu bila ruang di bawah layar tidak
+   cukup (v2.17.0), mis. tombol titik-tiga kartu di dekat tepi bawah layar. */
+.aksi-menu-popover.popover-atas,
+.doc-kebab-popover.popover-atas {
+  top: auto;
+  bottom: calc(100% + var(--space-1));
+}
 
 .filter-card {
   padding: var(--space-4);
@@ -3585,15 +3601,16 @@ html[data-kosmos="aktif"][data-theme="dark"] .latar-kosmis {
 .doc-col-type,
 .doc-col-size,
 .doc-col-date,
-.doc-col-activity,
-.doc-desktop-actions {
+.doc-col-activity {
   display: none;
 }
 .doc-col-actions {
   flex-shrink: 0;
   position: relative;
 }
-.doc-mobile-kebab-wrap {
+/* Satu menu titik-tiga untuk semua lebar (v2.17.0): empat tombol ikon per baris
+   diganti satu tombol ikon berbingkai agar kolom Aksi cukup ±2,5rem. */
+.doc-kebab-wrap {
   position: relative;
   display: inline-flex;
 }
@@ -3637,19 +3654,19 @@ html[data-kosmos="aktif"][data-theme="dark"] .latar-kosmis {
 .doc-kebab-item-danger:hover {
   background: var(--color-danger-bg);
 }
-.doc-action-danger:hover:not(:disabled) {
-  background: var(--color-danger-bg);
-  color: var(--color-danger-text);
-}
 
-@media (min-width: 1024.02px), (min-width: 768px) and (orientation: landscape) {
+/* Tabel hanya untuk lebar desktop (v2.17.0). Sebelumnya lanskap 768–1023 px ikut
+   memakai tabel, padahal dengan bilah sisi 240 px ruang kerjanya tidak cukup
+   sehingga baris meluber ke kanan; lebar itu kini memakai daftar kartu seperti
+   layar sempit. */
+@media (min-width: 1024.02px) {
   .doc-list-header,
   .doc-list-row {
     display: grid;
     grid-template-columns: minmax(14rem, 2.2fr) minmax(7.25rem, 1fr) minmax(
         5.75rem,
         0.75fr
-      ) minmax(4.75rem, 0.6fr) minmax(7rem, 0.85fr) minmax(7.5rem, 1fr) 10rem;
+      ) minmax(4.75rem, 0.6fr) minmax(7rem, 0.85fr) minmax(7.5rem, 1fr) 3.25rem;
     align-items: center;
     gap: var(--space-3);
   }
@@ -3668,8 +3685,7 @@ html[data-kosmos="aktif"][data-theme="dark"] .latar-kosmis {
     padding-right: var(--space-2);
   }
   .doc-badge-mobile-only,
-  .doc-mobile-meta-line,
-  .doc-mobile-kebab-wrap {
+  .doc-mobile-meta-line {
     display: none !important;
   }
 
@@ -3685,16 +3701,24 @@ html[data-kosmos="aktif"][data-theme="dark"] .latar-kosmis {
     color: var(--color-text-secondary);
     font-variant-numeric: tabular-nums;
   }
-  .doc-desktop-actions {
-    display: inline-flex;
-    align-items: center;
+  .doc-col-actions {
+    display: flex;
     justify-content: flex-end;
-    gap: var(--space-1);
-    width: 100%;
   }
-  .doc-desktop-actions .icon-btn {
-    min-width: 2.25rem;
-    min-height: 2.25rem;
+}
+
+/* Desktop sempit 1024–1199 px (v2.17.0): dengan bilah sisi terbuka (240 px) lebar
+   kerja tinggal ±700 px, di bawah jumlah lebar minimum kolom di atas, sehingga
+   baris meluber ke kanan. Batas minimum kolom diturunkan agar baris tetap pas di
+   dalam kartu sampai 1024 px; badge kategori "Tanpa Kategori" (±7,25rem) tetap
+   satu baris berkat kolom kategori 9rem. */
+@media (min-width: 1024.02px) and (max-width: 1199.98px) {
+  .doc-list-header,
+  .doc-list-row {
+    grid-template-columns: minmax(8rem, 2.2fr) minmax(9rem, 1fr) minmax(
+        4.25rem,
+        0.75fr
+      ) minmax(3.5rem, 0.6fr) minmax(5.25rem, 0.85fr) minmax(5.25rem, 1fr) 3.25rem;
   }
 }
 

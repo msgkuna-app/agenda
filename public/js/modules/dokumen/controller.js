@@ -63,6 +63,7 @@ import { formatUkuranBerkas, infoJenisBerkasMime } from "./format.js";
 import { mintaBukaRahasia } from "../rahasia/index.js";
 import { pastikanFolderTujuanKategoriSiap } from "./folder.js";
 import { tampilkanToast } from "../../shared/toast.js";
+import { aturArahPopover } from "../../shared/menu-aksi.js";
 import {
   perbaruiPilihanHariLampiran,
   ambilTanggalLampiranTerpilih,
@@ -961,6 +962,7 @@ export function initHalamanDokumen() {
           idMenuTitikTigaTerbuka = id;
           menuEl.hidden = false;
           btnAksi.setAttribute("aria-expanded", "true");
+          if (menuEl instanceof HTMLElement) aturArahPopover(menuEl);
         }
         return;
       }
@@ -989,7 +991,7 @@ export function initHalamanDokumen() {
   document.addEventListener("click", (e) => {
     if (!idMenuTitikTigaTerbuka) return;
     const t = e.target instanceof Element ? e.target : null;
-    if (t && t.closest(".doc-mobile-kebab-wrap")) return;
+    if (t && t.closest(".doc-kebab-wrap")) return;
     tutupMenuTitikTigaDokumen();
   });
 

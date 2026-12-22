@@ -12,6 +12,7 @@
  */
 import { DAFTAR_STATUS_KEGIATAN } from "../../config/constants.js";
 import { escapeHtml, svgIkon, tautanLokasiPeta, namaTampilLokasi } from "../../util-html.js";
+import { htmlTombolAksiLainnya } from "../../shared/menu-aksi.js";
 import { jumlahHariRentang } from "../../util-tanggal.js";
 import { saringLampiranHari, labelTanggalLampiran } from "../../lampiran-hari.js";
 import { getDaftarFoto } from "../foto/state.js";
@@ -30,6 +31,11 @@ const IKON_JAM = svgIkon('<circle cx="12" cy="12" r="10"/><polyline points="12 6
 const IKON_LOKASI = svgIkon('<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>', 15);
 const IKON_CATATAN = svgIkon('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>', 15);
 const IKON_GEMBOK = svgIkon('<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>', 14);
+// Ikon butir menu "Aksi lainnya" kartu (v2.17.0).
+const IKON_MENU_NOTULENSI = svgIkon('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>', 16);
+const IKON_MENU_UBAH = svgIkon('<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>', 16);
+const IKON_MENU_DUPLIKAT = svgIkon('<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>', 16);
+const IKON_MENU_HAPUS = svgIkon('<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>', 16);
 
 // Nama aksi tombol kartu per konteks. Halaman Kegiatan memakai aksi tanpa
 // akhiran; halaman Jadwal memakai akhiran "-jadwal" agar controller masing-masing
@@ -163,6 +169,40 @@ export function renderKartuKegiatan(item, opsi = {}) {
     ? `${infoJam}${infoRentang}${infoLokasi}${infoCatatan}`
     : `${infoRentang}${infoJam}${infoLokasi}${infoCatatan}`;
 
+  // Kaki kartu cukup memuat satu tombol utama (Rincian) + satu menu titik-tiga
+  // "Aksi lainnya" (v2.17.0) agar lima tombol tidak lagi memenuhi lebar kartu.
+  // Butir menu tetap membawa data-action/data-id/data-tanggal, sehingga delegasi
+  // controller Kegiatan maupun Jadwal bekerja tanpa perubahan.
+  const idAksi = item.id;
+  const menuAksi = htmlTombolAksiLainnya({
+    label: `Aksi lainnya untuk ${item.judul}`,
+    judul: "Aksi lainnya",
+    items: [
+      {
+        label: "Buat notulensi",
+        ikon: IKON_MENU_NOTULENSI,
+        atribut: {
+          "data-action": aksi.notulensi,
+          "data-id": idAksi,
+          "data-tanggal": tampilkanPerHari ? tanggalHari : "",
+          title: !sedangOnline ? "Tidak ada koneksi internet. Pembuatan notulensi Google Docs memerlukan internet." : ""
+        },
+        nonaktif: !sedangOnline
+      },
+      { label: "Ubah", ikon: IKON_MENU_UBAH, atribut: { "data-action": aksi.ubah, "data-id": idAksi } },
+      {
+        label: "Duplikat",
+        ikon: IKON_MENU_DUPLIKAT,
+        atribut: {
+          "data-action": aksi.duplikat,
+          "data-id": idAksi,
+          title: "Buat kegiatan baru dengan isian yang sama, bertanggal hari ini"
+        }
+      },
+      { label: "Hapus", ikon: IKON_MENU_HAPUS, atribut: { "data-action": aksi.hapus, "data-id": idAksi }, bahaya: true }
+    ]
+  });
+
   return `<article class="${kelasKartu}${item.status === "Selesai" ? " is-completed" : ""}${item.status === "Dibatalkan" ? " is-cancelled" : ""}" data-id="${escapeHtml(item.id)}">
     <div class="kegiatan-card-top">
       <div class="kegiatan-badges-row">
@@ -183,10 +223,7 @@ export function renderKartuKegiatan(item, opsi = {}) {
     ${htmlBlokLampiran(item, tampilkanPerHari, tanggalHari, hariKe, totalHari)}
     <div class="kegiatan-card-footer kegiatan-card-footer-wrap">
       <button type="button" class="btn-secondary btn-sm-touch" data-action="${aksi.detail}" data-id="${escapeHtml(item.id)}"${attrTanggal}>Rincian${catatanTerkait.length > 0 ? ` (${catatanTerkait.length})` : ""}</button>
-      <button type="button" class="btn-secondary btn-sm-touch" data-action="${aksi.notulensi}" data-id="${escapeHtml(item.id)}" data-tanggal="${escapeHtml(tampilkanPerHari ? tanggalHari : "")}"${!sedangOnline ? ' disabled title="Tidak ada koneksi internet. Pembuatan notulensi Google Docs memerlukan internet."' : ""}>Buat notulensi</button>
-      <button type="button" class="btn-secondary btn-sm-touch" data-action="${aksi.ubah}" data-id="${escapeHtml(item.id)}">Ubah</button>
-      <button type="button" class="btn-secondary btn-sm-touch" data-action="${aksi.duplikat}" data-id="${escapeHtml(item.id)}" title="Buat kegiatan baru dengan isian yang sama, bertanggal hari ini">Duplikat</button>
-      <button type="button" class="btn-danger-outline btn-sm-touch" data-action="${aksi.hapus}" data-id="${escapeHtml(item.id)}">Hapus</button>
+      ${menuAksi}
     </div>
   </article>`;
 }

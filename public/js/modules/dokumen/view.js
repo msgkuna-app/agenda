@@ -431,25 +431,13 @@ export function renderDaftarDokumen() {
         </div>
 
         <div class="doc-col-actions">
-          <div class="doc-desktop-actions">
-            <button type="button" class="icon-btn" data-doc-action="preview" data-id="${escapeHtml(item.id)}" title="Pratinjau dokumen" aria-label="Pratinjau ${escapeHtml(namaUtama)}">
-              ${svgIkon('<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>', 17)}
-            </button>
-            <a href="${escapeHtml(tautanAman)}" target="_blank" rel="noopener noreferrer" class="icon-btn" title="Buka di Drive" aria-label="Buka ${escapeHtml(namaUtama)} di Google Drive">
-              ${svgIkon('<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>', 17)}
-            </a>
-            <button type="button" class="icon-btn" data-doc-action="edit" data-id="${escapeHtml(item.id)}" title="Ubah metadata" aria-label="Ubah metadata ${escapeHtml(namaUtama)}">
-              ${svgIkon('<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>', 17)}
-            </button>
-            <button type="button" class="icon-btn doc-action-danger" data-doc-action="delete" data-id="${escapeHtml(item.id)}" title="Pindahkan ke Sampah" aria-label="Pindahkan ${escapeHtml(namaUtama)} ke Sampah">
-              ${svgIkon('<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>', 17)}
-            </button>
-          </div>
-
-          <div class="doc-mobile-kebab-wrap">
+          <!-- Satu menu titik-tiga untuk semua lebar (v2.17.0). Sebelumnya kolom
+               ini memuat empat tombol ikon pada layar lebar; kini aksinya sama
+               dengan menu di layar sempit agar baris tetap ringkas. -->
+          <div class="doc-kebab-wrap">
             <button
               type="button"
-              class="icon-btn doc-kebab-btn"
+              class="icon-btn icon-btn-bordered doc-kebab-btn"
               data-doc-action="toggle-menu"
               data-id="${escapeHtml(item.id)}"
               aria-haspopup="menu"
@@ -474,7 +462,7 @@ export function renderDaftarDokumen() {
               </button>
               <button type="button" class="doc-kebab-item doc-kebab-item-danger" role="menuitem" data-doc-action="delete" data-id="${escapeHtml(item.id)}">
                 ${svgIkon('<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>', 16)}
-                <span>Pindahkan</span>
+                <span>Pindahkan ke Sampah</span>
               </button>
             </div>
           </div>

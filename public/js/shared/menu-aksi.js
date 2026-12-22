@@ -1,15 +1,18 @@
 /**
- * Menu "Aksi Lainnya" Halaman (v2.16.0)
- * Satu tombol ikon titik-tiga yang membuka daftar aksi sekunder sebuah halaman,
- * agar kepala halaman cukup memuat satu tombol utama + satu ikon (bukan deretan
- * tombol yang menghabiskan ruang, terutama di layar sempit).
+ * Menu "Aksi Lainnya" (v2.16.0; dipakai kartu kegiatan sejak v2.17.0)
+ * Satu tombol ikon titik-tiga yang membuka daftar aksi sekunder sebuah halaman
+ * atau sebuah kartu, agar kepala halaman/kaki kartu cukup memuat satu tombol
+ * utama + satu ikon (bukan deretan tombol yang menghabiskan ruang, terutama di
+ * layar sempit).
  *
  * Markup dibuat oleh `htmlTombolAksiLainnya()` di view masing-masing; berkas ini
  * hanya menangani perilakunya lewat delegasi pada `document`: membuka/menutup,
  * menutup saat klik di luar/Escape/fokus keluar/gulir/ubah ukuran, dan
  * mengembalikan fokus ke tombol pemicu. Tombol aksi di dalam menu TETAP memakai
  * id aslinya (mis. `#btn-rapikan-dokumen-drive`) sehingga pengikatan controller
- * dan penonaktifan saat luring tidak perlu diubah.
+ * dan penonaktifan saat luring tidak perlu diubah. Butir kartu tidak ber-id;
+ * atribut `data-action`/`data-id`/`data-tanggal` dibawa lewat `atribut` agar
+ * delegasi controller yang sudah ada tetap bekerja.
  */
 import { escapeHtml, svgIkon } from "../util-html.js";
 
@@ -27,21 +30,37 @@ let sudahDipasang = false;
 
 /**
  * Membangun markup tombol "Aksi lainnya" beserta menu aksinya.
- * Setiap butir boleh membawa `ikon` (string SVG) dan `id` tombol aslinya.
+ * Setiap butir boleh membawa `ikon` (string SVG), `id` tombol aslinya,
+ * `atribut` (objek atribut data dan title tambahan), `nonaktif` (tombol disabled) dan
+ * `bahaya` (warna aksi berbahaya).
  *
- * @param {{ label?: string, items?: Array<{ id?: string, label: string, ikon?: string }> }} [opsi]
+ * @param {{
+ *   label?: string,
+ *   judul?: string,
+ *   items?: Array<{
+ *     id?: string, label: string, ikon?: string,
+ *     atribut?: Record<string, string>, nonaktif?: boolean, bahaya?: boolean
+ *   }>
+ * }} [opsi] `judul` menggantikan teks `title` tombol pemicu (bawaannya `label`).
  * @returns {string}
  */
 export function htmlTombolAksiLainnya(opsi = {}) {
   const label = opsi.label || "Aksi lainnya";
   const items = Array.isArray(opsi.items) ? opsi.items : [];
   const butir = items
-    .map(
-      (item) => `<button type="button" class="aksi-menu-item" role="menuitem"${
+    .map((item) => {
+      const atribut = Object.entries(item.atribut || {})
+        .filter(([, nilai]) => nilai !== undefined && nilai !== null && nilai !== "")
+        .map(([nama, nilai]) => ` ${nama}="${escapeHtml(nilai)}"`)
+        .join("");
+      const kelas = item.bahaya ? "aksi-menu-item aksi-menu-item-bahaya" : "aksi-menu-item";
+      return `<button type="button" class="${kelas}" role="menuitem"${
         item.id ? ` id="${escapeHtml(item.id)}"` : ""
-      }>${item.ikon || ""}<span>${escapeHtml(item.label)}</span></button>`
-    )
+      }${atribut}${item.nonaktif ? " disabled" : ""}>${item.ikon || ""}<span>${escapeHtml(item.label)}</span></button>`;
+    })
     .join("");
+
+  const judul = opsi.judul || label;
 
   return `<div class="aksi-menu-wrap">
       <button
@@ -50,7 +69,7 @@ export function htmlTombolAksiLainnya(opsi = {}) {
         aria-haspopup="menu"
         aria-expanded="false"
         aria-label="${escapeHtml(label)}"
-        title="${escapeHtml(label)}"
+        title="${escapeHtml(judul)}"
       >${IKON_TITIK_TIGA}</button>
       <div class="aksi-menu-popover" role="menu" aria-label="${escapeHtml(label)}" hidden>${butir}</div>
     </div>`;
@@ -72,8 +91,29 @@ function bukaMenuAksi(tombol, popover) {
   popover.hidden = false;
   tombol.setAttribute("aria-expanded", "true");
   menuTerbuka = { tombol, popover };
+  aturArahPopover(popover);
   const pertama = popover.querySelector("button:not([disabled])");
-  if (pertama instanceof HTMLElement) pertama.focus();
+  // preventScroll: tombol pemicu di kartu dekat tepi bawah layar tidak boleh
+  // memicu gulir (yang akan menutup menu lewat pendengar scroll di bawah).
+  if (pertama instanceof HTMLElement) pertama.focus({ preventScroll: true });
+}
+
+/**
+ * Membalik popover ke atas tombol pemicu bila membuka ke bawah akan keluar
+ * dari tepi bawah layar dan ruang di atasnya cukup. Dipakai menu kepala
+ * halaman, kartu kegiatan, dan menu titik-tiga daftar Dokumen.
+ *
+ * @param {HTMLElement} popover
+ */
+export function aturArahPopover(popover) {
+  popover.classList.remove("popover-atas");
+  const rect = popover.getBoundingClientRect();
+  const pemicu = popover.parentElement;
+  if (!pemicu) return;
+  const batasAtas = pemicu.getBoundingClientRect().top;
+  if (rect.bottom > window.innerHeight - 8 && batasAtas > rect.height + 8) {
+    popover.classList.add("popover-atas");
+  }
 }
 
 function tanganiKlik(e) {
