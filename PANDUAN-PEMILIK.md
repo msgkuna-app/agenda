@@ -4,7 +4,7 @@
 > Firestore / Google Cloud Console, serta langkah-langkah bila kepemilikan aplikasi
 > dialihkan ke pemilik (akun Google) lain.
 >
-> Diperbarui: 2026-12-23 — versi aplikasi **v2.18.0** (koleksi baru `proyek` + kolom `proyekId` pada `kegiatan`, modul Proyek dengan timeline kegiatan; aturan Firestore sudah di-deploy 2026-12-23, hosting belum);
+> Diperbarui: 2026-12-23 — versi aplikasi **v2.18.0** (koleksi baru `proyek` + kolom `proyekId` pada `kegiatan`, modul Proyek dengan timeline kegiatan; aturan Firestore dan hosting sudah di-deploy 2026-12-23);
 > sebelumnya v2.17.0 memindahkan aksi kartu kegiatan dan baris dokumen ke menu titik-tiga; sebelumnya v2.16.0 memindahkan aksi sekunder kepala halaman ke menu titik-tiga dan menghapus transisi lebar bilah sisi; sebelumnya v2.15.2: halaman "Tempat Sampah" dinamai "Sampah" di menu, judul, tombol, dan pesan; panah `<` di sudut kiri atas bilah sisi dihapus dan ikon aplikasi kalender menjadi tombol ciut/melabar di layar ≥ 600 px, sedangkan di mode laci ikon tetap murni lambang;
 > sebelumnya v2.15.1 membuat bintang lebih rapat — 24/20/12 per ubin — dan sebagian lebih besar, bulan sabit turun ke bawah bilah kepala pada lebar < 1620 px atau ke margin kanan pada 24vh di lebar >= 1620 px agar utuh terlihat;
 > sebelumnya v2.15.0 menambah latar kosmis bintang, bulan sabit, & nebula murni CSS pada tema gelap dengan sakelar di Pengaturan, sekaligus menghapus pemilih tema bilah sisi;
