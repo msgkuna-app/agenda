@@ -5,6 +5,7 @@
  * menulis state; hanya membaca dari inti.js.
  */
 import { escapeHtml } from "../../util-html.js";
+import { htmlTombolAksiLainnya } from "../../shared/menu-aksi.js";
 import {
   isBrankasSudahDisetel,
   isBrankasTerbuka,
@@ -296,9 +297,11 @@ export function renderHalamanBrankas(opsi = {}) {
         <p class="section-heading-subtitle">${daftar.length} entri tersimpan. Isi terdekripsi hanya selama sesi ini.</p>
       </div>
       <div class="section-header-actions">
-        <button type="button" id="brankas-ekspor-btn" class="btn-secondary">Unduh Cadangan Terenkripsi</button>
-        <button type="button" id="brankas-ganti-btn" class="btn-secondary">Ganti Sandi Utama</button>
         <button type="button" id="brankas-kunci-btn" class="btn-secondary">Kunci Brankas</button>
+        ${htmlTombolAksiLainnya({ items: [
+          { id: "brankas-ekspor-btn", label: "Unduh Cadangan Terenkripsi" },
+          { id: "brankas-ganti-btn", label: "Ganti Sandi Utama" }
+        ] })}
       </div>
     </div>
     ${pesan}

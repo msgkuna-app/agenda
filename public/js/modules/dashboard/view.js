@@ -33,6 +33,7 @@ import {
   tautanAmanGoogleDocs,
 } from "../../modules/catatan/index.js";
 import { formatTanggalLengkapIndonesia, formatTanggalRingkasIndonesia, urutkanKegiatanKronologis } from "../../jadwal.js";
+import { htmlTombolAksiLainnya } from "../../shared/menu-aksi.js";
 import {
   getStatusCadangan,
   hitungSelisihHariCadangan,
@@ -77,8 +78,10 @@ function pastikanKerangkaDashboard() {
         <p id="dashboard-subtitle-tanggal" class="section-heading-subtitle"></p>
       </div>
       <div class="section-header-actions">
-        <button type="button" id="btn-dashboard-buka-jadwal" class="btn-secondary">${svgIkon('<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>', 17)}<span>Buka Jadwal</span></button>
         <button type="button" id="btn-dashboard-tambah-kegiatan" class="btn-primary">${svgIkon('<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>', 18, 2.2)}<span>Tambah kegiatan</span></button>
+        ${htmlTombolAksiLainnya({ items: [
+          { id: "btn-dashboard-buka-jadwal", label: "Buka Jadwal", ikon: svgIkon('<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>', 17) }
+        ] })}
       </div>
     </div>
     <div id="dashboard-backup-reminder-banner" class="backup-reminder-banner" role="status" hidden></div>

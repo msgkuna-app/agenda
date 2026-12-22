@@ -54,4 +54,12 @@ export function initTooltipSidebar() {
   });
 
   sidebar.addEventListener("focusout", sembunyikan);
+
+  // Klik pada tombol ber-tooltip (mis. tombol ciut/perluas bilah sisi) langsung
+  // menyembunyikan tooltip: setelah bilah sisi berubah lebar/keadaan, tooltip
+  // lama akan melayang di posisi yang salah sampai penunjuk digeser (v2.16.0).
+  sidebar.addEventListener("click", (e) => {
+    const target = e.target instanceof Element ? e.target.closest("[data-tooltip]") : null;
+    if (target) sembunyikan();
+  });
 }

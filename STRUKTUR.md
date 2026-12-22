@@ -3,7 +3,7 @@
 > Berkas acuan untuk Project Claude. Perbarui setiap selesai satu tahap refactoring,
 > lalu hapus versi lama di Project dan unggah versi baru.
 
-Terakhir diperbarui: 2026-12-21
+Terakhir diperbarui: 2026-12-23
 
 > Isi berkas ini: aturan arsitektur, struktur folder, daftar berkas, dan pelajaran wajib.
 > Riwayat perubahan ada di `CHANGELOG.md`; usulan yang belum dikerjakan ada di `RENCANA.md`.
@@ -39,9 +39,9 @@ Kebijakan ini diterapkan bersama aturan "versi SW wajib naik" yang sudah berlaku
 public/
   index.html            (2.911 baris — semua section+modal dalam satu berkas)
   manifest.webmanifest
-  sw.js                 (329 baris)
+  sw.js                 (330 baris)
   css/
-    style.css           (6.955 baris)
+    style.css           (7.026 baris)
   icons/                (7 berkas ikon)
   js/
     main.js             (entry point/orkestrator; Tahap 5: rename dari app.js; dashboard SUDAH dipindah)
@@ -81,6 +81,7 @@ public/
     lampiran-hari.js  (Tahap 8b: logika lampiran per hari — labelTanggalLampiran, daftarHariKegiatan, saringLampiranHari, normalkanTanggalLampiran, perbaruiPilihanHariLampiran, ambilTanggalLampiranTerpilih; impor hanya config/constants + util-tanggal + util-html sehingga tidak membuat siklus)
     shared/
       toast.js          (tampilkanToast; re-export dari sidebar.js SUDAH DIHAPUS)
+      menu-aksi.js      (v2.16.0: tombol "Aksi lainnya" — htmlTombolAksiLainnya, initMenuAksiHalaman, tutupMenuAksiHalaman)
     services/
       firestoreService.js (inisialisasi App/Auth/Firestore + formatPesanGalatFirestore; re-export SDK SUDAH DICABUT pada Tahap 2-6; firebase-config.js SUDAH DIHAPUS)
       firestoreRepository.js (Tahap 2-1/2-6: satu-satunya pemuat SDK Firestore + API CRUD bermakna; mengembalikan objek biasa { id, ...data })
@@ -116,8 +117,9 @@ Baris "DIHAPUS" dipertahankan sebagai jejak lokasi baru. Kolom "Kondisi": S=serv
 | js/pencarian-global.js | ±10 | V | main | v2.8.3: kini pintu re-export saja (dulu 955 baris); isi di `js/pencarian/`; tarik data via `ambilSemuaXSekaliPakai` (OK); v2.9.1: data pencarian penuh kedaluwarsa setelah `WAKTU_KEDALUWARSA_DATA_PENCARIAN_MS` (10 menit) dan dimuat ulang hanya lewat tombol; sekaligus memperbaiki tombol "Cari di semua data" yang sejak dulu tidak pernah memuat karena penanda muat dinyalakan terlalu awal |
 | js/sampah.js | - | DIHAPUS (3-2) | - | isi kini di modules/sampah/; 2 konsumen (app.js, dashboard/controller.js) impor dari modules/sampah/index.js |
 | js/jadwal.js | ±30 | V | main, dashboard, pengaturan | v2.8.3: kini pintu re-export saja (dulu 933 baris); isi di `js/jadwal/` |
+| js/shared/menu-aksi.js | 148 | V | main.js, modules/{kegiatan,catatan,dokumen,laporan,dashboard,brankas}/view.js | v2.16.0 (baru): satu tombol titik-tiga `aria-haspopup="menu"` berisi aksi sekunder kepala halaman — `htmlTombolAksiLainnya({items})` merender tombol + popover `.aksi-menu-*` (butir memakai ID asli sehingga controller dan penonaktifan luring tidak berubah), `initMenuAksiHalaman()` memasang satu delegasi klik/`Escape`/klik-luar/`focusin`/`scroll`/`resize`/`visibilitychange`, `tutupMenuAksiHalaman()` dipanggil `main.js` saat pindah halaman; tanpa impor modul lain |
 | js/shared/dikte-suara.js | 366 | U | modules/catatan/controller.js | v2.14.0 (baru): pembungkus Web Speech API (id-ID) — buatDikteSuara() menyisipkan hasil dikte ke textarea pada posisi kursor, menyalakan ulang sesi, dan diterjemahkan ke pesan galat Indonesia; v2.14.2: penyisipan menghormati `maxlength` textarea; v2.14.4: hasil dikte dirapikan (`rapikanHasilDikte`) — kalimat dipisah per tanda baca, kalimat di atas 90 karakter dipecah pada kata sambung, tiap potongan menjadi baris sendiri |
-| js/sidebar.js | 138 | V+U | 10 modul | **[SELESAI Tahap 4b/4c]** `tampilkanToast` → `shared/toast.js`, `escapeHtml` → `util-html.js`; sidebar.js kini hanya fungsi sidebar asli; v2.15.2: tombol panah `<` dihapus — ikon aplikasi (`#sidebar-collapse-btn`) menciutkan/melabarkan bilah sisi, label `aria`/`title`/`data-tooltip` disinkronkan lewat `matchMedia("(min-width: 600px)")` |
+| js/sidebar.js | 138 | V+U | 10 modul | **[SELESAI Tahap 4b/4c]** `tampilkanToast` → `shared/toast.js`, `escapeHtml` → `util-html.js`; sidebar.js kini hanya fungsi sidebar asli; v2.15.2: tombol panah `<` dihapus — ikon aplikasi (`#sidebar-collapse-btn`) menciutkan/melabarkan bilah sisi, label `aria`/`title`/`data-tooltip` disinkronkan lewat `matchMedia("(min-width: 600px)")`; v2.16.0: transisi lebar `.app-sidebar` 240↔72 px dihapus — hanya `transform` (laci HP) yang dianimasikan, dan `sidebar/tooltip.js` menyembunyikan tooltip saat tombolnya diklik |
 | js/timeline-harian.js | 546 | U+V | app | sudah bersih |
 | js/auth.js | - | DIHAPUS (Tahap 2c) | - | isi kini di services/authService.js (GIS token + Firebase Auth) |
 | js/filter-panel.js | 314 | V+U | catatan, dokumen, kegiatan | sudah bersih |

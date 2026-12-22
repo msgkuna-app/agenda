@@ -528,9 +528,11 @@ html[data-drawer="open"] .sidebar-backdrop {
   padding-top: env(safe-area-inset-top, 0px);
   padding-left: env(safe-area-inset-left, 0px);
   transform: translateX(-100%);
-  transition:
-    transform var(--duration-normal) var(--ease-standard),
-    width var(--duration-normal) var(--ease-standard);
+  /* Hanya transform (animasi laci HP) yang dianimasikan. Lebar 240 <-> 72 px
+     pada desktop berubah seketika: menganimasikan lebar sambil label menu
+     disembunyikan `display: none` membuat teks terpotong dan berkedip di
+     tengah transisi (laporan pemilik, v2.16.0). */
+  transition: transform var(--duration-normal) var(--ease-standard);
   box-shadow: var(--shadow-lg);
 }
 html[data-drawer="open"] .app-sidebar {
@@ -1901,11 +1903,28 @@ html[data-kosmos="aktif"][data-theme="dark"] .latar-kosmis {
     align-items: center;
     justify-content: space-between;
   }
+  /* Kepala halaman dengan baris aksi baku (.section-header-actions): judul
+     memakai basis 16rem dan boleh menyusut, sehingga satu tombol utama + ikon
+     "Aksi lainnya" tetap satu baris di lebar menengah (mis. 1024 px); bila
+     benar-benar tidak cukup, baris aksi turun utuh ke bawah. Kepala lain
+     (mis. kontrol Jadwal) tidak berubah. */
+  .section-header-bar:has(> .section-header-actions) {
+    flex-wrap: wrap;
+  }
+  .section-header-bar:has(> .section-header-actions) > .section-heading-group {
+    flex: 1 1 16rem;
+    min-width: 0;
+  }
+  .section-header-bar:has(> .section-header-actions) > .section-header-actions {
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
 }
 .section-heading-group {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
+  min-width: 0;
 }
 .section-heading-title {
   margin: 0;
@@ -1923,6 +1942,7 @@ html[data-kosmos="aktif"][data-theme="dark"] .latar-kosmis {
 .section-header-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-3);
 }
 .section-header-actions > button {
@@ -1932,6 +1952,57 @@ html[data-kosmos="aktif"][data-theme="dark"] .latar-kosmis {
   .section-header-actions > button {
     flex: 0 0 auto;
   }
+}
+
+/* Tombol "Aksi lainnya" di kepala halaman (v2.16.0)
+   Satu tombol ikon titik-tiga berisi aksi sekunder, agar kepala halaman cukup
+   memuat satu tombol utama + satu ikon. Pola yang sama dengan menu titik-tiga
+   daftar Dokumen (.doc-kebab-popover). */
+.aksi-menu-wrap {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+.aksi-menu-popover {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  z-index: 70;
+  min-width: 13rem;
+  max-width: min(20rem, calc(100vw - var(--space-6)));
+  padding: var(--space-1);
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.aksi-menu-item {
+  width: 100%;
+  min-height: var(--touch-min);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-text-primary);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: left;
+  white-space: normal;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+.aksi-menu-item:hover:not(:disabled) {
+  background: var(--color-bg-subtle);
+}
+.aksi-menu-item:disabled {
+  cursor: not-allowed;
+}
+.aksi-menu-item > svg {
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
 }
 
 .filter-card {

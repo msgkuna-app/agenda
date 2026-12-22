@@ -44,6 +44,7 @@ import {
   getActiveSectionId,
 } from "./sidebar.js";
 import { tampilkanToast } from "./shared/toast.js";
+import { initMenuAksiHalaman, tutupMenuAksiHalaman } from "./shared/menu-aksi.js";
 import { NAMA_HARI, NAMA_BULAN } from "./util-html.js";
 import { hariIni, parseTanggal } from "./util-tanggal.js";
 import {
@@ -665,6 +666,7 @@ function mulaiAplikasi() {
   initTema();
   daftarkanServiceWorker();
   initPwaInstallPrompt();
+  initMenuAksiHalaman();
 
   const ownerBadge = document.getElementById("authorized-owner-email");
   if (ownerBadge) ownerBadge.textContent = AUTHORIZED_EMAIL;
@@ -680,6 +682,8 @@ function mulaiAplikasi() {
     initialSection: "dashboard",
     onLogoutRequest: (pemicu) => bukaDialogKeluar(pemicu),
     onSectionChange: (sectionId) => {
+      // Menu "Aksi lainnya" milik halaman sebelumnya tidak boleh tertinggal terbuka.
+      tutupMenuAksiHalaman();
       if (sectionId === "pengaturan") {
         segarkanTampilanPengaturan();
         renderKartuLokasi();

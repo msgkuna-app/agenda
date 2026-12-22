@@ -1,5 +1,5 @@
 // Versi ini harus sama dengan VERSI_CADANGAN_SW di js/config/constants.js
-const VERSION = "agenda-arsip-v2.15.2";
+const VERSION = "agenda-arsip-v2.16.0";
 
 // Nama cache dan path titipan share target juga ditulis di
 // js/config/constants.js (SW klasik tidak dapat mengimpor konstanta modul).
@@ -54,6 +54,7 @@ const APP_SHELL = [
   "/js/sidebar.js",
   "/js/shared/toast.js",
   "/js/shared/dikte-suara.js",
+  "/js/shared/menu-aksi.js",
   "/js/filter-panel.js",
   "/js/timeline-harian.js",
   "/js/jadwal.js",

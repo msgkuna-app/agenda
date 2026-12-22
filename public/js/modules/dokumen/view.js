@@ -8,6 +8,7 @@ import { escapeHtml, svgIkon } from "../../util-html.js";
 import { TANPA_KATEGORI_INFO } from "../kategori/index.js";
 import { getDaftarKegiatan } from "../../modules/kegiatan/index.js";
 import { initFilterPanel } from "../../filter-panel.js";
+import { htmlTombolAksiLainnya } from "../../shared/menu-aksi.js";
 import {
   manajerKategoriDokumen,
   getDaftarDokumen,
@@ -110,9 +111,11 @@ export function pastikanKerangkaHalamanDokumen() {
         <p class="section-heading-subtitle">Simpan berkas langsung ke folder kategori di Google Drive, tautkan dengan kegiatan, dan kelola metadata arsip.</p>
       </div>
       <div class="section-header-actions">
-        <button type="button" id="btn-rapikan-dokumen-drive" class="btn-secondary">${svgIkon('<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><polyline points="12 11 12 17"/><polyline points="9 14 12 11 15 14"/>', 17)}<span>Rapikan dokumen ke folder kategori</span></button>
-        <button type="button" id="btn-kelola-kategori-dokumen" class="btn-secondary">${svgIkon('<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>', 17)}<span>Kelola Kategori Dokumen</span></button>
         <button type="button" id="btn-unggah-dokumen" class="btn-primary">${svgIkon('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>', 18, 2.2)}<span>Unggah Dokumen</span></button>
+        ${htmlTombolAksiLainnya({ items: [
+          { id: "btn-rapikan-dokumen-drive", label: "Rapikan dokumen ke folder kategori", ikon: svgIkon('<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><polyline points="12 11 12 17"/><polyline points="9 14 12 11 15 14"/>', 17) },
+          { id: "btn-kelola-kategori-dokumen", label: "Kelola Kategori Dokumen", ikon: svgIkon('<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/>', 17) }
+        ] })}
       </div>
     </div>
 

@@ -5,6 +5,7 @@
  * Paket data laporan disusun state.js; view hanya merender.
  */
 import { escapeHtml, svgIkon } from "../../util-html.js";
+import { htmlTombolAksiLainnya } from "../../shared/menu-aksi.js";
 import {
   DAFTAR_JENIS_LAPORAN,
   getJenisAktif,
@@ -281,12 +282,12 @@ export function pastikanKerangkaHalamanLaporan() {
         <p class="section-heading-subtitle">Susun laporan kegiatan, rekap status, arsip dokumen, atau catatan ke folder <strong>Agenda-Arsip</strong> di Google Drive.</p>
       </div>
       <div class="section-header-actions">
-        <button type="button" id="btn-laporan-unduh-csv" class="btn-secondary">
-          ${IKON_UNDUH}<span>Unduh CSV</span>
-        </button>
         <button type="button" id="btn-laporan-buat-sheets" class="btn-primary">
           ${IKON_TABEL}<span>Buat Laporan</span>
         </button>
+        ${htmlTombolAksiLainnya({ items: [
+          { id: "btn-laporan-unduh-csv", label: "Unduh CSV", ikon: IKON_UNDUH }
+        ] })}
       </div>
     </div>
 

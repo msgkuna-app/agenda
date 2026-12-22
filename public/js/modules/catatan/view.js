@@ -7,6 +7,7 @@
 import { JENIS_CATATAN_SINGKAT, JENIS_CATATAN_GDOC } from "../../config/constants.js";
 import { escapeHtml, svgIkon } from "../../util-html.js";
 import { initFilterPanel } from "../../filter-panel.js";
+import { htmlTombolAksiLainnya } from "../../shared/menu-aksi.js";
 import { ambilInfoTemplatDokumen } from "../../templat-dokumen.js";
 import {
   getDaftarCatatan,
@@ -117,7 +118,9 @@ export function pastikanKerangkaHalamanCatatan() {
       </div>
       <div class="section-header-actions">
         <button type="button" id="btn-tambah-catatan-singkat" class="btn-primary">${svgIkon('<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>', 18, 2.2)}<span>Catatan Singkat</span></button>
-        <button type="button" id="btn-tambah-catatan-gdoc" class="btn-secondary">${IKON_GDOC}<span>Catatan Google Docs</span></button>
+        ${htmlTombolAksiLainnya({ items: [
+          { id: "btn-tambah-catatan-gdoc", label: "Catatan Google Docs", ikon: IKON_GDOC }
+        ] })}
       </div>
     </div>
     <div id="catatan-offline-docs-note" class="alert-box alert-box-warning" role="status" hidden>
