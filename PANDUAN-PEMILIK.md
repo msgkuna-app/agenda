@@ -4,7 +4,8 @@
 > Firestore / Google Cloud Console, serta langkah-langkah bila kepemilikan aplikasi
 > dialihkan ke pemilik (akun Google) lain.
 >
-> Diperbarui: 2026-12-21 — versi aplikasi **v2.15.2** (halaman "Tempat Sampah" dinamai "Sampah" di menu, judul, tombol, dan pesan; panah `<` di sudut kiri atas bilah sisi dihapus dan ikon aplikasi kalender menjadi tombol ciut/melabar di layar ≥ 600 px, sedangkan di mode laci ikon tetap murni lambang;
+> Diperbarui: 2026-12-23 — versi aplikasi **v2.18.0** (koleksi baru `proyek` + kolom `proyekId` pada `kegiatan`, modul Proyek dengan timeline kegiatan; **wajib `firebase deploy --only firestore:rules` sebelum dipakai**;
+> sebelumnya v2.17.0 memindahkan aksi kartu kegiatan dan baris dokumen ke menu titik-tiga; sebelumnya v2.16.0 memindahkan aksi sekunder kepala halaman ke menu titik-tiga dan menghapus transisi lebar bilah sisi; sebelumnya v2.15.2: halaman "Tempat Sampah" dinamai "Sampah" di menu, judul, tombol, dan pesan; panah `<` di sudut kiri atas bilah sisi dihapus dan ikon aplikasi kalender menjadi tombol ciut/melabar di layar ≥ 600 px, sedangkan di mode laci ikon tetap murni lambang;
 > sebelumnya v2.15.1 membuat bintang lebih rapat — 24/20/12 per ubin — dan sebagian lebih besar, bulan sabit turun ke bawah bilah kepala pada lebar < 1620 px atau ke margin kanan pada 24vh di lebar >= 1620 px agar utuh terlihat;
 > sebelumnya v2.15.0 menambah latar kosmis bintang, bulan sabit, & nebula murni CSS pada tema gelap dengan sakelar di Pengaturan, sekaligus menghapus pemilih tema bilah sisi;
 > sebelumnya kedua tab formulir Catatan Singkat setinggi sama, jadi berpindah tab tidak melompat;
@@ -220,6 +221,7 @@ Semua koleksi berada di root (tidak ada subkoleksi). Seluruh data milik satu pem
 | Koleksi | Isi | Dokumen pengaturan terkait |
 |---|---|---|
 | `kegiatan` | kegiatan/agenda | — |
+| `proyek` | proyek yang mengelompokkan 1+ kegiatan dan menampilkan timeline-nya (sejak v2.18.0) | — |
 | `kategoriKegiatan` | kategori berwarna untuk kegiatan | — |
 | `dokumen` | metadata dokumen (berkasnya di Google Drive) | `pengaturan/drive` |
 | `kategoriDokumen` | kategori dokumen + pemetaan folder Drive | `pengaturan/drive` |
@@ -245,8 +247,20 @@ diikuti perubahan pada berkas aturan tersebut.
 | `waktuMulai`, `waktuSelesai` | string | opsional, ≤ 10 (`HH:MM`) |
 | `lokasi` | string | opsional, ≤ 140; sejak v1.8.78 dapat diisi dari tombol saran riwayat di form, tetapi yang disimpan tetap alamat lengkap |
 | `kategoriId` | string | opsional, ≤ 100 |
+| `proyekId` | string | opsional, ≤ 100 — id dokumen `proyek` tempat kegiatan ini masuk timeline (sejak v2.18.0); kosong berarti tanpa proyek |
 | `createdAt`, `updatedAt` | string | opsional, ≤ 50 (ISO) |
 | `dihapusAt` | string/null | penanda hapus lunak (≤ 50) |
+
+**`proyek`** (sejak v2.18.0)
+
+| Field | Tipe | Ketentuan |
+|---|---|---|
+| `judul` | string | wajib, 1–160 |
+| `tanggal` | string | wajib, `YYYY-MM-DD` (tepat 10 karakter) — tanggal mulai proyek |
+| `tanggalSelesai` | string | opsional, ≤ 10 — target selesai; kosong atau tidak lebih awal dari `tanggal` |
+| `status` | string | opsional, salah satu: `Rencana`, `Berjalan`, `Selesai`, `Dibatalkan` (bawaan `Rencana`) |
+| `catatan` | string | opsional, ≤ 5.000 |
+| `createdAt`, `updatedAt`, `dihapusAt` | string/null | opsional, ≤ 50; `dihapusAt` penanda hapus lunak (proyek terhapus masuk Sampah, kegiatannya tidak ikut terhapus) |
 
 **`kategoriKegiatan`** — `nama` (1–40), `warna` (1–30), `urutan` (number ≥ 0), `createdAt`, `updatedAt`.
 
