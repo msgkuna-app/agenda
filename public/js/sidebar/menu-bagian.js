@@ -21,6 +21,13 @@ export const MENU_SECTIONS = [
     svg: `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>`
   },
   {
+    id: "proyek",
+    label: "Proyek",
+    fase: "Fase 9",
+    desc: "Kelompokkan kegiatan ke dalam proyek dan lihat urutan waktunya dalam satu timeline.",
+    svg: `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>`
+  },
+  {
     id: "jadwal",
     label: "Jadwal",
     fase: "Fase 2",

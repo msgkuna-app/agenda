@@ -157,6 +157,7 @@ export const GOOGLE_USERINFO_URL = "https://www.googleapis.com/oauth2/v3/userinf
 // Nama koleksi & dokumen pengaturan Firestore (harus sama dengan firestore.rules)
 export const KOLEKSI = Object.freeze({
   KEGIATAN: "kegiatan",
+  PROYEK: "proyek",
   KATEGORI_KEGIATAN: "kategoriKegiatan",
   DOKUMEN: "dokumen",
   KATEGORI_DOKUMEN: "kategoriDokumen",
@@ -181,6 +182,7 @@ export const DOK_PENGATURAN = Object.freeze({
 // Urutan di sini = urutan tampilan Sampah.
 export const KOLEKSI_HAPUS_LUNAK = Object.freeze([
   Object.freeze({ key: KOLEKSI.KEGIATAN, label: "Kegiatan", satuan: "kegiatan" }),
+  Object.freeze({ key: KOLEKSI.PROYEK, label: "Proyek", satuan: "proyek" }),
   Object.freeze({ key: KOLEKSI.CATATAN, label: "Catatan", satuan: "catatan" }),
   Object.freeze({ key: KOLEKSI.DOKUMEN, label: "Dokumen", satuan: "dokumen" }),
   Object.freeze({ key: KOLEKSI.FOTO, label: "Foto", satuan: "foto" }),
@@ -194,7 +196,7 @@ export const JEDA_AUTO_KUNCI_BRANKAS_MS = 5 * 60 * 1000;
 export const JEDA_KOSONGKAN_PAPAN_KLIP_MS = 30 * 1000;
 
 // Versi cadangan bila sw.js tidak terbaca. WAJIB sama dengan VERSION di sw.js (skrip klasik, tidak bisa mengimpor).
-export const VERSI_CADANGAN_SW = "agenda-arsip-v2.17.0";
+export const VERSI_CADANGAN_SW = "agenda-arsip-v2.18.0";
 
 // Batas paket gratis Firestore (Spark). Nilai teks dipakai pada kartu "Kapasitas Layanan"
 // di Pengaturan; nilai angka dipakai untuk menghitung persentase perkiraan pemakaian lokal.

@@ -56,12 +56,14 @@ import { periksaJamPerangkat } from "../../jam-acuan.js";
 import { validJamOpsional, formatTanggalTampilan } from "./format.js";
 import { onPerubahanDokumen } from "../dokumen/state.js";
 import { getDaftarLokasi, onPerubahanLokasi } from "../lokasi/index.js";
+import { onPerubahanProyek } from "../proyek/state.js";
 import {
   IKON_CATATAN_META,
   IKON_GDOC_MINI,
   IKON_TAB_BARU,
   pastikanKerangkaHalamanKegiatan,
   perbaruiDropdownKategori,
+  segarkanDropdownProyek,
   getFilterKategoriId,
   getFilterStatus,
   setKataKunciCari,
@@ -238,7 +240,7 @@ export function buatNotulensiUntukKegiatan(kegiatanId, tanggalHari = "") {
 
 // --- Modal tambah / ubah kegiatan ---------------------------------------------
 
-export function bukaModalFormKegiatan(kegiatanEdit = null, tanggalAwal = null) {
+export function bukaModalFormKegiatan(kegiatanEdit = null, tanggalAwal = null, proyekIdAwal = "") {
   const modal = document.getElementById("kegiatan-form-modal");
   const titleEl = document.getElementById("kegiatan-form-title");
   const idInput = document.getElementById("kegiatan-edit-id");
@@ -249,6 +251,7 @@ export function bukaModalFormKegiatan(kegiatanEdit = null, tanggalAwal = null) {
   const selesaiInput = document.getElementById("kegiatan-selesai-input");
   const lokasiInput = document.getElementById("kegiatan-lokasi-input");
   const kategoriSelect = document.getElementById("kegiatan-kategori-select");
+  const proyekSelect = document.getElementById("kegiatan-proyek-select");
   const statusSelect = document.getElementById("kegiatan-status-select");
   const catatanInput = document.getElementById("kegiatan-catatan-input");
   const rahasiaInput = document.getElementById("kegiatan-rahasia-input");
@@ -258,6 +261,7 @@ export function bukaModalFormKegiatan(kegiatanEdit = null, tanggalAwal = null) {
   fokusSebelumModalKegiatan = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   setPesanGalatFormKegiatan("");
   perbaruiDropdownKategori();
+  segarkanDropdownProyek();
 
   if (kegiatanEdit) {
     if (titleEl) titleEl.textContent = "Ubah Kegiatan";
@@ -272,6 +276,10 @@ export function bukaModalFormKegiatan(kegiatanEdit = null, tanggalAwal = null) {
     if (kategoriSelect instanceof HTMLSelectElement) {
       const info = manajerKategoriKegiatan.cariInfoKategori(kegiatanEdit.kategoriId);
       kategoriSelect.value = info.tetap ? "" : info.id;
+    }
+    if (proyekSelect instanceof HTMLSelectElement) {
+      proyekSelect.value = kegiatanEdit.proyekId || "";
+      if (proyekSelect.value !== (kegiatanEdit.proyekId || "")) proyekSelect.value = "";
     }
     if (statusSelect instanceof HTMLSelectElement) {
       statusSelect.value = DAFTAR_STATUS_KEGIATAN.includes(kegiatanEdit.status) ? kegiatanEdit.status : "Rencana";
@@ -301,6 +309,11 @@ export function bukaModalFormKegiatan(kegiatanEdit = null, tanggalAwal = null) {
       }
     }
     if (statusSelect instanceof HTMLSelectElement) statusSelect.value = "Rencana";
+    if (proyekSelect instanceof HTMLSelectElement) {
+      const proyekAwal = String(proyekIdAwal || "").trim();
+      proyekSelect.value = proyekAwal;
+      if (proyekSelect.value !== proyekAwal) proyekSelect.value = "";
+    }
     if (catatanInput) catatanInput.value = "";
     if (rahasiaInput) rahasiaInput.checked = false;
   }
@@ -366,6 +379,11 @@ export function bukaModalDuplikatKegiatan(kegiatanId) {
 
   const infoKat = manajerKategoriKegiatan.cariInfoKategori(asal.kategoriId);
   isiNilai("kegiatan-kategori-select", infoKat.tetap ? "" : infoKat.id);
+  isiNilai("kegiatan-proyek-select", asal.proyekId || "");
+  const selProyekSalinan = document.getElementById("kegiatan-proyek-select");
+  if (selProyekSalinan instanceof HTMLSelectElement && selProyekSalinan.value !== (asal.proyekId || "")) {
+    selProyekSalinan.value = "";
+  }
   isiNilai("kegiatan-status-select", "Rencana");
 
   // Durasi asal dipertahankan: kegiatan 5 hari tetap 5 hari, mulai hari ini.
@@ -671,6 +689,7 @@ function ambilDanValidasiDataForm() {
   const waktuSelesai = String(document.getElementById("kegiatan-selesai-input")?.value || "").trim();
   const lokasi = String(document.getElementById("kegiatan-lokasi-input")?.value || "").trim();
   const kategoriId = String(document.getElementById("kegiatan-kategori-select")?.value || "").trim();
+  const proyekId = String(document.getElementById("kegiatan-proyek-select")?.value || "").trim();
   const statusMentah = String(document.getElementById("kegiatan-status-select")?.value || "Rencana").trim();
   const catatan = String(document.getElementById("kegiatan-catatan-input")?.value || "").trim();
   const rahasia = Boolean(document.getElementById("kegiatan-rahasia-input")?.checked);
@@ -696,7 +715,7 @@ function ambilDanValidasiDataForm() {
   }
 
   const status = DAFTAR_STATUS_KEGIATAN.includes(statusMentah) ? statusMentah : "Rencana";
-  return { judul, catatan, tanggal, tanggalSelesai, waktuMulai, waktuSelesai, lokasi, kategoriId, status, rahasia };
+  return { judul, catatan, tanggal, tanggalSelesai, waktuMulai, waktuSelesai, lokasi, kategoriId, proyekId, status, rahasia };
 }
 
 // --- Pintasan filter dari modul lain -------------------------------------------
@@ -834,6 +853,11 @@ export function initHalamanKegiatan() {
   // Daftar saran lokasi ikut segar saat pintasan selesai dimuat/diubah.
   onPerubahanLokasi(() => {
     segarkanOpsiLokasi();
+  });
+
+  // Pilihan proyek pada form kegiatan ikut segar saat daftar proyek berubah.
+  onPerubahanProyek(() => {
+    segarkanDropdownProyek();
   });
 
   pasangComboboxLokasi();

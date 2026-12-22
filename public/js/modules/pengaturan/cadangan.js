@@ -199,6 +199,7 @@ export function getStatusCadanganMentah() {
 export const KOLEKSI_CADANGAN = [
   { key: "kategoriKegiatan", label: "Kategori Kegiatan" },
   { key: "kegiatan", label: "Kegiatan" },
+  { key: "proyek", label: "Proyek" },
   { key: "kategoriDokumen", label: "Kategori Dokumen" },
   { key: "dokumen", label: "Dokumen (Metadata Drive)" },
   { key: "catatan", label: "Catatan & Metadata Google Docs" },

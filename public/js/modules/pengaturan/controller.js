@@ -69,6 +69,7 @@ import {
 } from "../../modules/catatan/index.js";
 import { getDaftarLaporan } from "../../modules/laporan/index.js";
 import { getDaftarLokasi } from "../../modules/lokasi/index.js";
+import { getDaftarProyek } from "../../modules/proyek/index.js";
 import { setelKosmosLatar } from "../../tema.js";
 import {
   getPengaturanBrankasCadangan,
@@ -475,12 +476,27 @@ async function susunDataCadangan() {
       waktuSelesai: item.waktuSelesai,
       lokasi: item.lokasi,
       kategoriId: item.kategoriId || "",
+      proyekId: item.proyekId || "",
       namaKategori: infoKat.nama,
       status: item.status,
       createdAt: item.createdAt || "",
       updatedAt: item.updatedAt || ""
     };
   });
+
+  // Proyek (v2.18.0): wadah kegiatan dengan timeline. Didaftarkan SEBELUM
+  // kegiatan pada berkas agar pembaca manual melihat induknya lebih dulu;
+  // urutan impor tidak memengaruhi hasil karena id selalu eksplisit.
+  const proyek = getDaftarProyek().map((p) => ({
+    id: p.id,
+    judul: p.judul,
+    catatan: p.catatan,
+    tanggal: p.tanggal,
+    tanggalSelesai: p.tanggalSelesai || "",
+    status: p.status,
+    createdAt: p.createdAt || "",
+    updatedAt: p.updatedAt || ""
+  }));
 
   const kategoriDokumen = urutkanDaftarKategori(manajerKategoriDokumen.getDaftarKategori()).map((k) => ({
     id: k.id,
@@ -588,6 +604,7 @@ async function susunDataCadangan() {
     hariLibur: ambilKonfigurasiHariLiburUntukCadangan(),
     koleksi: {
       kegiatan,
+      proyek,
       kategoriKegiatan,
       dokumen,
       kategoriDokumen,
@@ -971,8 +988,35 @@ function sanitasiItemKoleksi(namaKoleksi, mentah, indeks) {
         waktuSelesai: String(mentah.waktuSelesai || "").trim(),
         lokasi: String(mentah.lokasi || "").trim().slice(0, 140),
         kategoriId: String(mentah.kategoriId || "").trim(),
+        proyekId: String(mentah.proyekId || "").trim().slice(0, 100),
         status,
         rahasia: mentah.rahasia === true,
+        dihapusAt: null,
+        createdAt: String(mentah.createdAt || sekarang),
+        updatedAt: String(mentah.updatedAt || sekarang)
+      }
+    };
+  }
+
+  if (namaKoleksi === "proyek") {
+    const judul = String(mentah.judul || "").trim().slice(0, 160);
+    if (!judul) return null;
+    const tglMentah = String(mentah.tanggal || "").trim();
+    const tanggal = parseTanggal(tglMentah) ? tglMentah : hariIni();
+    const tglSelesaiMentah = String(mentah.tanggalSelesai || "").trim();
+    const tanggalSelesai =
+      parseTanggal(tglSelesaiMentah) && tglSelesaiMentah >= tanggal && tglSelesaiMentah !== tanggal
+        ? tglSelesaiMentah
+        : "";
+    const status = DAFTAR_STATUS_KEGIATAN.includes(mentah.status) ? mentah.status : "Rencana";
+    return {
+      id: idBersih,
+      data: {
+        judul,
+        catatan: String(mentah.catatan || ""),
+        tanggal,
+        tanggalSelesai,
+        status,
         dihapusAt: null,
         createdAt: String(mentah.createdAt || sekarang),
         updatedAt: String(mentah.updatedAt || sekarang)
@@ -1104,7 +1148,7 @@ function uraiBerkasJsonCadangan(teksJson) {
   const adaKunciKoleksi = KOLEKSI_CADANGAN.some((k) => Array.isArray(sumber[k.key]));
   if (!adaKunciKoleksi) {
     throw new Error(
-      "Berkas JSON tidak memuat koleksi Agenda & Arsip (kegiatan, kategoriKegiatan, dokumen, kategoriDokumen, catatan, laporan)."
+      "Berkas JSON tidak memuat koleksi Agenda & Arsip (kegiatan, proyek, kategoriKegiatan, dokumen, kategoriDokumen, catatan, laporan)."
     );
   }
 

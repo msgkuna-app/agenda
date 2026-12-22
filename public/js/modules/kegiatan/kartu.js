@@ -21,6 +21,7 @@ import { getDaftarDokumen } from "../dokumen/state.js";
 import { htmlDokumenKegiatan } from "../dokumen/kegiatan-view.js";
 import { getCatatanTerkaitKegiatan } from "../catatan/index.js";
 import { apakahRahasiaTerbuka } from "../rahasia/index.js";
+import { getProyekById } from "../proyek/state.js";
 import { manajerKategoriKegiatan } from "./state.js";
 import { formatRentangTanggal, kelasBadgeStatus } from "./format.js";
 
@@ -31,6 +32,7 @@ const IKON_JAM = svgIkon('<circle cx="12" cy="12" r="10"/><polyline points="12 6
 const IKON_LOKASI = svgIkon('<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>', 15);
 const IKON_CATATAN = svgIkon('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>', 15);
 const IKON_GEMBOK = svgIkon('<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>', 14);
+const IKON_PROYEK = svgIkon('<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>', 15);
 // Ikon butir menu "Aksi lainnya" kartu (v2.17.0).
 const IKON_MENU_NOTULENSI = svgIkon('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>', 16);
 const IKON_MENU_UBAH = svgIkon('<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>', 16);
@@ -164,10 +166,15 @@ export function renderKartuKegiatan(item, opsi = {}) {
   const infoLokasi = item.lokasi
     ? `<a class="kegiatan-meta-item kegiatan-meta-lokasi" href="${escapeHtml(tautanLokasiPeta(item.lokasi))}" target="_blank" rel="noopener noreferrer" title="Buka lokasi di Google Maps">${IKON_LOKASI}<span>${escapeHtml(namaTampilLokasi(item.lokasi))}</span></a>`
     : "";
+  // Proyek (v2.18.0): tampil hanya bila kegiatan tertaut ke proyek yang masih ada.
+  const proyekItem = item.proyekId ? getProyekById(item.proyekId) : null;
+  const infoProyek = proyekItem
+    ? `<span class="kegiatan-meta-item kegiatan-meta-proyek">${IKON_PROYEK}<span>${escapeHtml(proyekItem.judul)}</span></span>`
+    : "";
 
   const metaHtml = jadwal
-    ? `${infoJam}${infoRentang}${infoLokasi}${infoCatatan}`
-    : `${infoRentang}${infoJam}${infoLokasi}${infoCatatan}`;
+    ? `${infoJam}${infoRentang}${infoProyek}${infoLokasi}${infoCatatan}`
+    : `${infoRentang}${infoJam}${infoProyek}${infoLokasi}${infoCatatan}`;
 
   // Kaki kartu cukup memuat satu tombol utama (Rincian) + satu menu titik-tiga
   // "Aksi lainnya" (v2.17.0) agar lima tombol tidak lagi memenuhi lebar kartu.

@@ -11,6 +11,7 @@
 import { formatPesanGalatFirestore } from "../../services/firestoreService.js";
 import { KOLEKSI, KOLEKSI_HAPUS_LUNAK } from "../../config/constants.js";
 import { pulihkanKegiatan, hapusPermanenKegiatan } from "../kegiatan/index.js";
+import { pulihkanProyek, hapusPermanenProyek } from "../proyek/index.js";
 import { pulihkanCatatan, hapusPermanenCatatan } from "../catatan/index.js";
 import { pulihkanDokumen, hapusPermanenDokumen } from "../dokumen/index.js";
 import { pulihkanFoto, hapusPermanenFoto } from "../foto/index.js";
@@ -56,6 +57,13 @@ const PENANGAN_JENIS = {
       return { pesanDrive: "" };
     },
     hapusPermanen: (id) => hapusPermanenKegiatan(id)
+  },
+  [KOLEKSI.PROYEK]: {
+    pulihkan: async (id) => {
+      await pulihkanProyek(id);
+      return { pesanDrive: "" };
+    },
+    hapusPermanen: (id) => hapusPermanenProyek(id)
   },
   [KOLEKSI.CATATAN]: {
     pulihkan: (id, item) => pulihkanCatatan(id, item),

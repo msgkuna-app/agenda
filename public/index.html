@@ -968,18 +968,6 @@
             </div>
           </div>
 
-          <div class="form-field">
-            <label for="kegiatan-status-select" class="form-label"
-              >Status</label
-            >
-            <select id="kegiatan-status-select" class="form-select">
-              <option value="Rencana">Rencana</option>
-              <option value="Berjalan">Berjalan</option>
-              <option value="Selesai">Selesai</option>
-              <option value="Dibatalkan">Dibatalkan</option>
-            </select>
-          </div>
-
           <div class="form-row-2col">
             <div class="form-field">
               <label for="kegiatan-mulai-input" class="form-label"
@@ -1009,35 +997,60 @@
               </select>
             </div>
             <div class="form-field">
-              <label for="kegiatan-lokasi-input" class="form-label"
-                >Lokasi</label
+              <label for="kegiatan-proyek-select" class="form-label"
+                >Proyek</label
               >
-              <div class="lokasi-combobox">
-                <input
-                  type="text"
-                  id="kegiatan-lokasi-input"
-                  class="form-input"
-                  maxlength="140"
-                  placeholder="Opsional, mis. Ruang Rapat Lt. 2 / Daring"
-                  autocomplete="off"
-                  role="combobox"
-                  aria-autocomplete="list"
-                  aria-expanded="false"
-                  aria-controls="kegiatan-lokasi-saran"
-                />
-                <div
-                  id="kegiatan-lokasi-saran"
-                  class="lokasi-combobox-list"
-                  role="listbox"
-                  aria-label="Saran lokasi"
-                  hidden
-                ></div>
-              </div>
+              <select id="kegiatan-proyek-select" class="form-select">
+                <option value="">Tanpa Proyek</option>
+              </select>
               <p class="field-hint-text">
-                Tip: tempel koordinat dari Google Maps (mis.
-                <code>-6.2000,106.8166</code>) agar tautan peta tepat sasaran.
+                Pilih proyek agar kegiatan ini masuk ke timeline proyek
+                tersebut.
               </p>
             </div>
+          </div>
+
+          <div class="form-field">
+            <label for="kegiatan-lokasi-input" class="form-label"
+              >Lokasi</label
+            >
+            <div class="lokasi-combobox">
+              <input
+                type="text"
+                id="kegiatan-lokasi-input"
+                class="form-input"
+                maxlength="140"
+                placeholder="Opsional, mis. Ruang Rapat Lt. 2 / Daring"
+                autocomplete="off"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded="false"
+                aria-controls="kegiatan-lokasi-saran"
+              />
+              <div
+                id="kegiatan-lokasi-saran"
+                class="lokasi-combobox-list"
+                role="listbox"
+                aria-label="Saran lokasi"
+                hidden
+              ></div>
+            </div>
+            <p class="field-hint-text">
+              Tip: tempel koordinat dari Google Maps (mis.
+              <code>-6.2000,106.8166</code>) agar tautan peta tepat sasaran.
+            </p>
+          </div>
+
+          <div class="form-field">
+            <label for="kegiatan-status-select" class="form-label"
+              >Status</label
+            >
+            <select id="kegiatan-status-select" class="form-select">
+              <option value="Rencana">Rencana</option>
+              <option value="Berjalan">Berjalan</option>
+              <option value="Selesai">Selesai</option>
+              <option value="Dibatalkan">Dibatalkan</option>
+            </select>
           </div>
 
           <div class="form-field">

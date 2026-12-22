@@ -24,8 +24,26 @@ export function normalkanKegiatan(d) {
     waktuSelesai: String(data.waktuSelesai || ""),
     lokasi: String(data.lokasi || ""),
     kategoriId: String(data.kategoriId || ""),
+    proyekId: String(data.proyekId || ""),
     status: data.status || "Rencana",
     rahasia: data.rahasia === true,
+    createdAt: data.createdAt || "",
+    updatedAt: data.updatedAt || "",
+    dihapusAt: data.dihapusAt || null
+  };
+}
+
+/** Bentuk baku satu dokumen proyek di Tempat Sampah (v2.18.0). */
+export function normalkanProyek(d) {
+  const data = d || {};
+  return {
+    id: data.id,
+    kunci: KOLEKSI.PROYEK,
+    judul: String(data.judul || ""),
+    catatan: String(data.catatan || ""),
+    tanggal: String(data.tanggal || ""),
+    tanggalSelesai: String(data.tanggalSelesai || ""),
+    status: data.status || "Rencana",
     createdAt: data.createdAt || "",
     updatedAt: data.updatedAt || "",
     dihapusAt: data.dihapusAt || null

@@ -122,6 +122,13 @@ import {
   renderKartuLokasi,
 } from "./modules/lokasi/index.js";
 import {
+  initHalamanProyek,
+  subscribeProyek,
+  lepasProyek,
+  renderHalamanProyek,
+  onPerubahanProyek,
+} from "./modules/proyek/index.js";
+import {
   initBrankas,
   subscribeBrankas,
   lepasBrankas,
@@ -219,6 +226,7 @@ export function hentikanSemuaLanggananData() {
   unsubscribeLaporan();
   unsubscribeSampah();
   lepasLokasi();
+  lepasProyek();
   lepasBrankas();
   lepasRahasia();
   resetCacheDrive();
@@ -589,6 +597,7 @@ function pasangEventListenerAntarmuka() {
       renderHalamanJadwal();
       segarkanTampilanPengaturan();
       renderKartuLokasi();
+      renderHalamanProyek();
       // Jadwal bisa berubah selagi aplikasi di latar belakang.
       jadwalkanPemeriksaanStatusKegiatan();
     }
@@ -689,6 +698,8 @@ function mulaiAplikasi() {
         renderKartuLokasi();
       } else if (sectionId === "sampah") {
         renderHalamanSampah();
+      } else if (sectionId === "proyek") {
+        renderHalamanProyek();
       } else if (sectionId === "brankas") {
         renderHalamanBrankas();
       }
@@ -713,6 +724,7 @@ function mulaiAplikasi() {
     renderDaftarKegiatan();
     renderDaftarCatatan();
     renderDaftarDokumen();
+    renderHalamanProyek();
     pindahKeBagian(getActiveSectionId());
   });
 
@@ -726,10 +738,18 @@ function mulaiAplikasi() {
   initHalamanSampah();
   initHalamanDashboard();
   initLokasi();
+  initHalamanProyek();
   initBrankas();
   initRahasia();
   initBantuanPintasan();
   onPerubahanKegiatan(() => perbaruiLencanaAplikasi());
+  // Nama proyek tampil di kartu kegiatan (halaman Kegiatan, Jadwal, dan
+  // dashboard), sehingga ketiganya ikut disegarkan saat daftar proyek berubah.
+  onPerubahanProyek(() => {
+    renderDaftarKegiatan();
+    renderHalamanJadwal();
+    renderDashboard();
+  });
   pasangEventListenerAntarmuka();
   perbaruiTanggalHeader();
   perbaruiIndikatorJaringan(false);
@@ -781,6 +801,7 @@ function mulaiAplikasi() {
         unsubFoto,
       );
       subscribeLokasi();
+      subscribeProyek();
       subscribeBrankas();
       subscribeRahasia();
       mulaiPemeriksaStatusKegiatan();

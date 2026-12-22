@@ -14,6 +14,7 @@ import { getJenisSampah, getDaftarSampah, getSemuaItemSampah } from "./state.js"
 import { formatRentangTeksSampah, hitungInformasiHariSampah } from "./format.js";
 
 const IKON_KEGIATAN = svgIkon('<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>', 20);
+const IKON_PROYEK = svgIkon('<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>', 20);
 const IKON_CATATAN_SINGKAT = svgIkon('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>', 20);
 const IKON_CATATAN_GDOC = svgIkon('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="15.5" x2="16" y2="15.5"/>', 20);
 const IKON_DOKUMEN = svgIkon('<path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/><line x1="9" y1="14" x2="15" y2="14"/>', 20);
@@ -31,6 +32,10 @@ const TAMPILAN_JENIS = {
   [KOLEKSI.KEGIATAN]: {
     ikon: () => IKON_KEGIATAN,
     label: () => "Kegiatan"
+  },
+  [KOLEKSI.PROYEK]: {
+    ikon: () => IKON_PROYEK,
+    label: () => "Proyek"
   },
   [KOLEKSI.CATATAN]: {
     ikon: (item) => (item.jenis === JENIS_CATATAN_GDOC ? IKON_CATATAN_GDOC : IKON_CATATAN_SINGKAT),

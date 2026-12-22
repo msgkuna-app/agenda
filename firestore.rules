@@ -49,7 +49,7 @@ service cloud.firestore {
     function validKegiatan(d) {
       return d.keys().hasOnly([
         'judul', 'catatan', 'tanggal', 'tanggalSelesai', 'waktuMulai', 'waktuSelesai',
-        'lokasi', 'kategoriId', 'status', 'rahasia', 'createdAt', 'updatedAt', 'dihapusAt'
+        'lokasi', 'kategoriId', 'status', 'rahasia', 'proyekId', 'createdAt', 'updatedAt', 'dihapusAt'
       ])
       && d.judul is string && d.judul.size() >= 1 && d.judul.size() <= 160
       && d.tanggal is string && d.tanggal.size() == 10
@@ -61,6 +61,7 @@ service cloud.firestore {
       && strOps(d, 'waktuSelesai', 10)
       && strOps(d, 'lokasi', 140)
       && strOps(d, 'kategoriId', 100)
+      && strOps(d, 'proyekId', 100)
       && strOps(d, 'createdAt', 50)
       && strOps(d, 'updatedAt', 50)
       && (!('dihapusAt' in d) || d.dihapusAt == null || (d.dihapusAt is string && d.dihapusAt.size() <= 50));
@@ -70,7 +71,7 @@ service cloud.firestore {
       let u = d.diff(resource.data).affectedKeys();
       return u.hasOnly([
         'judul', 'catatan', 'tanggal', 'tanggalSelesai', 'waktuMulai', 'waktuSelesai',
-        'lokasi', 'kategoriId', 'status', 'rahasia', 'createdAt', 'updatedAt', 'dihapusAt'
+        'lokasi', 'kategoriId', 'status', 'rahasia', 'proyekId', 'createdAt', 'updatedAt', 'dihapusAt'
       ])
       && (!u.hasAny(['judul']) || (d.judul is string && d.judul.size() >= 1 && d.judul.size() <= 160))
       && (!u.hasAny(['tanggal']) || (d.tanggal is string && d.tanggal.size() == 10))
@@ -82,6 +83,40 @@ service cloud.firestore {
       && strUbah(d, u, 'waktuSelesai', 10)
       && strUbah(d, u, 'lokasi', 140)
       && strUbah(d, u, 'kategoriId', 100)
+      && strUbah(d, u, 'proyekId', 100)
+      && strUbah(d, u, 'createdAt', 50)
+      && strUbah(d, u, 'updatedAt', 50)
+      && dihapusAtUbah(d, u);
+    }
+
+    // =========================================================================
+    // PROYEK (v2.18.0) — kelompok kegiatan dengan timeline
+    // =========================================================================
+
+    function validProyek(d) {
+      return d.keys().hasOnly([
+        'judul', 'catatan', 'tanggal', 'tanggalSelesai', 'status', 'createdAt', 'updatedAt', 'dihapusAt'
+      ])
+      && d.judul is string && d.judul.size() >= 1 && d.judul.size() <= 160
+      && d.tanggal is string && d.tanggal.size() == 10
+      && d.status is string && (d.status in ['Rencana', 'Berjalan', 'Selesai', 'Dibatalkan'])
+      && strOps(d, 'tanggalSelesai', 10)
+      && strOps(d, 'catatan', 5000)
+      && strOps(d, 'createdAt', 50)
+      && strOps(d, 'updatedAt', 50)
+      && (!('dihapusAt' in d) || d.dihapusAt == null || (d.dihapusAt is string && d.dihapusAt.size() <= 50));
+    }
+
+    function validProyekUbah(d) {
+      let u = d.diff(resource.data).affectedKeys();
+      return u.hasOnly([
+        'judul', 'catatan', 'tanggal', 'tanggalSelesai', 'status', 'createdAt', 'updatedAt', 'dihapusAt'
+      ])
+      && (!u.hasAny(['judul']) || (d.judul is string && d.judul.size() >= 1 && d.judul.size() <= 160))
+      && (!u.hasAny(['tanggal']) || (d.tanggal is string && d.tanggal.size() == 10))
+      && (!u.hasAny(['status']) || (d.status is string && (d.status in ['Rencana', 'Berjalan', 'Selesai', 'Dibatalkan'])))
+      && strUbah(d, u, 'tanggalSelesai', 10)
+      && strUbah(d, u, 'catatan', 5000)
       && strUbah(d, u, 'createdAt', 50)
       && strUbah(d, u, 'updatedAt', 50)
       && dihapusAtUbah(d, u);
@@ -448,6 +483,13 @@ service cloud.firestore {
       allow read: if isOwner();
       allow create: if isOwner() && validKegiatan(request.resource.data);
       allow update: if isOwner() && validKegiatanUbah(request.resource.data);
+      allow delete: if isOwner();
+    }
+
+    match /proyek/{id} {
+      allow read: if isOwner();
+      allow create: if isOwner() && validProyek(request.resource.data);
+      allow update: if isOwner() && validProyekUbah(request.resource.data);
       allow delete: if isOwner();
     }
 

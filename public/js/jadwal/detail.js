@@ -16,6 +16,7 @@ import {
   formatRentangTanggal
 } from "../modules/kegiatan/index.js";
 import { mintaBukaRahasia, apakahRahasiaTerbuka } from "../modules/rahasia/index.js";
+import { getProyekById } from "../modules/proyek/state.js";
 import { state } from "./state.js";
 
 function segarkanIsiDialogDetailKegiatan() {
@@ -36,6 +37,7 @@ function segarkanIsiDialogDetailKegiatan() {
     : "Sepanjang hari (tanpa jam khusus)";
 
   if (titleEl) titleEl.textContent = item.judul;
+  const proyekItem = item.proyekId ? getProyekById(item.proyekId) : null;
 
   const opsiStatus = DAFTAR_STATUS_KEGIATAN.map(
     (st) => `<option value="${escapeHtml(st)}" ${item.status === st ? "selected" : ""}>${escapeHtml(st)}</option>`
@@ -48,6 +50,7 @@ function segarkanIsiDialogDetailKegiatan() {
   <dl class="detail-meta-grid">
     <div class="detail-meta-row"><dt>Tanggal</dt><dd>${escapeHtml(formatRentangTanggal(item))}</dd></div>
     <div class="detail-meta-row"><dt>Waktu</dt><dd>${escapeHtml(rentangWaktu)}</dd></div>
+    ${proyekItem ? `<div class="detail-meta-row"><dt>Proyek</dt><dd>${escapeHtml(proyekItem.judul)}</dd></div>` : ""}
     ${item.lokasi ? `<div class="detail-meta-row"><dt>Lokasi</dt><dd><a class="detail-lokasi-link" href="${escapeHtml(tautanLokasiPeta(item.lokasi))}" target="_blank" rel="noopener noreferrer" title="Buka lokasi di Google Maps">${escapeHtml(namaTampilLokasi(item.lokasi))}</a></dd></div>` : ""}
   </dl>
   ${item.catatan ? `<div class="detail-note-wrap"><span class="form-label">Catatan</span><p class="kegiatan-card-note">${escapeHtml(item.catatan)}</p></div>` : ""}

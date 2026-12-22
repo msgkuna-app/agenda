@@ -12,6 +12,7 @@ import { initFilterPanel } from "../../filter-panel.js";
 import { parseTanggal, jumlahHariRentang, akhiriRentang, geserTanggal } from "../../util-tanggal.js";
 import { infoHari } from "../../hari-libur.js";
 import { htmlTombolAksiLainnya } from "../../shared/menu-aksi.js";
+import { getDaftarProyek } from "../proyek/state.js";
 import { renderKartuKegiatan } from "./kartu.js";
 import {
   manajerKategoriKegiatan,
@@ -254,6 +255,24 @@ export function perbaruiDropdownKategori() {
     ].join("");
     selectForm.value = daftarKat.some((k) => k.id === nilaiFormSaatIni) ? nilaiFormSaatIni : "";
   }
+}
+
+/**
+ * Mengisi ulang pilihan Proyek pada form kegiatan (v2.18.0). Nilai yang sedang
+ * terpilih dipertahankan bila proyeknya masih ada; selain itu kembali ke
+ * "Tanpa Proyek". Daftar proyek dibaca dari state modul proyek.
+ */
+export function segarkanDropdownProyek() {
+  const selectForm = document.getElementById("kegiatan-proyek-select");
+  if (!(selectForm instanceof HTMLSelectElement)) return;
+
+  const daftar = getDaftarProyek();
+  const nilaiSaatIni = selectForm.value;
+  selectForm.innerHTML = [
+    `<option value="">Tanpa Proyek</option>`,
+    ...daftar.map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.judul)}</option>`)
+  ].join("");
+  selectForm.value = daftar.some((p) => p.id === nilaiSaatIni) ? nilaiSaatIni : "";
 }
 
 function ambilKegiatanTersaring() {

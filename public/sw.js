@@ -1,5 +1,5 @@
 // Versi ini harus sama dengan VERSI_CADANGAN_SW di js/config/constants.js
-const VERSION = "agenda-arsip-v2.17.0";
+const VERSION = "agenda-arsip-v2.18.0";
 
 // Nama cache dan path titipan share target juga ditulis di
 // js/config/constants.js (SW klasik tidak dapat mengimpor konstanta modul).
@@ -111,6 +111,11 @@ const APP_SHELL = [
   "/js/modules/kegiatan/view.js",
   "/js/modules/kegiatan/controller.js",
   "/js/modules/kegiatan/index.js",
+  "/js/modules/proyek/state.js",
+  "/js/modules/proyek/format.js",
+  "/js/modules/proyek/view.js",
+  "/js/modules/proyek/controller.js",
+  "/js/modules/proyek/index.js",
   "/js/modules/catatan/inti.js",
   "/js/modules/catatan/mutasi.js",
   "/js/modules/catatan/kueri.js",

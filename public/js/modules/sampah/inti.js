@@ -9,6 +9,7 @@
 import { KOLEKSI } from "../../config/constants.js";
 import {
   normalkanKegiatan,
+  normalkanProyek,
   normalkanCatatan,
   normalkanDokumen,
   normalkanFoto,
@@ -23,6 +24,7 @@ import {
  */
 const JENIS_SAMPAH = [
   { kunci: KOLEKSI.KEGIATAN, normalkan: normalkanKegiatan },
+  { kunci: KOLEKSI.PROYEK, normalkan: normalkanProyek },
   { kunci: KOLEKSI.CATATAN, normalkan: normalkanCatatan },
   { kunci: KOLEKSI.DOKUMEN, normalkan: normalkanDokumen },
   { kunci: KOLEKSI.FOTO, normalkan: normalkanFoto },
