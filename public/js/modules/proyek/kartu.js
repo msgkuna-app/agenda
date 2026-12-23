@@ -12,6 +12,8 @@
 import { escapeHtml, svgIkon } from "../../util-html.js";
 import { htmlTombolAksiLainnya } from "../../shared/menu-aksi.js";
 import { getDaftarKegiatan } from "../kegiatan/state.js";
+import { getDaftarDokumen } from "../dokumen/state.js";
+import { htmlDokumenProyek } from "../dokumen/proyek-view.js";
 import { formatRentangTanggal, formatRentangTanggalSingkat, kelasBadgeStatus } from "../kegiatan/format.js";
 import { apakahRahasiaTerbuka } from "../rahasia/index.js";
 import { susunTimelineProyek, hitungRentangProyek, hariKeProyek } from "./format.js";
@@ -49,6 +51,7 @@ export function htmlKartuProyek(proyek, opsi = {}) {
   );
   const ringkasan = hitungRentangProyek(proyek, timeline);
   const rahasiaTerbuka = apakahRahasiaTerbuka();
+  const dokumenProyek = getDaftarDokumen().filter((dokumen) => dokumen.proyekId === proyek.id);
 
   const infoRentang = ringkasan.mulai
     ? `<span class="kegiatan-meta-item">${IKON_KALENDER}<span>${escapeHtml(formatRentangTanggal({ tanggal: ringkasan.mulai, tanggalSelesai: ringkasan.selesai }))}</span></span>`
@@ -94,6 +97,7 @@ export function htmlKartuProyek(proyek, opsi = {}) {
         <h4 class="proyek-timeline-heading">Timeline</h4>
         <ol class="proyek-timeline">${butirTimeline}</ol>
       </div>
+      ${htmlDokumenProyek(proyek.id, dokumenProyek)}
       <div class="kegiatan-card-footer kegiatan-card-footer-wrap">
         <button type="button" class="btn-secondary btn-sm-touch" data-action="tambah-kegiatan-proyek" data-id="${escapeHtml(proyek.id)}">Tambah Kegiatan</button>
         ${menuAksi}

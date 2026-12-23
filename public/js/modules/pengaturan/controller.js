@@ -522,9 +522,14 @@ async function susunDataCadangan() {
       kategoriId: d.kategoriId || "",
       namaKategori: infoKat.nama,
       kegiatanId: d.kegiatanId || "",
+      // Kaitan dokumen ke proyek (v2.19.0); kosong berarti tidak terkait proyek.
+      proyekId: d.proyekId || "",
       tanggal: d.tanggal || "",
       catatan: d.catatan || "",
       tanggalUnggah: d.tanggalUnggah || "",
+      // Bendera rahasia ikut diekspor (v2.19.0) agar pemulihan cadangan tidak
+      // membuka dokumen yang sebelumnya disamarkan.
+      rahasia: d.rahasia === true,
       createdAt: d.createdAt || "",
       updatedAt: d.updatedAt || ""
     };
@@ -1038,6 +1043,8 @@ function sanitasiItemKoleksi(namaKoleksi, mentah, indeks) {
         ukuran: Number.isFinite(Number(mentah.ukuran)) ? Number(mentah.ukuran) : 0,
         kategoriId: String(mentah.kategoriId || "").trim(),
         kegiatanId: String(mentah.kegiatanId || "").trim(),
+        // Kaitan dokumen ke proyek (v2.19.0). Batas 100 karakter sama dengan rules.
+        proyekId: String(mentah.proyekId || "").trim().slice(0, 100),
         // Hari lampiran (Tahap 8b): hanya tanggal sah yang diterima; selain itu
         // kosong, yang berarti "hari pertama kegiatan".
         tanggal: parseTanggal(String(mentah.tanggal || "").trim()) ? String(mentah.tanggal).trim() : "",

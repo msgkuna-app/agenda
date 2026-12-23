@@ -88,6 +88,8 @@ export function normalkanDokumen(d) {
     ukuran: Number.isFinite(Number(data.ukuran)) ? Number(data.ukuran) : 0,
     kategoriId: String(data.kategoriId || ""),
     kegiatanId: String(data.kegiatanId || ""),
+    // Proyek tempat dokumen dikaitkan (v2.19.0); kosong = tidak terkait proyek.
+    proyekId: String(data.proyekId || ""),
     // Hari lampiran pada kegiatan berturutan (Tahap 8b); kosong = hari pertama.
     tanggalLampiran: String(data.tanggal || ""),
     catatan: String(data.catatan || ""),

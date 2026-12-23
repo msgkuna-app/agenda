@@ -17,6 +17,8 @@ export {
   hapusLunakDokumen,
   pulihkanDokumen,
   hapusPermanenDokumen,
+  sinkronkanLanggananDokumenProyek,
+  lepasLanggananDokumenProyek,
 } from "./state.js";
 
 // --- Format ------------------------------------------------------------------

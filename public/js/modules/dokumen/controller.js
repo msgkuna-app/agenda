@@ -55,6 +55,7 @@ import {
   pastikanKerangkaHalamanDokumen,
   perbaruiDropdownKategoriDokumen,
   perbaruiDropdownKegiatanTerkait,
+  perbaruiDropdownProyekTerkait,
   renderDaftarDokumen,
   perbaruiStatusJaringanDokumen,
   setUnggahSedangBerjalan,
@@ -425,7 +426,7 @@ async function jalankanSimpanUlangMetadata() {
   }
 }
 
-export function bukaModalUnggahDokumen(kegiatanIdAwal = "", tanggalAwal = "") {
+export function bukaModalUnggahDokumen(kegiatanIdAwal = "", tanggalAwal = "", proyekIdAwal = "") {
   if (!navigator.onLine) {
     tampilkanGalatHalamanDokumen(
       "Tidak ada koneksi internet. Pengunggahan dokumen ke Google Drive memerlukan sambungan internet aktif.",
@@ -459,6 +460,7 @@ export function bukaModalUnggahDokumen(kegiatanIdAwal = "", tanggalAwal = "") {
 
   perbaruiDropdownKategoriDokumen();
   perbaruiDropdownKegiatanTerkait("dokumen-upload-kegiatan", String(kegiatanIdAwal || ""));
+  perbaruiDropdownProyekTerkait("dokumen-upload-proyek", String(proyekIdAwal || ""));
   perbaruiPilihanHariLampiran({
     idSelect: "dokumen-upload-hari",
     idWrap: "dokumen-upload-hari-wrap",
@@ -539,6 +541,7 @@ function bukaModalEditDokumen(item) {
   setPesanGalatModalEdit("");
   perbaruiDropdownKategoriDokumen();
   perbaruiDropdownKegiatanTerkait("dokumen-edit-kegiatan", item.kegiatanId || "");
+  perbaruiDropdownProyekTerkait("dokumen-edit-proyek", item.proyekId || "");
   // Pilihan hari dokumen: tampil hanya bila kegiatan terkait berlangsung beberapa hari.
   perbaruiPilihanHariLampiran({
     idSelect: "dokumen-edit-hari",
@@ -1033,6 +1036,14 @@ function pasangAksiDokumenKegiatanSekali() {
       return;
     }
 
+    // v2.19.0: tombol "Unggah Dokumen" pada blok dokumen kartu proyek.
+    const tombolUnggahProyek = target.closest('[data-action="unggah-dokumen-proyek"]');
+    if (tombolUnggahProyek) {
+      evt.preventDefault();
+      bukaModalUnggahDokumen("", "", tombolUnggahProyek.getAttribute("data-id") || "");
+      return;
+    }
+
     const tombolHapus = target.closest(".tombol-hapus-dokumen-kegiatan");
     if (tombolHapus) {
       evt.preventDefault();
@@ -1242,6 +1253,7 @@ function pasangEventModalUnggah() {
     const namaTampilanInput = String(document.getElementById("dokumen-upload-nama")?.value || "").trim();
     const catatan = String(document.getElementById("dokumen-upload-catatan")?.value || "").trim();
     const kegiatanId = String(document.getElementById("dokumen-upload-kegiatan")?.value || "").trim();
+    const proyekId = String(document.getElementById("dokumen-upload-proyek")?.value || "").trim();
     const rahasia = Boolean(document.getElementById("dokumen-upload-rahasia")?.checked);
     // Tanggal hari lampiran: dari pilihan hari bila kegiatan berturutan, selain itu
     // tanggal kegiatan itu sendiri. Dinormalkan agar selalu berada di dalam rentang.
@@ -1301,6 +1313,7 @@ function pasangEventModalUnggah() {
         ukuran: Number.isFinite(Number(hasilDrive.size)) ? Number(hasilDrive.size) : file.size,
         kategoriId,
         kegiatanId,
+        proyekId,
         tanggal: tanggalLampiran,
         catatan,
         rahasia
@@ -1361,6 +1374,7 @@ function pasangEventModalEdit() {
     const kategoriIdBaru = String(document.getElementById("dokumen-edit-kategori")?.value || "").trim();
     const catatanBaru = String(document.getElementById("dokumen-edit-catatan")?.value || "").trim();
     const kegiatanIdBaru = String(document.getElementById("dokumen-edit-kegiatan")?.value || "").trim();
+    const proyekIdBaru = String(document.getElementById("dokumen-edit-proyek")?.value || "").trim();
     const rahasiaBaru = Boolean(document.getElementById("dokumen-edit-rahasia")?.checked);
     const kegiatanBaru = getDaftarKegiatan().find((k) => k.id === kegiatanIdBaru) || null;
     const tanggalLampiranBaru = normalkanTanggalLampiran(
@@ -1402,6 +1416,7 @@ function pasangEventModalEdit() {
         kategoriId: idEfektifBaru,
         catatan: catatanBaru,
         kegiatanId: kegiatanIdBaru,
+        proyekId: proyekIdBaru,
         tanggal: tanggalLampiranBaru,
         rahasia: rahasiaBaru,
         updatedAt: new Date().toISOString()

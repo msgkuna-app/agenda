@@ -7,6 +7,7 @@
 import { escapeHtml, svgIkon } from "../../util-html.js";
 import { TANPA_KATEGORI_INFO } from "../kategori/index.js";
 import { getDaftarKegiatan } from "../../modules/kegiatan/index.js";
+import { getDaftarProyek } from "../proyek/state.js";
 import { initFilterPanel } from "../../filter-panel.js";
 import { htmlTombolAksiLainnya } from "../../shared/menu-aksi.js";
 import {
@@ -252,6 +253,31 @@ function cariJudulKegiatanTerkait(kegiatanId) {
   return ketemu ? ketemu.judul : "";
 }
 
+/**
+ * Mengisi dropdown "Proyek Terkait" pada modal unggah/ubah dokumen (v2.19.0).
+ * @param {string} idSelect
+ * @param {string} [nilaiTerpilih]
+ */
+export function perbaruiDropdownProyekTerkait(idSelect, nilaiTerpilih = "") {
+  const sel = document.getElementById(idSelect);
+  if (!(sel instanceof HTMLSelectElement)) return;
+
+  const proyekUrut = getDaftarProyek();
+  const opsi = [
+    `<option value="">— Tidak dikaitkan ke proyek —</option>`,
+    ...proyekUrut.map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.judul)}</option>`)
+  ];
+  sel.innerHTML = opsi.join("");
+  sel.value = proyekUrut.some((p) => p.id === nilaiTerpilih) ? nilaiTerpilih : "";
+}
+
+function cariJudulProyekTerkait(proyekId) {
+  const idBersih = String(proyekId || "").trim();
+  if (!idBersih) return "";
+  const ketemu = getDaftarProyek().find((p) => p.id === idBersih);
+  return ketemu ? ketemu.judul : "";
+}
+
 export function ambilDokumenTersaringDanTerurut() {
   const q = kataKunciCari.trim().toLowerCase();
   const semuaDok = getDaftarDokumen();
@@ -381,6 +407,8 @@ export function renderDaftarDokumen() {
       const ukuranTeks = formatUkuranBerkas(item.ukuran);
       const tanggalTeks = formatTanggalDokumenLokal(item.tanggalUnggah || item.createdAt);
       const judulKegiatan = cariJudulKegiatanTerkait(item.kegiatanId);
+      // Proyek terkait (v2.19.0): tampil di samping kegiatan pada kolom Aktivitas.
+      const judulProyek = cariJudulProyekTerkait(item.proyekId);
       const tautanAman =
         item.tautan && /^https?:\/\//i.test(item.tautan)
           ? item.tautan
@@ -408,6 +436,7 @@ export function renderDaftarDokumen() {
               <span aria-hidden="true">•</span>
               <span>${escapeHtml(tanggalTeks)}</span>
               ${judulKegiatan ? `<span aria-hidden="true">•</span><span class="doc-mobile-kegiatan-ref">${escapeHtml(judulKegiatan)}</span>` : ""}
+              ${judulProyek ? `<span aria-hidden="true">•</span><span class="doc-mobile-proyek-ref">Proyek: ${escapeHtml(judulProyek)}</span>` : ""}
             </div>
           </div>
         </div>
@@ -424,8 +453,15 @@ export function renderDaftarDokumen() {
         <div class="doc-col-date">${escapeHtml(tanggalTeks)}</div>
         <div class="doc-col-activity">
           ${
-            judulKegiatan
-              ? `<span class="doc-activity-pill" title="${escapeHtml(judulKegiatan)}">${escapeHtml(judulKegiatan)}</span>`
+            judulKegiatan || judulProyek
+              ? `<span class="doc-activity-pills">${[
+                  judulKegiatan
+                    ? `<span class="doc-activity-pill" title="${escapeHtml(judulKegiatan)}">${escapeHtml(judulKegiatan)}</span>`
+                    : "",
+                  judulProyek
+                    ? `<span class="doc-activity-pill doc-activity-pill-proyek" title="Proyek: ${escapeHtml(judulProyek)}">${escapeHtml(judulProyek)}</span>`
+                    : ""
+                ].join("")}</span>`
               : `<span class="doc-muted-dash">—</span>`
           }
         </div>

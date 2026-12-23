@@ -27,6 +27,11 @@ export const manajerKategoriDokumen = buatManajerKategori({
 // Cache memori internal dokumen aktif yang telah dimuat
 export const petaDokumenHalaman = new Map();
 export const petaDokumenTambahan = new Map();
+// Dokumen milik satu proyek (v2.19.0). Listener halaman hanya membaca 100
+// dokumen terbaru, sehingga dokumen proyek yang lebih lama tidak akan pernah
+// masuk lewat jalur itu. Tiap proyek aktif mendapat listener sendiri
+// (proyekId == id && dihapusAt == null) yang hasilnya ditampung di peta ini.
+export const petaDokumenProyek = new Map();
 
 let lastDocDokumenHalaman = null;
 let kursorDokumenTambahan = null;
@@ -53,6 +58,9 @@ export function petakanDokumen(d) {
     ukuran: Number.isFinite(Number(data.ukuran)) ? Number(data.ukuran) : 0,
     kategoriId: String(data.kategoriId || ""),
     kegiatanId: String(data.kegiatanId || ""),
+    // Proyek tempat dokumen ini dikaitkan (v2.19.0). Kosong berarti dokumen
+    // tidak terkait proyek, sehingga data lama tetap terbaca.
+    proyekId: String(data.proyekId || ""),
     // Hari tempat dokumen ini disimpan pada kegiatan berturutan (Tahap 8b).
     // Kosong berarti hari pertama kegiatan, sehingga data lama tetap terbaca.
     tanggal: String(data.tanggal || ""),
@@ -72,6 +80,11 @@ export function getDaftarDokumen() {
   const gabungan = new Map();
   petaDokumenHalaman.forEach((v, k) => gabungan.set(k, v));
   petaDokumenTambahan.forEach((v, k) => {
+    const lama = gabungan.get(k);
+    if (!lama || String(v.updatedAt || "") > String(lama.updatedAt || "")) gabungan.set(k, v);
+  });
+  // Dokumen proyek (v2.19.0): ikut digabung dengan aturan updatedAt yang sama.
+  petaDokumenProyek.forEach((v, k) => {
     const lama = gabungan.get(k);
     if (!lama || String(v.updatedAt || "") > String(lama.updatedAt || "")) gabungan.set(k, v);
   });
@@ -126,12 +139,29 @@ export function setSedangMemuatLebihDokumen(nilai) {
 export function hapusDokumenDariPeta(id) {
   petaDokumenHalaman.delete(id);
   petaDokumenTambahan.delete(id);
+  petaDokumenProyek.delete(id);
 }
 
 /** Dipakai langganan.js & lepasLanggananDokumen untuk mengosongkan cache. */
 export function kosongkanPetaDokumen() {
   petaDokumenHalaman.clear();
   petaDokumenTambahan.clear();
+  petaDokumenProyek.clear();
+}
+
+/**
+ * Membuang hanya entri milik satu proyek dari peta proyek (v2.19.0).
+ * Dipakai saat listener dokumen sebuah proyek dilepas agar dokumen proyek
+ * yang sudah tidak aktif tidak tertinggal di daftar, tanpa mengganggu entri
+ * proyek lain maupun peta halaman/tambahan.
+ * @param {string} proyekId
+ */
+export function hapusDokumenProyekDariPeta(proyekId) {
+  const targetId = String(proyekId || "").trim();
+  if (!targetId) return;
+  petaDokumenProyek.forEach((item, id) => {
+    if (String(item.proyekId || "") === targetId) petaDokumenProyek.delete(id);
+  });
 }
 
 // --- Pemberitahuan perubahan ------------------------------------------------

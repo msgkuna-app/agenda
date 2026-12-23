@@ -3596,6 +3596,12 @@ html[data-kosmos="aktif"][data-theme="dark"] .latar-kosmis {
   color: var(--color-accent-text);
   font-weight: 600;
 }
+/* Kaitan proyek pada baris dokumen (v2.19.0): warna berbeda dari kegiatan agar
+   keduanya mudah dibedakan saat dokumen terkait ke kegiatan sekaligus proyek. */
+.doc-mobile-proyek-ref {
+  color: var(--color-text-secondary);
+  font-weight: 600;
+}
 
 .doc-col-cat,
 .doc-col-type,
@@ -3722,6 +3728,14 @@ html[data-kosmos="aktif"][data-theme="dark"] .latar-kosmis {
   }
 }
 
+.doc-activity-pills {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  max-width: 100%;
+}
 .doc-activity-pill {
   display: inline-block;
   max-width: 100%;
@@ -3734,6 +3748,13 @@ html[data-kosmos="aktif"][data-theme="dark"] .latar-kosmis {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* Pil proyek (v2.19.0): dibedakan dari pil kegiatan lewat warna aksen lembut. */
+.doc-activity-pill-proyek {
+  background: var(--color-accent-soft);
+  border-color: transparent;
+  color: var(--color-accent-text);
+  font-weight: 600;
 }
 .doc-muted-dash {
   color: var(--color-text-muted);

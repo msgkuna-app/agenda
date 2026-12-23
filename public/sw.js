@@ -99,6 +99,7 @@ const APP_SHELL = [
   "/js/modules/dokumen/view.js",
   "/js/modules/dokumen/controller.js",
   "/js/modules/dokumen/kegiatan-view.js",
+  "/js/modules/dokumen/proyek-view.js",
   "/js/modules/dokumen/index.js",
   "/js/modules/kegiatan/inti.js",
   "/js/modules/kegiatan/kueri.js",

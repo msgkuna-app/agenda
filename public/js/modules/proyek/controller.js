@@ -23,6 +23,11 @@ import {
   statusOtomatisAktif,
 } from "../kegiatan/index.js";
 import { bukaDialogDetailKegiatan } from "../../jadwal/detail.js";
+import {
+  onPerubahanDokumen,
+  sinkronkanLanggananDokumenProyek,
+  lepasLanggananDokumenProyek,
+} from "../dokumen/state.js";
 import { formatTanggalTampilan } from "../kegiatan/format.js";
 import {
   getDaftarProyek,
@@ -283,6 +288,9 @@ export function initHalamanProyek() {
     // Status kegiatan berubah (manual atau otomatis) -> status proyek mengikuti.
     periksaDanBeritahuStatusProyek();
   });
+  // v2.19.0: blok dokumen di kartu proyek ikut disegarkan saat dokumen berubah
+  // (unggah, ubah metadata, hapus, atau pulihkan dari Sampah).
+  onPerubahanDokumen(() => renderHalamanProyek());
 
   const btnTambah = document.getElementById("btn-tambah-proyek");
   if (btnTambah) btnTambah.addEventListener("click", () => bukaModalFormProyek(null));
@@ -459,6 +467,9 @@ export function subscribeProyek() {
       // di luar 50 kegiatan terbaru. Aman dipanggil tiap snapshot: listener
       // proyek yang sudah ada tidak dipasang ulang.
       sinkronkanLanggananKegiatanProyek(getDaftarProyek().map((proyek) => proyek.id));
+      // v2.19.0: dokumen tiap proyek juga dilanggan per proyek, karena listener
+      // utama modul dokumen hanya membaca 100 dokumen terbaru.
+      sinkronkanLanggananDokumenProyek(getDaftarProyek().map((proyek) => proyek.id));
       renderHalamanProyek();
       // v2.19.0: status proyek mengikuti kegiatannya. Pemeriksaan menunggu
       // listener kegiatan proyek yang bersangkutan menerima snapshot pertama
@@ -478,6 +489,7 @@ export function subscribeProyek() {
 export function lepasProyek() {
   lepasLanggananProyek();
   lepasLanggananKegiatanProyek();
+  lepasLanggananDokumenProyek();
   tutupModalFormProyek(false);
   tutupDialogHapusProyek(false);
   tampilkanGalatHalamanProyek("");

@@ -39,7 +39,9 @@ export {
 } from "./kueri.js";
 
 export {
-  // langganan realtime: kategori + 100 dokumen terbaru
+  // langganan realtime: kategori + 100 dokumen terbaru + dokumen per proyek (v2.19.0)
   langgananDokumen,
   lepasLanggananDokumen,
+  sinkronkanLanggananDokumenProyek,
+  lepasLanggananDokumenProyek,
 } from "./langganan.js";
