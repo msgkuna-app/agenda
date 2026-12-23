@@ -20,6 +20,9 @@ export {
   ambilSemuaKegiatanSekaliPakai,
   ambilKegiatanRentangTanggal,
   sinkronkanJendelaTanggalKegiatan,
+  // v2.18.1: langganan kegiatan per proyek agar timeline proyek utuh.
+  sinkronkanLanggananKegiatanProyek,
+  lepasLanggananKegiatanProyek,
 } from "./state.js";
 
 export {

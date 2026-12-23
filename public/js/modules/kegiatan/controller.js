@@ -1114,6 +1114,7 @@ export function initHalamanKegiatan() {
           await perbaruiItem(KOLEKSI.KEGIATAN, idEdit, { ...payload, updatedAt: sekarang });
           terapkanPerubahanLokalKegiatan(idEdit, { ...payload, updatedAt: sekarang });
           beritahuPerubahanKegiatan();
+          tampilkanToast("Kegiatan diperbarui.", "success");
         } else {
           // Fase 5: Selalu setel dihapusAt: null pada dokumen baru
           await tambahItem(KOLEKSI.KEGIATAN, {
@@ -1122,6 +1123,7 @@ export function initHalamanKegiatan() {
             createdAt: sekarang,
             updatedAt: sekarang
           });
+          tampilkanToast("Kegiatan ditambahkan.", "success");
         }
 
         tutupModalFormKegiatan(true);

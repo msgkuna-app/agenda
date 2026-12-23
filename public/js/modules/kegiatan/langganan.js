@@ -2,11 +2,12 @@
  * Langganan Modul Kegiatan (2026-11-25: pecahan dari state.js)
  *
  * Seluruh langganan realtime modul kegiatan: jendela tanggal kalender (Dashboard
- * & Jadwal), halaman daftar kegiatan (dengan paginasi), dan data kategori.
+ * & Jadwal), halaman daftar kegiatan (dengan paginasi), data kategori, dan
+ * kegiatan per proyek (v2.18.1) agar timeline proyek selalu utuh.
  * Berkas ini juga pemilik jendela tanggal aktif dan kedua fungsi pelepas
  * snapshot, karena hanya di sini keduanya dipasang.
  *
- * State bersama (tiga peta, kursor, bendera, opsi peristiwa) tetap dimiliki
+ * State bersama (empat peta, kursor, bendera, opsi peristiwa) tetap dimiliki
  * `inti.js`; berkas ini mengubahnya lewat fungsi yang diekspor di sana.
  */
 import { UKURAN_HALAMAN_KEGIATAN, KOLEKSI } from "../../config/constants.js";
@@ -21,6 +22,7 @@ import {
   petakanKegiatan,
   beritahuPerubahanKegiatan,
   tandaiKegiatanSudahDimuat,
+  petaKegiatanProyek,
   getOpsiPeristiwaKegiatan,
   setKursorHalamanKegiatan,
   setAdaLebihBanyakKegiatan,
@@ -31,6 +33,14 @@ let unsubscribeSnapshotJendela = null;
 let unsubscribeSnapshotHalaman = null;
 let jendelaAwalAktif = "";
 let jendelaAkhirAktif = "";
+
+// Langganan kegiatan per proyek (v2.18.1). Setiap proyek aktif memiliki satu
+// listener `proyekId == id && dihapusAt == null` (dua kesamaan, tanpa indeks
+// komposit). Tujuannya: timeline proyek harus memuat SELURUH kegiatannya,
+// termasuk yang bertanggal jauh di luar jendela ±1 bulan dan di luar 50
+// kegiatan terbaru — dua batas yang sengaja dipasang demi kuota.
+// Peta: proyekId -> { lepas, idKegiatan: Set }.
+const langgananProyekAktif = new Map();
 
 export function hitungRentangJendela(tahun, bulanIndex) {
   // Rentang jendela: 1 bulan sebelum s/d 1 bulan sesudah bulan aktif (+/- 1 bulan)
@@ -132,6 +142,95 @@ export function mulaiLanggananHalamanKegiatan() {
   );
 }
 
+// Peta ini juga menjadi sasaran `terapkanPerubahanLokalKegiatan`, sehingga
+// kegiatan yang baru dipindahkan ke proyek lain sudah membawa `proyekId` barunya
+// sebelum snapshot listener lama tiba. Penghapusan entri karenanya dijaga:
+// entri hanya dibuang bila masih menunjuk proyek yang sedang dilepas, tidak lagi
+// punya proyek, atau menunjuk proyek yang tidak punya listener aktif (hasil
+// perubahan lokal yang belum sempat tercermin di listener mana pun).
+function lepaskanEntriMilikProyek(idKegiatan, proyekId) {
+  const sekarang = petaKegiatanProyek.get(idKegiatan);
+  if (!sekarang) return;
+  const proyekSekarang = String(sekarang.proyekId || "");
+  if (proyekSekarang === proyekId || !langgananProyekAktif.has(proyekSekarang)) {
+    petaKegiatanProyek.delete(idKegiatan);
+  }
+}
+
+/**
+ * Menyelaraskan langganan kegiatan per proyek dengan daftar proyek aktif.
+ * Proyek baru mendapat listener; proyek yang hilang dilepas beserta entri
+ * cache-nya. Aman dipanggil berulang: listener yang sudah ada tidak dipasang
+ * ulang, sehingga snapshot tidak terulang dan kuota tidak terbuang.
+ * @param {Array<string>} daftarIdProyek
+ */
+export function sinkronkanLanggananKegiatanProyek(daftarIdProyek = []) {
+  const target = new Set(
+    (Array.isArray(daftarIdProyek) ? daftarIdProyek : [])
+      .map((id) => String(id || "").trim())
+      .filter(Boolean)
+  );
+
+  // Kunci dibuang dari peta lebih dulu agar penjaga `langgananProyekAktif.has`
+  // di lepaskanEntriMilikProyek melihat daftar proyek yang baru (termasuk saat
+  // beberapa proyek dilepas bersamaan).
+  const dilepas = [];
+  for (const [proyekId, entri] of langgananProyekAktif) {
+    if (target.has(proyekId)) continue;
+    langgananProyekAktif.delete(proyekId);
+    dilepas.push([proyekId, entri]);
+  }
+  for (const [proyekId, entri] of dilepas) {
+    try { entri.lepas(); } catch (_e) {}
+    entri.idKegiatan.forEach((idKegiatan) => lepaskanEntriMilikProyek(idKegiatan, proyekId));
+  }
+  if (dilepas.length > 0) beritahuPerubahanKegiatan();
+
+  for (const proyekId of target) {
+    if (langgananProyekAktif.has(proyekId)) continue;
+    const entri = { lepas: null, idKegiatan: new Set() };
+    entri.lepas = langgananKoleksi(
+      KOLEKSI.KEGIATAN,
+      {
+        filter: [
+          ["proyekId", "==", proyekId],
+          ["dihapusAt", "==", null],
+        ],
+      },
+      {
+        onData: (items) => {
+          // Listener lama yang sudah dilepas tidak boleh menulis lagi.
+          if (!langgananProyekAktif.has(proyekId)) return;
+          entri.idKegiatan.forEach((idLama) => lepaskanEntriMilikProyek(idLama, proyekId));
+          const idBaru = new Set();
+          items.forEach((item) => {
+            const dipetakan = petakanKegiatan(item);
+            petaKegiatanProyek.set(dipetakan.id, dipetakan);
+            idBaru.add(dipetakan.id);
+          });
+          entri.idKegiatan = idBaru;
+          beritahuPerubahanKegiatan();
+        },
+        onGalat: (err) => {
+          // Cukup dicatat: halaman Kegiatan sudah menampilkan galat dari
+          // listener jendela/halaman, dan percobaan berikutnya akan mengulang.
+          console.warn("Gagal memuat kegiatan proyek:", err);
+        }
+      }
+    );
+    langgananProyekAktif.set(proyekId, entri);
+  }
+}
+
+/** Melepas seluruh langganan kegiatan per proyek dan membuang cache-nya. */
+export function lepasLanggananKegiatanProyek() {
+  for (const [, entri] of langgananProyekAktif) {
+    try { entri.lepas(); } catch (_e) {}
+  }
+  langgananProyekAktif.clear();
+  petaKegiatanProyek.clear();
+}
+
 /**
  * Memasang langganan data kategori (pemuatan awal + realtime).
  * onKategoriOk dipanggil sebelum beritahu agar dropdown kategori terbarui
@@ -166,6 +265,7 @@ export function lepasLanggananKegiatan() {
   }
 
   manajerKategoriKegiatan.unsubscribe();
+  lepasLanggananKegiatanProyek();
   petaKegiatanJendela.clear();
   petaKegiatanHalaman.clear();
   petaKegiatanTambahan.clear();

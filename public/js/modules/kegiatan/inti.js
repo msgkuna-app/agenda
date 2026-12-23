@@ -1,10 +1,10 @@
 /**
  * Inti State Modul Kegiatan (2026-11-25: pecahan dari state.js)
  *
- * Pemilik tunggal seluruh state memori modul kegiatan: tiga peta kegiatan
- * (jendela tanggal, halaman, tambahan), kursor dan bendera paginasi, daftar
- * pemberitahuan perubahan, opsi peristiwa DOM, serta operasi mutasi.
- * TANPA DOM.
+ * Pemilik tunggal seluruh state memori modul kegiatan: empat peta kegiatan
+ * (jendela tanggal, halaman, tambahan, dan kegiatan per proyek v2.18.1), kursor
+ * dan bendera paginasi, daftar pemberitahuan perubahan, opsi peristiwa DOM,
+ * serta operasi mutasi. TANPA DOM.
  *
  * Berkas ini adalah lapisan dasar modul: `kueri.js` (pembacaan sekali pakai) dan
  * `langganan.js` (langganan realtime) mengimpor state bersama dari sini.
@@ -26,6 +26,11 @@ export const manajerKategoriKegiatan = buatManajerKategori({
 export const petaKegiatanJendela = new Map();
 export const petaKegiatanHalaman = new Map();
 export const petaKegiatanTambahan = new Map();
+// Kegiatan milik proyek (v2.18.1). Jendela ±1 bulan dan halaman 50 terbaru
+// sengaja dibatasi demi kuota, sehingga kegiatan proyek yang bertanggal jauh
+// (awal proyek atau target akhir) tidak pernah masuk keduanya. Pemetaan ini
+// diisi langganan per proyek di langganan.js agar timeline proyek selalu utuh.
+export const petaKegiatanProyek = new Map();
 
 let lastDocKegiatanHalaman = null;
 let adaLebihBanyakKegiatanHalaman = false;
@@ -50,7 +55,7 @@ export function getOpsiPeristiwaKegiatan() {
 /**
  * Normalisasi satu dokumen Firestore (objek biasa { id, ...data } dari
  * services/firestoreRepository.js) menjadi bentuk yang dipakai seluruh UI.
- * Dipakai oleh kueri.js (paginasi & ambil-semua) dan langganan.js (dua listener)
+ * Dipakai oleh kueri.js (paginasi & ambil-semua) dan langganan.js (tiga listener)
  * agar bentuknya seragam.
  */
 export function petakanKegiatan(d) {
@@ -75,7 +80,7 @@ export function petakanKegiatan(d) {
 }
 
 /**
- * Menggabungkan ketiga sumber data. Untuk id yang sama, salinan dengan updatedAt
+ * Menggabungkan keempat sumber data. Untuk id yang sama, salinan dengan updatedAt
  * paling baru yang menang; jika sama, sumber yang lebih "hidup" (listener) menang.
  */
 function gabungkanPetaKegiatan() {
@@ -91,6 +96,7 @@ function gabungkanPetaKegiatan() {
   // Dari prioritas terendah ke tertinggi
   tambahkan(petaKegiatanTambahan);
   tambahkan(petaKegiatanHalaman);
+  tambahkan(petaKegiatanProyek);
   tambahkan(petaKegiatanJendela);
   return gabungan;
 }
@@ -99,7 +105,7 @@ function gabungkanPetaKegiatan() {
 
 /**
  * Mengembalikan seluruh kegiatan aktif (tanpa dihapusAt) yang saat ini berada di memori
- * (gabungan listener jendela, listener halaman, dan hasil fetch).
+ * (gabungan listener jendela, listener halaman, kegiatan proyek, dan hasil fetch).
  */
 export function getDaftarKegiatan() {
   return Array.from(gabungkanPetaKegiatan().values())
@@ -177,7 +183,7 @@ export function beritahuPerubahanKegiatan() {
 
 /** Menerapkan perubahan ke semua salinan lokal sebuah kegiatan. */
 export function terapkanPerubahanLokalKegiatan(id, perubahan) {
-  [petaKegiatanJendela, petaKegiatanHalaman, petaKegiatanTambahan].forEach((peta) => {
+  [petaKegiatanJendela, petaKegiatanHalaman, petaKegiatanTambahan, petaKegiatanProyek].forEach((peta) => {
     const item = peta.get(id);
     if (item) peta.set(id, { ...item, ...perubahan });
   });
@@ -211,6 +217,7 @@ export async function hapusLunakKegiatan(id) {
   petaKegiatanJendela.delete(targetId);
   petaKegiatanHalaman.delete(targetId);
   petaKegiatanTambahan.delete(targetId);
+  petaKegiatanProyek.delete(targetId);
   beritahuPerubahanKegiatan();
 }
 
@@ -230,6 +237,7 @@ export async function hapusPermanenKegiatan(id) {
   petaKegiatanJendela.delete(targetId);
   petaKegiatanHalaman.delete(targetId);
   petaKegiatanTambahan.delete(targetId);
+  petaKegiatanProyek.delete(targetId);
   beritahuPerubahanKegiatan();
 }
 

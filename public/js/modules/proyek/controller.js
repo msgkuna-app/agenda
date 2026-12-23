@@ -9,7 +9,13 @@ import { DAFTAR_STATUS_KEGIATAN } from "../../config/constants.js";
 import { formatPesanGalatFirestore } from "../../services/firestoreService.js";
 import { hariIni, parseTanggal } from "../../util-tanggal.js";
 import { tampilkanToast } from "../../shared/toast.js";
-import { getDaftarKegiatan, onPerubahanKegiatan, bukaModalFormKegiatan } from "../kegiatan/index.js";
+import {
+  getDaftarKegiatan,
+  onPerubahanKegiatan,
+  bukaModalFormKegiatan,
+  sinkronkanLanggananKegiatanProyek,
+  lepasLanggananKegiatanProyek,
+} from "../kegiatan/index.js";
 import { bukaDialogDetailKegiatan } from "../../jadwal/detail.js";
 import { formatTanggalTampilan } from "../kegiatan/format.js";
 import {
@@ -309,6 +315,12 @@ export function subscribeProyek() {
   langgananProyek({
     onData: () => {
       tampilkanGalatHalamanProyek("");
+      // v2.18.1: setiap proyek aktif mendapat langganan kegiatan sendiri
+      // (proyekId == id && dihapusAt == null) agar timeline memuat seluruh
+      // kegiatannya, termasuk yang bertanggal di luar jendela ±1 bulan dan
+      // di luar 50 kegiatan terbaru. Aman dipanggil tiap snapshot: listener
+      // proyek yang sudah ada tidak dipasang ulang.
+      sinkronkanLanggananKegiatanProyek(getDaftarProyek().map((proyek) => proyek.id));
       renderHalamanProyek();
     },
     onGalat: (err) => {
@@ -322,6 +334,7 @@ export function subscribeProyek() {
 /** Melepas langganan proyek dan menutup modal yang mungkin terbuka. */
 export function lepasProyek() {
   lepasLanggananProyek();
+  lepasLanggananKegiatanProyek();
   tutupModalFormProyek(false);
   tutupDialogHapusProyek(false);
   tampilkanGalatHalamanProyek("");

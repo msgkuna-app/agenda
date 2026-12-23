@@ -41,11 +41,13 @@ export {
 } from "./kueri.js";
 
 export {
-  // langganan realtime: jendela kalender, halaman, kategori
+  // langganan realtime: jendela kalender, halaman, kategori, kegiatan per proyek
   hitungRentangJendela,
   sinkronkanJendelaTanggalKegiatan,
   mulaiLanggananJendelaKegiatan,
   mulaiLanggananHalamanKegiatan,
   langgananKategoriKegiatan,
+  sinkronkanLanggananKegiatanProyek,
+  lepasLanggananKegiatanProyek,
   lepasLanggananKegiatan
 } from "./langganan.js";
