@@ -4,7 +4,7 @@
 > Firestore / Google Cloud Console, serta langkah-langkah bila kepemilikan aplikasi
 > dialihkan ke pemilik (akun Google) lain.
 >
-> Diperbarui: 2026-12-23 — versi aplikasi **v2.19.0** (status proyek mengikuti status kegiatannya, kartu proyek dapat dilipat, empat tab status, dan dokumen proyek — **menambah kolom opsional `dokumen.proyekId` sehingga `firebase deploy --only firestore:rules` WAJIB dijalankan sebelum hosting**; belum di-deploy);
+> Diperbarui: 2026-12-23 — versi aplikasi **v2.19.0** (status proyek mengikuti status kegiatannya, kartu proyek dapat dilipat, empat tab status, dan dokumen proyek — **menambah kolom opsional `dokumen.proyekId`; aturan Firestore dan hosting sudah di-deploy 2026-12-23, aturan lebih dulu**; belum diuji di perangkat);
 > sebelumnya v2.18.1: perbaikan kegiatan proyek bertanggal jauh kini tampil di timeline proyek — tanpa koleksi/kolom/aturan/indeks baru, sudah di-deploy `--only hosting` 2026-12-23;
 > sebelumnya v2.18.0: koleksi baru `proyek` + kolom `proyekId` pada `kegiatan`, modul Proyek dengan timeline kegiatan; aturan Firestore dan hosting sudah di-deploy 2026-12-23;
 > sebelumnya v2.17.0 memindahkan aksi kartu kegiatan dan baris dokumen ke menu titik-tiga; sebelumnya v2.16.0 memindahkan aksi sekunder kepala halaman ke menu titik-tiga dan menghapus transisi lebar bilah sisi; sebelumnya v2.15.2: halaman "Tempat Sampah" dinamai "Sampah" di menu, judul, tombol, dan pesan; panah `<` di sudut kiri atas bilah sisi dihapus dan ikon aplikasi kalender menjadi tombol ciut/melabar di layar ≥ 600 px, sedangkan di mode laci ikon tetap murni lambang;
@@ -15,7 +15,7 @@
 > Catatan Tambahan untuk pembuatan catatan Google Docs; sebelumnya halaman Pengaturan memakai empat tab dengan baris ringkasan; sebelumnya pratinjau foto di dalam aplikasi lewat
 > modal iframe Drive dengan panah antar-foto; Brankas: penguncian otomatis, cadangan terenkripsi,
 > indikator kekuatan sandi; kartu "Batas Item Rahasia" di Pengaturan; sintaks terverifikasi lewat
-> `node cek.mjs`, **belum di-deploy**)
+> `node cek.mjs`, sudah di-deploy)
 
 ---
 
@@ -352,7 +352,8 @@ hosting cukup `--only hosting`.
 menulis** kunci itu (string kosong bila tidak dikaitkan ke proyek). Tanpa deploy aturan baru,
 setiap unggahan dan perubahan metadata dokumen akan ditolak "Akses basis data ditolak". Urutan
 deploy: `node cek.mjs`, lalu `firebase deploy --only firestore:rules`, baru
-`firebase deploy --only hosting`.
+`firebase deploy --only hosting`. **Sudah di-deploy 2026-12-23** dengan urutan itu
+(aturan dirilis ke `cloud.firestore` lebih dulu, lalu hosting 164 berkas).
 
 **Tetapi aturan tetap harus di-deploy.** Kolom baru wajib didaftarkan di `firestore.rules`
 (daftar `hasOnly` pada fungsi validasi **buat dan ubah** koleksi terkait) dan dirilis dengan
