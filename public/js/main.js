@@ -127,6 +127,7 @@ import {
   lepasProyek,
   renderHalamanProyek,
   onPerubahanProyek,
+  periksaDanBeritahuStatusProyek,
 } from "./modules/proyek/index.js";
 import {
   initBrankas,
@@ -356,7 +357,12 @@ function hentikanPemantauTokenDrive() {
 // Firestore, dan pesan tunggalnya ada di modul kegiatan (otomatis.js/controller).
 
 function jalankanPemeriksaanStatusKegiatan() {
-  periksaDanBeritahuStatusKegiatan().catch(() => {});
+  // Status proyek mengikuti status kegiatannya (v2.19.0), jadi pemeriksaan
+  // proyek dijalankan SETELAH pemeriksaan kegiatan selesai menulis. Bila tidak
+  // ada kegiatan yang berubah, pemeriksaan proyek tidak menulis apa pun.
+  periksaDanBeritahuStatusKegiatan()
+    .catch(() => {})
+    .finally(() => periksaDanBeritahuStatusProyek());
 }
 
 function mulaiPemeriksaStatusKegiatan() {

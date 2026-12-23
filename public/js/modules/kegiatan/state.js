@@ -48,6 +48,7 @@ export {
   mulaiLanggananHalamanKegiatan,
   langgananKategoriKegiatan,
   sinkronkanLanggananKegiatanProyek,
+  isKegiatanProyekSudahDimuat,
   lepasLanggananKegiatanProyek,
   lepasLanggananKegiatan
 } from "./langganan.js";

@@ -22,6 +22,8 @@ export {
   sinkronkanJendelaTanggalKegiatan,
   // v2.18.1: langganan kegiatan per proyek agar timeline proyek utuh.
   sinkronkanLanggananKegiatanProyek,
+  // v2.19.0: penanda listener kegiatan proyek sudah termuat (status proyek otomatis).
+  isKegiatanProyekSudahDimuat,
   lepasLanggananKegiatanProyek,
 } from "./state.js";
 

@@ -80,6 +80,21 @@ export function beritahuPerubahanProyek() {
 }
 
 /**
+ * Menerapkan perubahan ke salinan lokal satu proyek (v2.19.0).
+ * Dipakai penyesuaian status otomatis setelah server menerima perubahan,
+ * sehingga kartu dan tab langsung mengikuti tanpa menunggu snapshot listener.
+ * @param {string} id
+ * @param {object} perubahan
+ */
+export function terapkanPerubahanLokalProyek(id, perubahan) {
+  const targetId = String(id || "").trim();
+  if (!targetId || !perubahan) return;
+  const item = petaProyek.get(targetId);
+  if (!item) return;
+  petaProyek.set(targetId, { ...item, ...perubahan });
+}
+
+/**
  * Berlangganan realtime koleksi proyek. Snapshot mengisi ulang peta lalu
  * memberitahu penerima. Mengembalikan fungsi pelepasan.
  */

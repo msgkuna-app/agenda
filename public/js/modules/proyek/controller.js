@@ -4,6 +4,9 @@
  * Sampah dengan tombol Urungkan), delegasi aksi kartu proyek/timeline, serta
  * siklus langganan realtime. Render dipicu lewat onPerubahanProyek() dari state
  * dan onPerubahanKegiatan() agar timeline selalu mengikuti data kegiatan.
+ *
+ * v2.19.0: status proyek disesuaikan otomatis dari status kegiatannya
+ * (otomatis.js), mengikuti preferensi "Status Kegiatan Otomatis" yang sama.
  */
 import { DAFTAR_STATUS_KEGIATAN } from "../../config/constants.js";
 import { formatPesanGalatFirestore } from "../../services/firestoreService.js";
@@ -15,6 +18,7 @@ import {
   bukaModalFormKegiatan,
   sinkronkanLanggananKegiatanProyek,
   lepasLanggananKegiatanProyek,
+  statusOtomatisAktif,
 } from "../kegiatan/index.js";
 import { bukaDialogDetailKegiatan } from "../../jadwal/detail.js";
 import { formatTanggalTampilan } from "../kegiatan/format.js";
@@ -35,6 +39,7 @@ import {
   tampilkanGalatHalamanProyek,
   setPesanGalatFormProyek,
 } from "./view.js";
+import { periksaStatusProyekOtomatis } from "./otomatis.js";
 
 let antarmukaProyekDiikat = false;
 let formProyekTerbuka = false;
@@ -185,6 +190,70 @@ function tanganiAksiKartu(aksi, id) {
   }
 }
 
+// --- Status proyek otomatis (v2.19.0) -----------------------------------------
+
+// Jumlah proyek yang disebut satu per satu dalam toast; sisanya diringkas.
+const MAKS_PROYEK_DIBERITAHU = 5;
+
+let pemeriksaanStatusProyekSedangBerjalan = false;
+// Permintaan yang datang saat pemeriksaan berjalan (mis. kegiatan baru saja
+// berubah status) tidak dibuang, melainkan dijalankan sekali lagi setelah selesai.
+let pemeriksaanStatusProyekTertunda = false;
+
+function susunPesanStatusProyekOtomatis(daftar) {
+  const tampil = daftar.slice(0, MAKS_PROYEK_DIBERITAHU);
+  const rincian = tampil
+    .map((perubahan) => `"${perubahan.judul}" (${perubahan.dari} → ${perubahan.ke})`)
+    .join("; ");
+  const sisa = daftar.length - tampil.length;
+  const kepala =
+    daftar.length === 1
+      ? "Status proyek telah disesuaikan oleh aplikasi"
+      : `Status ${daftar.length} proyek telah disesuaikan oleh aplikasi`;
+  return `${kepala}: ${rincian}${sisa > 0 ? `; dan ${sisa} proyek lainnya` : ""}.`;
+}
+
+/**
+ * Titik masuk pemeriksaan status proyek otomatis. Dipanggil setiap snapshot
+ * proyek, setiap perubahan kegiatan, dan dari main.js saat aplikasi kembali
+ * terlihat atau koneksi pulih. Aman dipanggil berulang karena pemeriksaan hanya
+ * menulis bila status benar-benar perlu berubah.
+ *
+ * Dilewati saat luring (penulisan memerlukan server) dan saat aplikasi tidak
+ * terlihat (toast di latar belakang tidak akan terbaca); pemeriksaan berikutnya
+ * akan mengulanginya. Preferensi "Status Kegiatan Otomatis" di Pengaturan juga
+ * berlaku di sini agar pemilik yang memilih menentukan status sendiri tidak
+ * kehilangan kendali atas status proyek.
+ */
+export function periksaDanBeritahuStatusProyek() {
+  if (pemeriksaanStatusProyekSedangBerjalan) {
+    pemeriksaanStatusProyekTertunda = true;
+    return;
+  }
+  if (!statusOtomatisAktif()) return;
+  if (!navigator.onLine) return;
+  if (document.visibilityState !== "visible") return;
+
+  pemeriksaanStatusProyekSedangBerjalan = true;
+  pemeriksaanStatusProyekTertunda = false;
+  periksaStatusProyekOtomatis()
+    .then((daftarPerubahan) => {
+      if (daftarPerubahan.length > 0) {
+        tampilkanToast(susunPesanStatusProyekOtomatis(daftarPerubahan), "info", 8000);
+      }
+    })
+    .catch(() => {
+      // Diamkan: snapshot berikutnya akan memicu pemeriksaan ulang.
+    })
+    .finally(() => {
+      pemeriksaanStatusProyekSedangBerjalan = false;
+      if (pemeriksaanStatusProyekTertunda) {
+        pemeriksaanStatusProyekTertunda = false;
+        periksaDanBeritahuStatusProyek();
+      }
+    });
+}
+
 // --- Inisialisasi & langganan ----------------------------------------------------
 
 export function initHalamanProyek() {
@@ -193,7 +262,11 @@ export function initHalamanProyek() {
   antarmukaProyekDiikat = true;
 
   onPerubahanProyek(() => renderHalamanProyek());
-  onPerubahanKegiatan(() => renderHalamanProyek());
+  onPerubahanKegiatan(() => {
+    renderHalamanProyek();
+    // Status kegiatan berubah (manual atau otomatis) -> status proyek mengikuti.
+    periksaDanBeritahuStatusProyek();
+  });
 
   const btnTambah = document.getElementById("btn-tambah-proyek");
   if (btnTambah) btnTambah.addEventListener("click", () => bukaModalFormProyek(null));
@@ -322,6 +395,11 @@ export function subscribeProyek() {
       // proyek yang sudah ada tidak dipasang ulang.
       sinkronkanLanggananKegiatanProyek(getDaftarProyek().map((proyek) => proyek.id));
       renderHalamanProyek();
+      // v2.19.0: status proyek mengikuti kegiatannya. Pemeriksaan menunggu
+      // listener kegiatan proyek yang bersangkutan menerima snapshot pertama
+      // (lihat isKegiatanProyekSudahDimuat), sehingga proyek tidak dinilai
+      // "Selesai" dari daftar kegiatan yang belum lengkap.
+      periksaDanBeritahuStatusProyek();
     },
     onGalat: (err) => {
       tampilkanGalatHalamanProyek(formatPesanGalatFirestore(err));

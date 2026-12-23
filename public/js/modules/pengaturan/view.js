@@ -231,6 +231,12 @@ export function pastikanKerangkaHalamanPengaturan() {
             sendiri, misalnya untuk kegiatan yang batal tetapi jadwalnya tetap terisi.
           </p>
           <p class="field-hint-text">
+            Sakelar ini juga berlaku untuk <strong>status proyek</strong>: proyek berubah menjadi
+            Berjalan bila ada kegiatannya yang berjalan atau selesai, dan menjadi Selesai bila
+            seluruh kegiatannya selesai (kegiatan yang dibatalkan tidak dihitung). Proyek
+            &ldquo;Dibatalkan&rdquo; dan status Selesai pilihan Anda tidak pernah diturunkan.
+          </p>
+          <p class="field-hint-text">
             Pengaturan ini tersimpan di perangkat ini saja. Bila jam perangkat berbeda jauh dari jam
             server, perubahan status otomatis dilewati agar jadwal tidak salah dinilai.
           </p>

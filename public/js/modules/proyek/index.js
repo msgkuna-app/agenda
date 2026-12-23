@@ -27,6 +27,7 @@ export {
 export {
   bukaModalFormProyek,
   initHalamanProyek,
+  periksaDanBeritahuStatusProyek,
   subscribeProyek,
   lepasProyek,
 } from "./controller.js";

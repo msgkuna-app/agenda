@@ -39,7 +39,10 @@ let jendelaAkhirAktif = "";
 // komposit). Tujuannya: timeline proyek harus memuat SELURUH kegiatannya,
 // termasuk yang bertanggal jauh di luar jendela ±1 bulan dan di luar 50
 // kegiatan terbaru — dua batas yang sengaja dipasang demi kuota.
-// Peta: proyekId -> { lepas, idKegiatan: Set }.
+// Peta: proyekId -> { lepas, idKegiatan: Set, sudahDimuat }.
+// `sudahDimuat` (v2.19.0) menandai listener proyek sudah pernah menerima
+// snapshot. Penyesuaian status proyek menunggu bendera ini agar tidak menilai
+// "semua kegiatan selesai" dari data yang belum lengkap.
 const langgananProyekAktif = new Map();
 
 export function hitungRentangJendela(tahun, bulanIndex) {
@@ -188,7 +191,7 @@ export function sinkronkanLanggananKegiatanProyek(daftarIdProyek = []) {
 
   for (const proyekId of target) {
     if (langgananProyekAktif.has(proyekId)) continue;
-    const entri = { lepas: null, idKegiatan: new Set() };
+    const entri = { lepas: null, idKegiatan: new Set(), sudahDimuat: false };
     entri.lepas = langgananKoleksi(
       KOLEKSI.KEGIATAN,
       {
@@ -201,6 +204,7 @@ export function sinkronkanLanggananKegiatanProyek(daftarIdProyek = []) {
         onData: (items) => {
           // Listener lama yang sudah dilepas tidak boleh menulis lagi.
           if (!langgananProyekAktif.has(proyekId)) return;
+          entri.sudahDimuat = true;
           entri.idKegiatan.forEach((idLama) => lepaskanEntriMilikProyek(idLama, proyekId));
           const idBaru = new Set();
           items.forEach((item) => {
@@ -214,6 +218,9 @@ export function sinkronkanLanggananKegiatanProyek(daftarIdProyek = []) {
         onGalat: (err) => {
           // Cukup dicatat: halaman Kegiatan sudah menampilkan galat dari
           // listener jendela/halaman, dan percobaan berikutnya akan mengulang.
+          // Tetap ditandai termuat agar penyesuaian status proyek tidak
+          // menunggu selamanya; isi cache yang ada dipakai apa adanya.
+          entri.sudahDimuat = true;
           console.warn("Gagal memuat kegiatan proyek:", err);
         }
       }
@@ -229,6 +236,20 @@ export function lepasLanggananKegiatanProyek() {
   }
   langgananProyekAktif.clear();
   petaKegiatanProyek.clear();
+}
+
+/**
+ * Apakah listener kegiatan sebuah proyek sudah pernah menerima snapshot
+ * (v2.19.0). Dipakai penyesuaian status proyek: selama bernilai false, isi
+ * proyek belum lengkap sehingga tidak boleh dinilai "semua kegiatan selesai".
+ * @param {string} proyekId
+ * @returns {boolean}
+ */
+export function isKegiatanProyekSudahDimuat(proyekId) {
+  const targetId = String(proyekId || "").trim();
+  if (!targetId) return false;
+  const entri = langgananProyekAktif.get(targetId);
+  return Boolean(entri && entri.sudahDimuat);
 }
 
 /**
