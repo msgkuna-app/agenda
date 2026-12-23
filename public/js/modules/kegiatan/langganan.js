@@ -10,10 +10,11 @@
  * State bersama (empat peta, kursor, bendera, opsi peristiwa) tetap dimiliki
  * `inti.js`; berkas ini mengubahnya lewat fungsi yang diekspor di sana.
  */
-import { UKURAN_HALAMAN_KEGIATAN, KOLEKSI } from "../../config/constants.js";
+import { UKURAN_HALAMAN_KEGIATAN, KOLEKSI, MAKS_HARI_RENTANG } from "../../config/constants.js";
 import { langgananKoleksi } from "../../services/firestoreRepository.js";
 import { formatPesanGalatFirestore } from "../../services/firestoreService.js";
-import { tanggalLokal } from "../../util-tanggal.js";
+import { tanggalLokal, geserTanggal, akhiriRentang } from "../../util-tanggal.js";
+import { ambilKegiatanSebelumJendela } from "./kueri.js";
 import {
   manajerKategoriKegiatan,
   petaKegiatanJendela,
@@ -23,6 +24,8 @@ import {
   beritahuPerubahanKegiatan,
   tandaiKegiatanSudahDimuat,
   petaKegiatanProyek,
+  gantiKegiatanSebelumJendela,
+  kosongkanKegiatanSebelumJendela,
   getOpsiPeristiwaKegiatan,
   setKursorHalamanKegiatan,
   setAdaLebihBanyakKegiatan,
@@ -33,6 +36,10 @@ let unsubscribeSnapshotJendela = null;
 let unsubscribeSnapshotHalaman = null;
 let jendelaAwalAktif = "";
 let jendelaAkhirAktif = "";
+// Penanda permintaan "kegiatan sebelum jendela" (v2.20.0). Naik setiap kali
+// jendela berganti; jawaban dengan penanda lama (tabrakan saat berpindah bulan
+// cepat) dibuang agar tidak menimpa peta jendela yang baru.
+let tokenSebelumJendela = 0;
 
 // Langganan kegiatan per proyek (v2.18.1). Setiap proyek aktif memiliki satu
 // listener `proyekId == id && dihapusAt == null` (dua kesamaan, tanpa indeks
@@ -66,6 +73,37 @@ export function sinkronkanJendelaTanggalKegiatan(tahun, bulanIndex) {
   mulaiLanggananJendelaKegiatan(tglAwal, tglAkhir);
 }
 
+/**
+ * Membaca kegiatan yang dimulai sebelum `tglAwal` dan MASIH mencakup `tglAwal`
+ * (v2.20.0). Hasil yang tidak bersinggungan dengan jendela dibuang di klien
+ * agar daftar Kegiatan tidak ikut membengkak oleh kegiatan lama yang sudah
+ * selesai. Peta lama dikosongkan lebih dulu supaya jendela bulan sebelumnya
+ * tidak tertinggal bila pembacaan gagal atau masih berjalan.
+ * @param {string} tglAwal
+ */
+function panggilKegiatanSebelumJendela(tglAwal) {
+  tokenSebelumJendela += 1;
+  const token = tokenSebelumJendela;
+  kosongkanKegiatanSebelumJendela();
+  const batasMundur = geserTanggal(tglAwal, -MAKS_HARI_RENTANG);
+  const tanggalSampai = geserTanggal(tglAwal, -1);
+  if (!batasMundur || !tanggalSampai) return;
+
+  ambilKegiatanSebelumJendela(batasMundur, tanggalSampai)
+    .then((daftar) => {
+      if (token !== tokenSebelumJendela) return;
+      // Hanya kegiatan yang rentangnya benar-benar mencapai awal jendela.
+      const mencakupJendela = daftar.filter((item) => akhiriRentang(item.tanggal, item.tanggalSelesai) >= tglAwal);
+      if (mencakupJendela.length === 0) return;
+      gantiKegiatanSebelumJendela(mencakupJendela);
+      beritahuPerubahanKegiatan();
+    })
+    .catch((err) => {
+      // Bukan galat halaman: jendela utama tetap tampil. Catat saja.
+      console.warn("Gagal memuat kegiatan sebelum jendela:", err);
+    });
+}
+
 export function mulaiLanggananJendelaKegiatan(tglAwal, tglAkhir) {
   if (typeof unsubscribeSnapshotJendela === "function") {
     try { unsubscribeSnapshotJendela(); } catch (_e) {}
@@ -74,6 +112,12 @@ export function mulaiLanggananJendelaKegiatan(tglAwal, tglAkhir) {
 
   jendelaAwalAktif = tglAwal;
   jendelaAkhirAktif = tglAkhir;
+
+  // v2.20.0: jendela hanya memuat kegiatan yang MULAI di dalamnya. Kegiatan
+  // berturutan yang dimulai sebelum tglAwal tetapi masih berjalan melewati
+  // jendela dibaca satu kali lewat rentang mundur MAKS_HARI_RENTANG (indeks
+  // gabungan (dihapusAt, tanggal) yang sudah ada, tanpa langganan tambahan).
+  panggilKegiatanSebelumJendela(tglAwal);
 
   unsubscribeSnapshotJendela = langgananKoleksi(
     KOLEKSI.KEGIATAN,
@@ -290,6 +334,8 @@ export function lepasLanggananKegiatan() {
   petaKegiatanJendela.clear();
   petaKegiatanHalaman.clear();
   petaKegiatanTambahan.clear();
+  tokenSebelumJendela += 1;
+  kosongkanKegiatanSebelumJendela();
   setKursorHalamanKegiatan(null);
   setAdaLebihBanyakKegiatan(false);
   setSedangMuatLebihKegiatan(false);

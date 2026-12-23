@@ -31,6 +31,13 @@ export const petaKegiatanTambahan = new Map();
 // (awal proyek atau target akhir) tidak pernah masuk keduanya. Pemetaan ini
 // diisi langganan per proyek di langganan.js agar timeline proyek selalu utuh.
 export const petaKegiatanProyek = new Map();
+// Kegiatan yang DIMULAI sebelum jendela kalender aktif (v2.20.0). Jendela
+// hanya memuat kegiatan yang tanggal mulainya berada di dalamnya, sehingga
+// kegiatan berturutan yang dimulai lebih awal (mis. proyek 200 hari) tidak
+// pernah tampil di bulan-bulan berikutnya. Peta ini diisi satu kali per
+// pergantian jendela oleh langganan.js (rentang maksimal MAKS_HARI_RENTANG ke
+// belakang) dan dikosongkan saat jendela berganti atau sesi berakhir.
+export const petaKegiatanSebelumJendela = new Map();
 
 let lastDocKegiatanHalaman = null;
 let adaLebihBanyakKegiatanHalaman = false;
@@ -94,6 +101,7 @@ function gabungkanPetaKegiatan() {
     });
   };
   // Dari prioritas terendah ke tertinggi
+  tambahkan(petaKegiatanSebelumJendela);
   tambahkan(petaKegiatanTambahan);
   tambahkan(petaKegiatanHalaman);
   tambahkan(petaKegiatanProyek);
@@ -183,10 +191,28 @@ export function beritahuPerubahanKegiatan() {
 
 /** Menerapkan perubahan ke semua salinan lokal sebuah kegiatan. */
 export function terapkanPerubahanLokalKegiatan(id, perubahan) {
-  [petaKegiatanJendela, petaKegiatanHalaman, petaKegiatanTambahan, petaKegiatanProyek].forEach((peta) => {
+  [petaKegiatanJendela, petaKegiatanHalaman, petaKegiatanTambahan, petaKegiatanSebelumJendela, petaKegiatanProyek].forEach((peta) => {
     const item = peta.get(id);
     if (item) peta.set(id, { ...item, ...perubahan });
   });
+}
+
+/**
+ * Mengganti isi peta kegiatan sebelum jendela (v2.20.0). Dipanggil satu kali
+ * per pergantian jendela kalender; peta lama dibuang seluruhnya agar hasil
+ * jendela sebelumnya tidak tertinggal.
+ * @param {Array<object>} daftarItem hasil petakanKegiatan
+ */
+export function gantiKegiatanSebelumJendela(daftarItem) {
+  petaKegiatanSebelumJendela.clear();
+  (Array.isArray(daftarItem) ? daftarItem : []).forEach((item) => {
+    if (item && item.id) petaKegiatanSebelumJendela.set(item.id, item);
+  });
+}
+
+/** Mengosongkan peta kegiatan sebelum jendela (pergantian jendela / keluar sesi). */
+export function kosongkanKegiatanSebelumJendela() {
+  petaKegiatanSebelumJendela.clear();
 }
 
 /**
@@ -217,6 +243,7 @@ export async function hapusLunakKegiatan(id) {
   petaKegiatanJendela.delete(targetId);
   petaKegiatanHalaman.delete(targetId);
   petaKegiatanTambahan.delete(targetId);
+  petaKegiatanSebelumJendela.delete(targetId);
   petaKegiatanProyek.delete(targetId);
   beritahuPerubahanKegiatan();
 }
@@ -237,6 +264,7 @@ export async function hapusPermanenKegiatan(id) {
   petaKegiatanJendela.delete(targetId);
   petaKegiatanHalaman.delete(targetId);
   petaKegiatanTambahan.delete(targetId);
+  petaKegiatanSebelumJendela.delete(targetId);
   petaKegiatanProyek.delete(targetId);
   beritahuPerubahanKegiatan();
 }

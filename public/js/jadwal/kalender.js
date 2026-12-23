@@ -3,8 +3,8 @@
  * Membangun sel bulan (awal pekan Senin), mengelompokkan kegiatan per tanggal,
  * lalu merender grid kalender. Panel tanggal terpilih ada di panel-tanggal.js.
  */
-import { MAKS_HARI_RENTANG } from "../config/constants.js";
-import { tanggalLokal, hariIni, tambahHari, parseTanggal, akhiriRentang, jumlahHariRentang } from "../util-tanggal.js";
+import { SATU_HARI_MS } from "../config/constants.js";
+import { hariIni, parseTanggal, akhiriRentang, jumlahHariRentang, geserTanggal, bangunDaftarSelBulan, rentangBersinggungan } from "../util-tanggal.js";
 import { escapeHtml, NAMA_BULAN } from "../util-html.js";
 import { manajerKategoriKegiatan } from "../modules/kegiatan/index.js";
 import { apakahRahasiaTerbuka } from "../modules/rahasia/index.js";
@@ -13,60 +13,55 @@ import { formatTanggalLengkapIndonesia, urutkanKegiatanKronologis } from "./form
 import { renderPanelTanggalTerpilih } from "./panel-tanggal.js";
 import { state } from "./state.js";
 
-// Batas pengaman jumlah hari yang diurai dari satu kegiatan berturutan, agar
-// salah isian (mis. tanggal selesai bertahun-tahun) tidak membebani kalender.
-const MAKS_HARI_RENTANG_KALENDER = MAKS_HARI_RENTANG;
-
-function bangunDaftarSelBulan(tahun, bulanIndex) {
-  const tglAwalBulan = parseTanggal(tanggalLokal(new Date(tahun, bulanIndex, 1)));
-  if (!tglAwalBulan) return [];
-
-  const offsetSenin = (tglAwalBulan.getDay() + 6) % 7;
-  const tahunBerikut = bulanIndex === 11 ? tahun + 1 : tahun;
-  const bulanBerikut = bulanIndex === 11 ? 0 : bulanIndex + 1;
-  const tglAwalBulanBerikut = parseTanggal(tanggalLokal(new Date(tahunBerikut, bulanBerikut, 1)));
-
-  let jumlahHariBulanIni = 30;
-  if (tglAwalBulanBerikut) {
-    const tglAkhirBulanIni = parseTanggal(tambahHari(-1, tglAwalBulanBerikut));
-    if (tglAkhirBulanIni) jumlahHariBulanIni = tglAkhirBulanIni.getDate();
-  }
-
-  const totalSel = Math.ceil((offsetSenin + jumlahHariBulanIni) / 7) * 7;
-  const daftarSel = [];
-  for (let i = 0; i < totalSel; i += 1) {
-    const tanggalStr = tambahHari(i - offsetSenin, tglAwalBulan);
-    const objSel = parseTanggal(tanggalStr);
-    if (!objSel) continue;
-    daftarSel.push({
-      tanggalStr,
-      hariAngka: objSel.getDate(),
-      dalamBulan: objSel.getFullYear() === tahun && objSel.getMonth() === bulanIndex
-    });
-  }
-  return daftarSel;
-}
-
-export function kelompokkanKegiatanPerTanggal(daftarKegiatan) {
+/**
+ * Mengelompokkan kegiatan per tanggal HANYA untuk hari-hari yang tampil pada
+ * grid bulan aktif (v2.20.0). Kegiatan berturutan didaftarkan pada setiap hari
+ * grid yang dicakupnya, dengan `hariKe` dihitung dari tanggal mulai sehingga
+ * kegiatan berdurasi panjang (ratusan hari) tetap tampil utuh: hari pertama di
+ * luar grid tidak memotong rentang, dan hari terakhirnya tetap ditandai.
+ *
+ * Sebelum v2.20.0 penguraian dibatasi `MAKS_HARI_RENTANG` (120 hari) dan
+ * dimulai selalu dari tanggal mulai, sehingga kegiatan lebih dari 120 hari
+ * hanya tampil separuh. Kini biaya kerja sebanding jumlah sel grid (maks. 42),
+ * bukan panjang kegiatan.
+ *
+ * @param {Array<object>} daftarKegiatan
+ * @param {number} tahun
+ * @param {number} bulanIndex 0-11
+ * @returns {Map<string, Array<object>>}
+ */
+export function kelompokkanKegiatanPerTanggal(daftarKegiatan, tahun, bulanIndex) {
   const peta = new Map();
+  const daftarSel = bangunDaftarSelBulan(tahun, bulanIndex);
+  if (daftarSel.length === 0) return peta;
+
+  const gridAwal = daftarSel[0].tanggalStr;
+  const gridAkhir = daftarSel[daftarSel.length - 1].tanggalStr;
+
   urutkanKegiatanKronologis(daftarKegiatan).forEach((item) => {
     if (!item.tanggal || !parseTanggal(item.tanggal)) return;
-    // Kegiatan berturutan didaftarkan pada SETIAP tanggal yang dicakupnya,
-    // sehingga kalender menampilkannya di seluruh hari rentang.
+    if (!rentangBersinggungan(item, gridAwal, gridAkhir)) return;
+
+    const totalHari = jumlahHariRentang(item);
+    const mulaiObj = parseTanggal(item.tanggal);
     const tanggalAkhir = akhiriRentang(item.tanggal, item.tanggalSelesai);
-    let kursor = item.tanggal;
-    let nomorHari = 1;
-    while (kursor && kursor <= tanggalAkhir && nomorHari <= MAKS_HARI_RENTANG_KALENDER) {
+    // Mulai dan berhenti pada batas grid: hari sebelum/sesudah grid tidak
+    // perlu diurai, tetapi nomor harinya tetap dihitung dari tanggal mulai.
+    let kursor = item.tanggal < gridAwal ? gridAwal : item.tanggal;
+    const batasAkhir = tanggalAkhir > gridAkhir ? gridAkhir : tanggalAkhir;
+    let hariKe = Math.round((parseTanggal(kursor).getTime() - mulaiObj.getTime()) / SATU_HARI_MS) + 1;
+
+    while (kursor && kursor <= batasAkhir) {
       if (!peta.has(kursor)) peta.set(kursor, []);
       peta.get(kursor).push({
         ...item,
         tanggalHari: kursor,
-        hariKe: nomorHari,
-        totalHari: jumlahHariRentang(item),
-        adalahHariPertama: nomorHari === 1
+        hariKe,
+        totalHari,
+        adalahHariPertama: hariKe === 1
       });
-      kursor = tambahHari(1, parseTanggal(kursor));
-      nomorHari += 1;
+      kursor = geserTanggal(kursor, 1);
+      hariKe += 1;
     }
   });
   return peta;

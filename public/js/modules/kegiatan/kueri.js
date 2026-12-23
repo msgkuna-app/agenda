@@ -129,6 +129,32 @@ export async function ambilKegiatanRentangTanggal(tanggalDari, tanggalSampai) {
 }
 
 /**
+ * Membaca kegiatan yang DIMULAI sebelum awal jendela kalender aktif (v2.20.0)
+ * dan mengembalikan hasilnya tanpa menyentuh peta kegiatan tambahan, sehingga
+ * cache Laporan/Arsip Tahun tidak bercampur. Pemanggil (langganan.js) yang
+ * memutuskan kapan hasilnya dipakai, lewat `gantiKegiatanSebelumJendela`.
+ *
+ * Kueri memakai dua ketidaksamaan pada `tanggal` + `dihapusAt == null`, yaitu
+ * indeks komposit (`dihapusAt`, `tanggal`) yang sudah ada — tidak perlu indeks
+ * baru. Biaya bacanya sebanding jumlah kegiatan yang dimulai dalam rentang
+ * itu, dan hanya dibaca sekali per pergantian jendela (bukan langganan).
+ * @param {string} tanggalDari
+ * @param {string} tanggalSampai
+ * @returns {Promise<Array<object>>}
+ */
+export async function ambilKegiatanSebelumJendela(tanggalDari, tanggalSampai) {
+  const { items } = await ambilDaftar(KOLEKSI.KEGIATAN, {
+    filter: [
+      ["dihapusAt", "==", null],
+      ["tanggal", ">=", tanggalDari],
+      ["tanggal", "<=", tanggalSampai],
+    ],
+    urutkan: ["tanggal", "asc"],
+  });
+  return items.map((item) => petakanKegiatan(item));
+}
+
+/**
  * Memuat seluruh kegiatan satu tahun kalender untuk mode "Arsip Tahun" (v1.8.76).
  * Memakai kueri rentang tanggal yang sama dengan modul Laporan; setiap dokumen
  * ikut masuk ke petaKegiatanTambahan sehingga tampil lewat getDaftarKegiatan().

@@ -168,3 +168,45 @@ export function jumlahHariRentang(item) {
   const selisihMs = akhir.getTime() - mulai.getTime();
   return Math.max(1, Math.round(selisihMs / 86400000) + 1);
 }
+
+/**
+ * Daftar sel grid kalender satu bulan dengan awal pekan Senin (v2.20.0).
+ * Sel pertama adalah hari Senin pada pekan yang memuat tanggal 1, dan jumlah
+ * sel selalu kelipatan 7, sehingga hari dari bulan sebelum/sesudahnya ikut
+ * tampil sebagai sel pelengkap (`dalamBulan` false).
+ *
+ * Fungsi ini murni dan dipakai bersama kalender Jadwal dan kalender Proyek,
+ * supaya susunan grid kedua halaman tidak pernah berbeda (pelajaran #8).
+ * @param {number} tahun
+ * @param {number} bulanIndex 0-11
+ * @returns {Array<{ tanggalStr: string, hariAngka: number, dalamBulan: boolean }>}
+ */
+export function bangunDaftarSelBulan(tahun, bulanIndex) {
+  const tglAwalBulan = parseTanggal(tanggalLokal(new Date(tahun, bulanIndex, 1)));
+  if (!tglAwalBulan) return [];
+
+  const offsetSenin = (tglAwalBulan.getDay() + 6) % 7;
+  const tahunBerikut = bulanIndex === 11 ? tahun + 1 : tahun;
+  const bulanBerikut = bulanIndex === 11 ? 0 : bulanIndex + 1;
+  const tglAwalBulanBerikut = parseTanggal(tanggalLokal(new Date(tahunBerikut, bulanBerikut, 1)));
+
+  let jumlahHariBulanIni = 30;
+  if (tglAwalBulanBerikut) {
+    const tglAkhirBulanIni = parseTanggal(tambahHari(-1, tglAwalBulanBerikut));
+    if (tglAkhirBulanIni) jumlahHariBulanIni = tglAkhirBulanIni.getDate();
+  }
+
+  const totalSel = Math.ceil((offsetSenin + jumlahHariBulanIni) / 7) * 7;
+  const daftarSel = [];
+  for (let i = 0; i < totalSel; i += 1) {
+    const tanggalStr = tambahHari(i - offsetSenin, tglAwalBulan);
+    const objSel = parseTanggal(tanggalStr);
+    if (!objSel) continue;
+    daftarSel.push({
+      tanggalStr,
+      hariAngka: objSel.getDate(),
+      dalamBulan: objSel.getFullYear() === tahun && objSel.getMonth() === bulanIndex
+    });
+  }
+  return daftarSel;
+}

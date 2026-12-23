@@ -125,9 +125,13 @@ export const KUALITAS_KOMPRESI_FOTO = 0.82;
 export const AMBANG_KOMPRESI_FOTO_BYTES = 350 * 1024;
 
 // Batas pengaman jumlah hari yang diurai dari satu kegiatan berturutan. Dipakai
-// bersama oleh kalender jadwal, penyusun laporan, dan pilihan hari lampiran agar
+// bersama oleh penyusun laporan (jendela pengambilan dimundurkan sejauh ini),
+// pilihan hari lampiran, dan pemecahan kartu per hari di halaman Kegiatan agar
 // salah isian (mis. tanggal selesai bertahun-tahun) tidak membebani antarmuka.
-export const MAKS_HARI_RENTANG = 120;
+// v2.20.0: dinaikkan dari 120 ke 400 karena kegiatan berdurasi panjang (lebih
+// dari 200 hari) sebelumnya terpotong separuh. Kalender Jadwal sendiri kini
+// hanya mengurai hari-hari yang tampil di grid bulan aktif (tanpa batas ini).
+export const MAKS_HARI_RENTANG = 400;
 
 // Kriptografi brankas kata sandi & sandi rahasia (v2.2.0).
 // Kunci AES-GCM diturunkan dari sandi utama via PBKDF2-SHA256; sandi utama
@@ -198,7 +202,7 @@ export const JEDA_AUTO_KUNCI_BRANKAS_MS = 5 * 60 * 1000;
 export const JEDA_KOSONGKAN_PAPAN_KLIP_MS = 30 * 1000;
 
 // Versi cadangan bila sw.js tidak terbaca. WAJIB sama dengan VERSION di sw.js (skrip klasik, tidak bisa mengimpor).
-export const VERSI_CADANGAN_SW = "agenda-arsip-v2.19.0";
+export const VERSI_CADANGAN_SW = "agenda-arsip-v2.20.0";
 
 // Batas paket gratis Firestore (Spark). Nilai teks dipakai pada kartu "Kapasitas Layanan"
 // di Pengaturan; nilai angka dipakai untuk menghitung persentase perkiraan pemakaian lokal.

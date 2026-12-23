@@ -53,7 +53,7 @@ export function renderHalamanJadwal() {
   if (viewAgenda) viewAgenda.hidden = aktifKalender;
 
   const semuaKegiatan = getDaftarKegiatan();
-  const petaPerTanggal = kelompokkanKegiatanPerTanggal(semuaKegiatan);
+  const petaPerTanggal = kelompokkanKegiatanPerTanggal(semuaKegiatan, state.tahun, state.bulan);
 
   renderKalenderBulanan(petaPerTanggal);
   renderDaftarAgenda30Hari(semuaKegiatan);
