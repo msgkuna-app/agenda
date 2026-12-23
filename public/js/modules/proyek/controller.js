@@ -1,5 +1,5 @@
 /**
- * Pengendali Modul Proyek (v2.18.0)
+ * Pengendali Modul Proyek (v2.19.0)
  * Mengikat antarmuka halaman Proyek: modal tambah/ubah, dialog hapus (pindah ke
  * Sampah dengan tombol Urungkan), delegasi aksi kartu proyek/timeline, serta
  * siklus langganan realtime. Render dipicu lewat onPerubahanProyek() dari state
@@ -7,7 +7,8 @@
  *
  * v2.19.0: status proyek disesuaikan otomatis dari status kegiatannya
  * (otomatis.js), mengikuti preferensi "Status Kegiatan Otomatis" yang sama,
- * dan keadaan lipat kartu proyek diingat lewat event `toggle` (capture).
+ * keadaan lipat kartu proyek diingat lewat event `toggle` (capture), dan
+ * proyek dibagi ke empat tab status (lihat view.js).
  */
 import { DAFTAR_STATUS_KEGIATAN } from "../../config/constants.js";
 import { formatPesanGalatFirestore } from "../../services/firestoreService.js";
@@ -40,6 +41,7 @@ import {
   tampilkanGalatHalamanProyek,
   setPesanGalatFormProyek,
   setelKartuProyekTerbuka,
+  terapkanTabProyek,
 } from "./view.js";
 import { periksaStatusProyekOtomatis } from "./otomatis.js";
 
@@ -170,6 +172,18 @@ function ambilDanValidasiDataProyek() {
   return { judul, catatan, tanggal, tanggalSelesai, status };
 }
 
+// --- Tab status proyek (v2.19.0) ------------------------------------------------
+
+// Setelah proyek disimpan dengan status tertentu, tab status proyek yang
+// dibuka ikut berpindah ke status itu agar proyek yang baru ditambah atau
+// diubah langsung terlihat. Proyek yang berubah status lewat penyesuaian
+// otomatis tidak memindahkan tab karena dapat terjadi pada banyak proyek.
+function pindahkanKeTabStatus(status) {
+  if (!DAFTAR_STATUS_KEGIATAN.includes(status)) return;
+  terapkanTabProyek(status);
+  renderHalamanProyek();
+}
+
 // --- Penanganan aksi -----------------------------------------------------------
 
 function tanganiAksiKartu(aksi, id) {
@@ -295,6 +309,39 @@ export function initHalamanProyek() {
     );
   }
 
+  // v2.19.0: tombol tab status proyek. Tombol tidak dibangun ulang saat
+  // render, sehingga fokus papan ketik tidak hilang setelah berpindah tab.
+  const panelProyek = document.getElementById("section-proyek");
+  const wadahTab = panelProyek ? panelProyek.querySelector(".proyek-tabs") : null;
+  if (wadahTab) {
+    wadahTab.addEventListener("click", (e) => {
+      const tombol = e.target instanceof Element ? e.target.closest("[data-proyek-tab]") : null;
+      if (!tombol) return;
+      terapkanTabProyek(tombol.getAttribute("data-proyek-tab") || "");
+      renderHalamanProyek();
+    });
+    // Navigasi tab dengan papan ketik (pola sama dengan tab Pengaturan):
+    // panah kiri/kanan berpindah tab, Home/End menuju tab pertama/terakhir.
+    wadahTab.addEventListener("keydown", (e) => {
+      const tombol = e.target instanceof Element ? e.target.closest("[data-proyek-tab]") : null;
+      if (!tombol) return;
+      const semua = Array.from(wadahTab.querySelectorAll("[data-proyek-tab]"));
+      const indeks = semua.indexOf(tombol);
+      if (indeks < 0) return;
+      let tujuan = null;
+      if (e.key === "ArrowRight") tujuan = (indeks + 1) % semua.length;
+      else if (e.key === "ArrowLeft") tujuan = (indeks - 1 + semua.length) % semua.length;
+      else if (e.key === "Home") tujuan = 0;
+      else if (e.key === "End") tujuan = semua.length - 1;
+      if (tujuan === null) return;
+      e.preventDefault();
+      const berikut = semua[tujuan];
+      terapkanTabProyek(berikut.getAttribute("data-proyek-tab") || "");
+      renderHalamanProyek();
+      berikut.focus();
+    });
+  }
+
   const formModal = document.getElementById("proyek-form-modal");
   const formEl = document.getElementById("proyek-form");
   const formCloseBtn = document.getElementById("proyek-form-close-btn");
@@ -333,6 +380,9 @@ export function initHalamanProyek() {
           tampilkanToast("Proyek ditambahkan.", "success");
         }
         tutupModalFormProyek(true);
+        // v2.19.0: tab status ikut berpindah ke status proyek yang baru
+        // disimpan, agar proyek yang baru ditambah atau diubah langsung tampak.
+        pindahkanKeTabStatus(payload.status);
       } catch (err) {
         setPesanGalatFormProyek(formatPesanGalatFirestore(err));
       } finally {

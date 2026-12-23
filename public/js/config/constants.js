@@ -64,6 +64,8 @@ export const KUNCI_STORAGE_CADANGAN_TUNDA = "agenda_arsip_cadangan_tunda_sampai"
 export const KUNCI_STORAGE_HARI_LIBUR = "agenda_arsip_hari_libur";
 // Tab Pengaturan terakhir yang dibuka (v2.13.2), diingat per perangkat.
 export const KUNCI_STORAGE_TAB_PENGATURAN = "agenda_arsip_tab_pengaturan";
+// Tab status proyek terakhir yang dibuka di halaman Proyek (v2.19.0).
+export const KUNCI_STORAGE_TAB_PROYEK = "agenda_arsip_tab_proyek";
 // Riwayat pencarian global (v1.8.80): maksimal lima kueri terakhir, per perangkat.
 export const KUNCI_STORAGE_RIWAYAT_PENCARIAN = "agenda_arsip_riwayat_pencarian";
 export const MAKS_RIWAYAT_PENCARIAN = 5;

@@ -7062,6 +7062,91 @@ html[data-drawer="open"] .sw-update-banner {
   font-size: var(--text-xs);
   font-weight: 600;
 }
+/* Tab status proyek (v2.19.0). Empat tab memuat proyek menurut statusnya;
+   pola visual mengikuti .settings-tabs tetapi sengaja memakai kelas sendiri
+   agar perubahan pada Pengaturan tidak ikut menggeser halaman Proyek. */
+.proyek-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.proyek-tablist {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1);
+  padding: var(--space-1);
+  background: var(--color-bg-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+@media (min-width: 600px) {
+  .proyek-tablist {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.proyek-tab {
+  min-height: var(--touch-min);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  text-align: center;
+  white-space: nowrap;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+.proyek-tab:hover {
+  color: var(--color-text-primary);
+}
+.proyek-tab.is-active {
+  background: var(--color-bg-surface);
+  color: var(--color-accent-text);
+  box-shadow: var(--shadow-sm);
+}
+.proyek-tab:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+.proyek-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  height: 1.25rem;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-surface);
+  color: var(--color-text-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.proyek-tab.is-active .proyek-tab-count {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+.proyek-tab-count.is-kosong {
+  opacity: 0.55;
+}
+.proyek-tabpanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .proyek-tab {
+    transition: none;
+  }
+}
+
 /* Kartu proyek dapat dilipat (v2.19.0). Kartu dibangun kartu.js sebagai
    <details class="kegiatan-card proyek-card">; jarak dan latar dari
    .kegiatan-card dipindahkan ke summary dan body agar kepala kartu yang
