@@ -4,7 +4,8 @@
 > Firestore / Google Cloud Console, serta langkah-langkah bila kepemilikan aplikasi
 > dialihkan ke pemilik (akun Google) lain.
 >
-> Diperbarui: 2026-12-23 — versi aplikasi **v2.19.0** (status proyek mengikuti status kegiatannya, kartu proyek dapat dilipat, empat tab status, dan dokumen proyek — **menambah kolom opsional `dokumen.proyekId`; aturan Firestore dan hosting sudah di-deploy 2026-12-23, aturan lebih dulu**; belum diuji di perangkat);
+> Diperbarui: 2026-12-23 — versi aplikasi **v2.20.0** (kalender bulanan proyek, kegiatan lebih dari 200 hari kini tampil utuh di kalender Jadwal, dan bilah pencarian proyek — **tanpa kolom/aturan/indeks Firestore baru, cukup `--only hosting`**; belum di-deploy dan belum diuji di perangkat);
+> sebelumnya v2.19.0: status proyek mengikuti status kegiatannya, kartu proyek dapat dilipat, empat tab status, dan dokumen proyek — menambah kolom opsional `dokumen.proyekId`; aturan Firestore dan hosting sudah di-deploy 2026-12-23, aturan lebih dulu;
 > sebelumnya v2.18.1: perbaikan kegiatan proyek bertanggal jauh kini tampil di timeline proyek — tanpa koleksi/kolom/aturan/indeks baru, sudah di-deploy `--only hosting` 2026-12-23;
 > sebelumnya v2.18.0: koleksi baru `proyek` + kolom `proyekId` pada `kegiatan`, modul Proyek dengan timeline kegiatan; aturan Firestore dan hosting sudah di-deploy 2026-12-23;
 > sebelumnya v2.17.0 memindahkan aksi kartu kegiatan dan baris dokumen ke menu titik-tiga; sebelumnya v2.16.0 memindahkan aksi sekunder kepala halaman ke menu titik-tiga dan menghapus transisi lebar bilah sisi; sebelumnya v2.15.2: halaman "Tempat Sampah" dinamai "Sampah" di menu, judul, tombol, dan pesan; panah `<` di sudut kiri atas bilah sisi dihapus dan ikon aplikasi kalender menjadi tombol ciut/melabar di layar ≥ 600 px, sedangkan di mode laci ikon tetap murni lambang;
@@ -37,7 +38,8 @@
 | Sesi | keluar otomatis setelah **30 menit** tanpa aktivitas (peringatan 2 menit sebelumnya); modal yang terbuka menunda keluar (sejak v1.8.77) |
 
 Catatan: aplikasi **tidak memakai** Firebase Storage, Cloud Functions, Analytics, maupun
-Google Calendar API. Kalender pada menu *Jadwal* dirender sendiri dari data kegiatan.
+Google Calendar API. Kalender pada menu *Jadwal* dan kalender bulanan pada menu *Proyek* (sejak
+v2.20.0) dirender sendiri dari data kegiatan.
 
 ---
 
@@ -86,12 +88,14 @@ C:\agenda-arsip\
         dashboard\          state | view | controller | index
         kegiatan\           inti | kueri | langganan | otomatis | state | format | view | controller | index
         catatan\            state | format | view | controller | index
-        dokumen\            state | format | folder | unggah-kegiatan | view | kegiatan-view | controller | index
+        dokumen\            state | format | folder | unggah-kegiatan | view | kegiatan-view | proyek-view (v2.19.0) | controller | index
         foto\               state | kompresi | view | controller | index (menempel pada kartu kegiatan)
         laporan\            inti | sumber | penyusun | penyusun-rekap | penyusun-jenis | opsi-kategori | riwayat | state | format | view | controller | index
         kategori\           format | state | view | controller | index
         sampah\             format | normalisasi | state | view | controller | index
         pengaturan\         state | pemeriksa-kesehatan (v1.8.79) | view | controller | index
+        proyek\             state | format | kalender (v2.20.0) | kartu (v2.19.0) | otomatis (v2.19.0) | view | controller | index
+      jadwal\               agenda | controller | detail | format | kalender | kerangka | panel-tanggal | state (sejak v2.8.3; v2.20.0: kalender.js tanpa batas 120 hari)
       jadwal.js             kalender bulanan + agenda (memakai view modul kegiatan/dokumen)
       pencarian-global.js   pencarian lintas koleksi (Ctrl+K, "/") + riwayat lima kueri (v1.8.80)
       bantuan-pintasan.js   modal bantuan pintasan keyboard, tombol header, dan tombol "?" (v1.8.80)
@@ -135,8 +139,8 @@ Aturan yang wajib dipatuhi saat mengubah kode:
 |---|---|---|
 | `dashboard` | Dashboard | ringkasan hari ini, jadwal mendatang, pintasan |
 | `kegiatan` | Kegiatan | daftar kegiatan, foto & dokumen terkait, filter status/kategori; sejak v1.8.69 kegiatan berturutan tampil sebagai satu kartu per hari, dengan lampiran dan notulensi mengikuti hari kartu itu; sejak v1.8.70 kartunya dikelompokkan per tanggal seperti Daftar Agenda di halaman Jadwal; sejak v1.8.72 ada tombol **Duplikat** untuk membuat kegiatan baru berisi salinan isian; sejak v1.8.73 unggah foto dari kartu hari ke-N tercatat pada hari itu (sebelumnya selalu jatuh ke hari pertama); sejak v1.8.75 status kegiatan **berubah sendiri mengikuti jadwal** — Rencana → Berjalan saat tanggal + jam mulai tercapai, Berjalan → Selesai saat tanggal selesai + jam selesai terlewati (Rencana yang jadwalnya sudah lewat langsung menjadi Selesai), dan aplikasi menampilkan **satu pesan** untuk semua perubahan pada pemeriksaan itu; status hanya bergerak maju sehingga "Selesai" yang dipilih manual tidak diturunkan; sejak v1.8.76 panel filter punya pemilih **Arsip Tahun** (10 tahun terakhir) untuk membuka kegiatan tahun-tahun lampau — dimuat sekali baca, tampil di bawah bilah "Arsip tahun N" dengan tombol Kembali ke tampilan aktif, dan tombol "Muat lebih banyak" disembunyikan selama mode arsip; sejak v1.8.77 status **Dibatalkan** tersedia di formulir, filter, dan badge (kartu tampil redup dengan judul bergaris coret), status otomatis tidak pernah mengubahnya, dan teks **lokasi** pada kartu menjadi tautan Google Maps; sejak v1.8.78 form Tambah/Ubah Kegiatan menampilkan tombol **Sering dipakai** di bawah kolom Lokasi berisi alamat dari kegiatan yang sudah dimuat, dan sekali klik mengisi kolom — tautan peta tetap memakai alamat lengkap; sejak v2.13.0 klik thumbnail foto membuka **pratinjau di dalam aplikasi** (modal iframe `drive.google.com/.../preview`) dengan panah **Sebelumnya/Berikutnya** dan penghitung antar-foto dalam blok foto yang sama, bukan lagi tab baru |
-| `proyek` | Proyek | sejak v2.18.0: proyek yang mengelompokkan 1+ kegiatan, kartu dengan **Timeline** kronologis dan tombol Tambah Kegiatan; sejak v2.18.1 timeline memuat **seluruh** kegiatan proyek, termasuk yang bertanggal jauh di luar jendela ±1 bulan dan 50 kegiatan terbaru (langganan realtime tersendiri per proyek, tanpa indeks); sejak v2.19.0 status proyek **mengikuti status kegiatannya** (Berjalan bila ada kegiatan berjalan/selesai, Selesai bila semua kegiatan selesai; hanya maju), kartu dapat **dilipat** (klik kepala kartu), proyek dibagi ke **empat tab status** (Rencana/Berjalan/Selesai/Dibatalkan, tab diingat per perangkat), dan kartu memuat blok **Dokumen** proyek (daftar, pratinjau, hapus, tombol Unggah Dokumen) |
-| `jadwal` | Jadwal | kalender bulanan + agenda; sejak v1.8.65 juga menampilkan foto kegiatan dan menyaring lampiran sesuai hari yang dibuka; sejak v1.8.66 kartunya memuat informasi & tombol yang sama dengan halaman Kegiatan (catatan terkait, Rincian, Buat notulensi, Ubah, Hapus); sejak v1.8.67 notulensi yang dibuat dari kartu bertanggal hari kartu itu; sejak v1.8.68 Daftar Agenda 30 hari menampilkan kegiatan berturutan pada **setiap** harinya, bukan hanya hari pertama; sejak v1.8.72 juga ada tombol **Duplikat**; sejak v1.8.77 lokasi pada kartu dan pada dialog Rincian menjadi tautan Google Maps, dan kegiatan berstatus **Dibatalkan** ditandai garis coret |
+| `proyek` | Proyek | sejak v2.18.0: proyek yang mengelompokkan 1+ kegiatan, kartu dengan **Timeline** kronologis dan tombol Tambah Kegiatan; sejak v2.18.1 timeline memuat **seluruh** kegiatan proyek, termasuk yang bertanggal jauh di luar jendela ±1 bulan dan 50 kegiatan terbaru (langganan realtime tersendiri per proyek, tanpa indeks); sejak v2.19.0 status proyek **mengikuti status kegiatannya** (Berjalan bila ada kegiatan berjalan/selesai, Selesai bila semua kegiatan selesai; hanya maju), kartu dapat **dilipat** (klik kepala kartu), proyek dibagi ke **empat tab status** (Rencana/Berjalan/Selesai/Dibatalkan, tab diingat per perangkat), dan kartu memuat blok **Dokumen** proyek (daftar, pratinjau, hapus, tombol Unggah Dokumen); sejak v2.20.0 kepala halaman punya pemilih tampilan **Daftar | Kalender Bulanan** (kalender proyek bulanan: pita rentang tiap proyek, panel tanggal terpilih berisi proyek dengan "Hari ke-N dari M", klik membuka proyek di tab statusnya) dan **bilah pencarian** nama/catatan proyek (lencana tab dan ringkasan ikut saringan; bilah disembunyikan saat kalender aktif) |
+| `jadwal` | Jadwal | kalender bulanan + agenda; sejak v1.8.65 juga menampilkan foto kegiatan dan menyaring lampiran sesuai hari yang dibuka; sejak v1.8.66 kartunya memuat informasi & tombol yang sama dengan halaman Kegiatan (catatan terkait, Rincian, Buat notulensi, Ubah, Hapus); sejak v1.8.67 notulensi yang dibuat dari kartu bertanggal hari kartu itu; sejak v1.8.68 Daftar Agenda 30 hari menampilkan kegiatan berturutan pada **setiap** harinya, bukan hanya hari pertama; sejak v1.8.72 juga ada tombol **Duplikat**; sejak v1.8.77 lokasi pada kartu dan pada dialog Rincian menjadi tautan Google Maps, dan kegiatan berstatus **Dibatalkan** ditandai garis coret; sejak v2.20.0 kegiatan berdurasi lebih dari 200 hari tampil utuh di kalender bulanan (sebelumnya terpotong di 120 hari dan hanya tampil bila dimulai di dalam jendela ±1 bulan) |
 | `dokumen` | Dokumen | arsip dokumen Google Drive + kategori/folder; sejak v1.8.77 setiap dokumen ber-`driveFileId` dapat **dipratinjau di dalam aplikasi** (tombol ikon mata atau menu ⋮ → Pratinjau) lewat iframe `drive.google.com/.../preview`, dengan tombol "Buka di Drive" bila perlu; sejak v2.19.0 dokumen juga dapat **dikaitkan ke proyek** lewat isian "Proyek Terkait" pada modal unggah/ubah, dan nama proyeknya tampil di daftar Dokumen |
 | `catatan` | Catatan | catatan singkat + catatan Google Docs; sejak v2.14.0 isian **Isi Catatan** pada formulir Catatan Singkat punya tombol **Dikte** (Web Speech API, id-ID) yang menyisipkan hasil bicara pada posisi kursor — tombol disembunyikan di peramban tanpa dukungan, mikrofon dimatikan saat modal ditutup; sejak v2.14.1 formulir Google Docs punya isian **Isi Catatan Tambahan** yang juga dapat didikte dan disalin ke templat dokumen serta disimpan pada catatan; sejak v2.14.2 formulir Catatan Singkat tampil sebagai editor layar penuh dengan isian Isi Catatan yang tinggi dan penghitung karakter (batas 100.000); sejak v2.14.4 formulir dibagi menjadi tab **Detail Catatan** dan **Isi Catatan**, dan hasil dikte dirapikan menjadi beberapa baris/kalimat pendek |
 | `laporan` | Laporan | rekapitulasi + ekspor ke Google Sheets / CSV |
@@ -354,6 +358,13 @@ setiap unggahan dan perubahan metadata dokumen akan ditolak "Akses basis data di
 deploy: `node cek.mjs`, lalu `firebase deploy --only firestore:rules`, baru
 `firebase deploy --only hosting`. **Sudah di-deploy 2026-12-23** dengan urutan itu
 (aturan dirilis ke `cloud.firestore` lebih dulu, lalu hosting 164 berkas).
+
+**v2.20.0:** kalender bulanan proyek memakai langganan proyek dan kegiatan per proyek yang
+sudah ada, bilah pencarian menyaring di sisi klien, dan pembacaan sekali pakai kegiatan yang
+dimulai sampai 400 hari lampau (agar kegiatan panjang tampil utuh di kalender) memakai indeks
+`(dihapusAt, tanggal)` yang sudah ada. Tanpa kolom, aturan, maupun indeks baru — **cukup
+`node cek.mjs`, lalu `firebase deploy --only hosting`** (tidak perlu `firestore:rules`).
+Belum di-deploy.
 
 **Tetapi aturan tetap harus di-deploy.** Kolom baru wajib didaftarkan di `firestore.rules`
 (daftar `hasOnly` pada fungsi validasi **buat dan ubah** koleksi terkait) dan dirilis dengan
