@@ -4,7 +4,7 @@
 > Firestore / Google Cloud Console, serta langkah-langkah bila kepemilikan aplikasi
 > dialihkan ke pemilik (akun Google) lain.
 >
-> Diperbarui: 2026-12-23 — versi aplikasi **v2.20.0** (kalender bulanan proyek, kegiatan lebih dari 200 hari kini tampil utuh di kalender Jadwal, dan bilah pencarian proyek — **tanpa kolom/aturan/indeks Firestore baru, cukup `--only hosting`**; belum di-deploy dan belum diuji di perangkat);
+> Diperbarui: 2026-12-23 — versi aplikasi **v2.20.0** (kalender bulanan proyek, kegiatan lebih dari 200 hari kini tampil utuh di kalender Jadwal, dan bilah pencarian proyek — **tanpa kolom/aturan/indeks Firestore baru, sudah di-deploy `--only hosting` 2026-12-23**; belum diuji di perangkat);
 > sebelumnya v2.19.0: status proyek mengikuti status kegiatannya, kartu proyek dapat dilipat, empat tab status, dan dokumen proyek — menambah kolom opsional `dokumen.proyekId`; aturan Firestore dan hosting sudah di-deploy 2026-12-23, aturan lebih dulu;
 > sebelumnya v2.18.1: perbaikan kegiatan proyek bertanggal jauh kini tampil di timeline proyek — tanpa koleksi/kolom/aturan/indeks baru, sudah di-deploy `--only hosting` 2026-12-23;
 > sebelumnya v2.18.0: koleksi baru `proyek` + kolom `proyekId` pada `kegiatan`, modul Proyek dengan timeline kegiatan; aturan Firestore dan hosting sudah di-deploy 2026-12-23;
@@ -364,7 +364,8 @@ sudah ada, bilah pencarian menyaring di sisi klien, dan pembacaan sekali pakai k
 dimulai sampai 400 hari lampau (agar kegiatan panjang tampil utuh di kalender) memakai indeks
 `(dihapusAt, tanggal)` yang sudah ada. Tanpa kolom, aturan, maupun indeks baru — **cukup
 `node cek.mjs`, lalu `firebase deploy --only hosting`** (tidak perlu `firestore:rules`).
-Belum di-deploy.
+**Sudah di-deploy 2026-12-23** dengan urutan itu (tanpa deploy aturan; hosting 165 berkas,
+12 berkas baru/berubah, rilis ke https://msgkuna.web.app).
 
 **Tetapi aturan tetap harus di-deploy.** Kolom baru wajib didaftarkan di `firestore.rules`
 (daftar `hasOnly` pada fungsi validasi **buat dan ubah** koleksi terkait) dan dirilis dengan
