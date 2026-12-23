@@ -116,6 +116,7 @@ const APP_SHELL = [
   "/js/modules/proyek/format.js",
   "/js/modules/proyek/otomatis.js",
   "/js/modules/proyek/kartu.js",
+  "/js/modules/proyek/kalender.js",
   "/js/modules/proyek/view.js",
   "/js/modules/proyek/controller.js",
   "/js/modules/proyek/index.js",

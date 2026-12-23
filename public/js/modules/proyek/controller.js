@@ -47,6 +47,11 @@ import {
   setPesanGalatFormProyek,
   setelKartuProyekTerbuka,
   terapkanTabProyek,
+  setModeTampilanProyek,
+  setKataKunciCariProyek,
+  pilihTanggalKalenderProyek,
+  geserBulanKalenderProyek,
+  kembaliKeHariIniKalenderProyek,
 } from "./view.js";
 import { periksaStatusProyekOtomatis } from "./otomatis.js";
 
@@ -185,8 +190,34 @@ function ambilDanValidasiDataProyek() {
 // otomatis tidak memindahkan tab karena dapat terjadi pada banyak proyek.
 function pindahkanKeTabStatus(status) {
   if (!DAFTAR_STATUS_KEGIATAN.includes(status)) return;
+  // v2.20.0: bila proyek disimpan saat kalender terbuka, kembali ke tampilan
+  // daftar agar proyek yang baru disimpan langsung terlihat pada tabnya.
+  setModeTampilanProyek("daftar");
   terapkanTabProyek(status);
   renderHalamanProyek();
+}
+
+/**
+ * Membuka satu proyek dari kalender (chip, panel tanggal, atau sel): pindah ke
+ * tampilan daftar, buka tab status proyek, bentangkan kartunya, lalu gulir ke
+ * kartu tersebut. Kata kunci pencarian dikosongkan agar kartu tidak tersaring.
+ */
+function bukaProyekDariKalender(id) {
+  const proyek = getProyekById(id);
+  if (!proyek) return;
+  const searchInput = document.getElementById("proyek-search-input");
+  if (searchInput instanceof HTMLInputElement) searchInput.value = "";
+  setKataKunciCariProyek("");
+  setModeTampilanProyek("daftar");
+  terapkanTabProyek(proyek.status);
+  setelKartuProyekTerbuka(proyek.id, true);
+  renderHalamanProyek();
+  requestAnimationFrame(() => {
+    const kartu = Array.from(document.querySelectorAll("details.proyek-card")).find(
+      (el) => el.getAttribute("data-id") === proyek.id
+    );
+    if (kartu instanceof HTMLElement) kartu.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
 }
 
 // --- Penanganan aksi -----------------------------------------------------------
@@ -294,6 +325,59 @@ export function initHalamanProyek() {
 
   const btnTambah = document.getElementById("btn-tambah-proyek");
   if (btnTambah) btnTambah.addEventListener("click", () => bukaModalFormProyek(null));
+
+  // v2.20.0: bilah pencarian proyek (menyaring daftar kartu per tab).
+  const searchInputProyek = document.getElementById("proyek-search-input");
+  if (searchInputProyek) {
+    searchInputProyek.addEventListener("input", () => {
+      setKataKunciCariProyek(searchInputProyek.value);
+      renderHalamanProyek();
+    });
+  }
+
+  // v2.20.0: pemilih tampilan Daftar | Kalender Bulanan.
+  const switcherProyek = document.getElementById("proyek-view-switcher");
+  if (switcherProyek) {
+    switcherProyek.addEventListener("click", (e) => {
+      const tombol = e.target instanceof Element ? e.target.closest("[data-proyek-view]") : null;
+      if (!tombol) return;
+      setModeTampilanProyek(tombol.getAttribute("data-proyek-view") || "daftar");
+      tampilkanGalatHalamanProyek("");
+      renderHalamanProyek();
+    });
+  }
+
+  // v2.20.0: navigasi kalender proyek dan aksi pada tanggal/pilihan proyek.
+  const panelKalenderProyek = document.getElementById("proyek-kalender-view");
+  if (panelKalenderProyek) {
+    panelKalenderProyek.addEventListener("click", (e) => {
+      const targetEl = e.target instanceof Element ? e.target : null;
+      if (!targetEl) return;
+
+      if (targetEl.closest("#btn-proyek-bulan-sebelumnya")) { geserBulanKalenderProyek(-1); renderHalamanProyek(); return; }
+      if (targetEl.closest("#btn-proyek-bulan-berikutnya")) { geserBulanKalenderProyek(1); renderHalamanProyek(); return; }
+      if (targetEl.closest("#btn-proyek-hari-ini")) { kembaliKeHariIniKalenderProyek(); renderHalamanProyek(); return; }
+
+      const tombolAksi = targetEl.closest("button[data-action]");
+      if (tombolAksi) {
+        const aksi = tombolAksi.getAttribute("data-action");
+        const id = tombolAksi.getAttribute("data-id") || "";
+        const tgl = tombolAksi.getAttribute("data-tanggal") || "";
+        if (aksi === "pilih-tanggal-proyek" && tgl) { pilihTanggalKalenderProyek(tgl); renderHalamanProyek(); return; }
+        if (aksi === "buka-proyek-kalender" && id) {
+          if (tgl) pilihTanggalKalenderProyek(tgl);
+          bukaProyekDariKalender(id);
+          return;
+        }
+      }
+
+      const selEl = targetEl.closest(".cal-day-cell[data-tanggal]");
+      if (selEl && !targetEl.closest("button, select")) {
+        const tglSel = selEl.getAttribute("data-tanggal");
+        if (tglSel) { pilihTanggalKalenderProyek(tglSel); renderHalamanProyek(); }
+      }
+    });
+  }
 
   const listRegion = document.getElementById("proyek-list-region");
   if (listRegion) {
