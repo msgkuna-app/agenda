@@ -6,7 +6,8 @@
  * dan onPerubahanKegiatan() agar timeline selalu mengikuti data kegiatan.
  *
  * v2.19.0: status proyek disesuaikan otomatis dari status kegiatannya
- * (otomatis.js), mengikuti preferensi "Status Kegiatan Otomatis" yang sama.
+ * (otomatis.js), mengikuti preferensi "Status Kegiatan Otomatis" yang sama,
+ * dan keadaan lipat kartu proyek diingat lewat event `toggle` (capture).
  */
 import { DAFTAR_STATUS_KEGIATAN } from "../../config/constants.js";
 import { formatPesanGalatFirestore } from "../../services/firestoreService.js";
@@ -38,6 +39,7 @@ import {
   renderHalamanProyek,
   tampilkanGalatHalamanProyek,
   setPesanGalatFormProyek,
+  setelKartuProyekTerbuka,
 } from "./view.js";
 import { periksaStatusProyekOtomatis } from "./otomatis.js";
 
@@ -278,6 +280,19 @@ export function initHalamanProyek() {
       if (!btn) return;
       tanganiAksiKartu(btn.getAttribute("data-action") || "", btn.getAttribute("data-id") || "");
     });
+
+    // v2.19.0: kartu proyek memakai <details>, dan event `toggle` tidak
+    // menggelembung. Karena itu pendengar dipasang dalam fase capture di wadah
+    // daftar agar lipatan tiap kartu tetap tercatat di view.js.
+    listRegion.addEventListener(
+      "toggle",
+      (e) => {
+        const kartu = e.target instanceof Element ? e.target.closest("details.proyek-card[data-id]") : null;
+        if (!kartu) return;
+        setelKartuProyekTerbuka(kartu.getAttribute("data-id") || "", Boolean(kartu.open));
+      },
+      true
+    );
   }
 
   const formModal = document.getElementById("proyek-form-modal");
